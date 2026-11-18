@@ -105,6 +105,11 @@
     "description": "ObjectGraph enables the ObjectGraph VM and VMI subresource in KubeVirt. This subresource returns a structured list of k8s objects that are related to the specified VM or VMI, enabling better dependency tracking. Note: This feature is in Developer Preview."
   },
   {
+    "name": "scsiMultiIOThread",
+    "phase": "alpha",
+    "description": "SCSIMultiIOThread enables iothread virtqueue mapping for virtio-scsi devices by leveraging IOThreadsPolicy to allocate thread pools to the SCSI Controller Driver. When enabled, MultiIOThreadAutoPolicy is also enabled on the KubeVirt CR. Note: this feature is in Developer Preview."
+  },
+  {
     "name": "workloadEncryptionSEV",
     "phase": "alpha",
     "description": "Enable AMD SEV and SEV-SNP workload encryption for confidential VMs. Note: this feature is in Developer Preview."
