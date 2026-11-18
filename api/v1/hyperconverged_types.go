@@ -210,6 +210,13 @@ type HyperConvergedSpec struct {
 	//   This feature is in Developer Preview.
 	//   Phase: alpha
 	//
+	// * scsiMultiIOThread:
+	//   SCSIMultiIOThread enables iothread virtqueue mapping for virtio-scsi
+	//   devices by leveraging IOThreadsPolicy to allocate thread pools to the SCSI
+	//   Controller Driver. When enabled, MultiIOThreadAutoPolicy is also enabled
+	//   on the KubeVirt CR. Note: this feature is in Developer Preview.
+	//   Phase: alpha
+	//
 	// * workloadEncryptionSEV:
 	//   Enable AMD SEV and SEV-SNP workload encryption for confidential VMs. Note:
 	//   this feature is in Developer Preview.

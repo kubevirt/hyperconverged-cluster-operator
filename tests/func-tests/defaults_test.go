@@ -80,6 +80,7 @@ var _ = Describe("Check Default values", Label("defaults"), Serial, func() {
 			"declarativeVMState":             BeFalseBecause("the declarativeVMState feature gate should be disabled by default"),
 			"utilityVolumes":                 BeTrueBecause("the utilityVolumes feature gate should be enabled by default"),
 			"containerPathVolumes":           BeTrueBecause("the containerPathVolumes feature gate should be enabled by default"),
+			"scsiMultiIOThread":              BeFalseBecause("the scsiMultiIOThread feature gate should be disabled by default"),
 			"observeVMStat":                  BeTrueBecause("the observeVMStat feature gate should be enabled by default"),
 			"crossClusterMigrationProxy":     BeFalseBecause("the crossClusterMigrationProxy feature gate should be disabled by default"),
 		}
