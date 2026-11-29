@@ -81,27 +81,11 @@ func (hcm *HyperConvergedV1Beta1Mutator) mutateHyperConverged(req admission.Requ
 		}
 	}
 
-	if req.Operation == admissionv1.Create {
-		patches = getV1beta1MutatePatchesOnCreate(hc, patches)
-	}
-
 	if len(patches) > 0 {
 		return admission.Patched("mutated", patches...)
 	}
 
 	return admission.Allowed("")
-}
-
-func getV1beta1MutatePatchesOnCreate(hc *hcov1beta1.HyperConverged, patches []jsonpatch.JsonPatchOperation) []jsonpatch.JsonPatchOperation {
-	if hc.Spec.KSMConfiguration == nil {
-		patches = append(patches, jsonpatch.JsonPatchOperation{
-			Operation: "add",
-			Path:      "/spec/ksmConfiguration",
-			Value:     kubevirtcorev1.KSMConfiguration{},
-		})
-	}
-
-	return patches
 }
 
 func mutateV1beta1EvictionStrategy(hc *hcov1beta1.HyperConverged, patches []jsonpatch.JsonPatchOperation) []jsonpatch.JsonPatchOperation {

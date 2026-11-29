@@ -9,8 +9,6 @@ import (
 	"gomodules.xyz/jsonpatch/v2"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	kubevirtcorev1 "kubevirt.io/api/core/v1"
-
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	hcov1fg "github.com/kubevirt/hyperconverged-cluster-operator/api/v1/featuregates"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/commontestutils"
@@ -30,16 +28,8 @@ var _ = Describe("test HyperConverged v1 PersistentReservation mutator", func() 
 	})
 
 	Context("PersistentReservation mutation on creation", func() {
-		var (
-			ksmPatch = jsonpatch.JsonPatchOperation{
-				Operation: "add",
-				Path:      "/spec/virtualization/ksmConfiguration",
-				Value:     kubevirtcorev1.KSMConfiguration{},
-			}
-		)
-
 		DescribeTable("migrate persistentReservation FG to persistentReservationConfiguration.enabled on create",
-			func(ctx context.Context, featureGates hcov1fg.HyperConvergedFeatureGates, storage *hcov1.StorageConfig, allowed bool, warning bool, extraPatches []jsonpatch.JsonPatchOperation) {
+			func(ctx context.Context, featureGates hcov1fg.HyperConvergedFeatureGates, storage *hcov1.StorageConfig, allowed bool, warning bool, expectedPatches []jsonpatch.JsonPatchOperation) {
 				cr.Spec.FeatureGates = featureGates
 				cr.Spec.Storage = storage
 
@@ -55,10 +45,6 @@ var _ = Describe("test HyperConverged v1 PersistentReservation mutator", func() 
 					Expect(res.Warnings).To(BeEmpty())
 				}
 
-				var expectedPatches []jsonpatch.JsonPatchOperation
-				if allowed {
-					expectedPatches = append([]jsonpatch.JsonPatchOperation{ksmPatch}, extraPatches...)
-				}
 				Expect(res.Patches).To(Equal(expectedPatches))
 			},
 			Entry("should set enabled=true when the FG is enabled and storage is nil",

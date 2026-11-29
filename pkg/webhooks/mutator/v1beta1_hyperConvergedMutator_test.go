@@ -55,15 +55,7 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 
 	Context("Check mutating webhook for create operation", func() {
 
-		var (
-			ksmPatch = jsonpatch.JsonPatchOperation{
-				Operation: "add",
-				Path:      "/spec/ksmConfiguration",
-				Value:     kubevirtcorev1.KSMConfiguration{},
-			}
-		)
-
-		DescribeTable("check dict annotation on create", func(ctx context.Context, annotations map[string]string, expectedPatches *jsonpatch.JsonPatchOperation) {
+		DescribeTable("check dict annotation on create", func(ctx context.Context, annotations map[string]string, expectedPatches []jsonpatch.JsonPatchOperation) {
 			cr.Spec.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 				{
 					ObjectMeta: metav1.ObjectMeta{
@@ -78,25 +70,18 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 			res := mutator.Handle(ctx, req)
 			Expect(res.Allowed).To(BeTrue())
 
-			if expectedPatches == nil {
-				Expect(res.Patches).To(HaveLen(1))
-			} else {
-				Expect(res.Patches).To(HaveLen(2))
-				Expect(res.Patches).To(ContainElement(*expectedPatches))
-			}
-
-			Expect(res.Patches).To(ContainElement(ksmPatch))
+			Expect(res.Patches).To(Equal(expectedPatches))
 		},
-			Entry("no annotations", nil, &jsonpatch.JsonPatchOperation{
+			Entry("no annotations", nil, []jsonpatch.JsonPatchOperation{{
 				Operation: "add",
 				Path:      fmt.Sprintf(v1beta1DICTAnnotationPathTemplate, 0),
 				Value:     map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
-			}),
-			Entry("different annotations", map[string]string{"something/else": "value"}, &jsonpatch.JsonPatchOperation{
+			}}),
+			Entry("different annotations", map[string]string{"something/else": "value"}, []jsonpatch.JsonPatchOperation{{
 				Operation: "add",
 				Path:      fmt.Sprintf(v1beta1DICTAnnotationPathTemplate+dictImmediateAnnotationPath, 0),
 				Value:     "true",
-			}),
+			}}),
 			Entry("annotation=true", map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"}, nil),
 			Entry("annotation=false", map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"}, nil),
 		)
@@ -111,8 +96,6 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 					Spec: spec,
 				},
 			}
-
-			cr.Spec.KSMConfiguration = &kubevirtcorev1.KSMConfiguration{}
 
 			req := admission.Request{AdmissionRequest: newCreateRequest(cr, testCodec)}
 
@@ -214,7 +197,7 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 			res := mutator.Handle(ctx, req)
 			Expect(res.Allowed).To(BeTrue())
 
-			Expect(res.Patches).To(HaveLen(7))
+			Expect(res.Patches).To(HaveLen(6))
 			Expect(res.Patches).To(Equal([]jsonpatch.JsonPatchOperation{
 				{
 					Operation: "add",
@@ -246,7 +229,6 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 					Path:      fmt.Sprintf(v1beta1DICTPathTemplate+importsToKeepPath, 6),
 					Value:     1,
 				},
-				ksmPatch,
 			}))
 		})
 
@@ -313,7 +295,7 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 			res := mutator.Handle(ctx, req)
 			Expect(res.Allowed).To(BeTrue())
 
-			Expect(res.Patches).To(HaveLen(5))
+			Expect(res.Patches).To(HaveLen(4))
 			Expect(res.Patches).To(Equal([]jsonpatch.JsonPatchOperation{
 				{
 					Operation: "add",
@@ -335,7 +317,6 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 					Path:      "/spec/mediatedDevicesConfiguration/nodeMediatedDeviceTypes/1/mediatedDeviceTypes",
 					Value:     []string{"nvidia-229"},
 				},
-				ksmPatch,
 			}))
 		})
 
@@ -351,7 +332,6 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 				res := mutator.Handle(ctx, req)
 				Expect(res.Allowed).To(BeTrue())
 
-				patches = append(patches, ksmPatch)
 				Expect(res.Patches).To(Equal(patches))
 			},
 				Entry("should set EvictionStrategyNone if not set and on SNO",
@@ -413,8 +393,6 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 
 			res := mutator.Handle(ctx, req)
 			Expect(res.Allowed).To(BeTrue())
-
-			patches = append(patches, ksmPatch)
 			Expect(res.Patches).To(Equal(patches))
 		},
 			Entry("should do nothing if nothing is there",
@@ -529,26 +507,6 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 				},
 			),
 		)
-
-		It("should enable KSM by default", func(ctx context.Context) {
-			req := admission.Request{AdmissionRequest: newCreateRequest(cr, testCodec)}
-
-			res := mutator.Handle(ctx, req)
-			Expect(res.Allowed).To(BeTrue())
-
-			Expect(res.Patches).To(Equal([]jsonpatch.JsonPatchOperation{ksmPatch}))
-		})
-
-		It("should not enable KSM, if already set", func(ctx context.Context) {
-			cr.Spec.KSMConfiguration = &kubevirtcorev1.KSMConfiguration{}
-			req := admission.Request{AdmissionRequest: newCreateRequest(cr, testCodec)}
-
-			res := mutator.Handle(ctx, req)
-			Expect(res.Allowed).To(BeTrue())
-
-			Expect(res.Patches).To(BeEmpty())
-		})
-
 	})
 
 	Context("Check mutating webhook for update operation", func() {
@@ -600,8 +558,6 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 					Spec: spec,
 				},
 			}
-
-			cr.Spec.KSMConfiguration = &kubevirtcorev1.KSMConfiguration{}
 
 			req := admission.Request{AdmissionRequest: newUpdateRequest(origCR, cr, testCodec)}
 
