@@ -813,8 +813,8 @@ kubevirt.io/kubevirt-migration-operator v0.4.0-rc.0 h1:e5eh2aZOmFG9oYXYcVeggayHC
 kubevirt.io/kubevirt-migration-operator v0.4.0-rc.0/go.mod h1:t+6DNuW6BYKDTGneUKu5dNlczMZdr13xUZWLmiSwiHI=
 kubevirt.io/ssp-operator/api v0.27.0 h1:WQ6FnzSwQowMyUG7Gsef5vJuNDL7FYRZyZKZ55oiyI8=
 kubevirt.io/ssp-operator/api v0.27.0/go.mod h1:rEeyNgkw1S+1RZskXGyHmy6hx20IvdVmcJsgjdVhp8g=
-kubevirt.io/vm-file-restore-operator v0.0.9 h1:8nPtXG7XL/DCK2oYZKq3SCGbd/nhAIdSOKkI++ZvX9w=
-kubevirt.io/vm-file-restore-operator v0.0.9/go.mod h1:Ml30qmUDVqrD+LEeVyuXWFXCT9aneW+tJ4aRBmcNnaM=
+kubevirt.io/vm-file-restore-operator v0.0.10 h1:Fps9ex/TA7/RJmc49u8Lux/nslGubDcs+phqapARxtI=
+kubevirt.io/vm-file-restore-operator v0.0.10/go.mod h1:Ml30qmUDVqrD+LEeVyuXWFXCT9aneW+tJ4aRBmcNnaM=
 sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.36.0 h1:/YpDJ4vReG7ZmzSpBGxduXgywWkJU9zHubgJG03MT+Y=
 sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.36.0/go.mod h1:tJo1aepTXyR+8Xs3sUsGBDk4Ub2AM5dPAPKJx0mpm5c=
 sigs.k8s.io/controller-runtime v0.25.2 h1:bEkK3PVOIVK9X8QWLGVhJgmFc++47vfT6wakSzAOLsQ=
