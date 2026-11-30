@@ -153,6 +153,7 @@ const (
 	kvCPUsWithDRA                = "CPUsWithDRA"
 	kvHostDevicesWithDRA         = "HostDevicesWithDRA"
 	kvMDevVGPULiveMigration      = "MDevVGPULiveMigration"
+	kvMigrationStallDetection    = "MigrationStallDetection"
 	kvCrossClusterMigrationProxy = "CrossClusterMigrationProxy"
 	kvVMStatsCollector           = "VMStatsCollector"
 )
@@ -180,6 +181,7 @@ var (
 		kvHostDevicesWithDRA,
 		kvMDevVGPULiveMigration,
 		kvDeclarativeVMState,
+		kvMigrationStallDetection,
 	}
 )
 
