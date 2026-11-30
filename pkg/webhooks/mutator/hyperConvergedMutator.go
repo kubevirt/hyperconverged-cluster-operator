@@ -86,8 +86,6 @@ func (hcm *HyperConvergedMutator) mutateHyperConverged(req admission.Request, lo
 
 	switch req.Operation {
 	case admissionv1.Create:
-		patches = getMutatePatchesOnCreate(hc, patches)
-
 		for _, fieldAndFG := range fieldFGDetails {
 			allowed, fieldWarnings, newPatches := mutateFieldAndFGOnCreate(hc, fieldAndFG, patches)
 			if !allowed {
@@ -187,18 +185,6 @@ func getDICTPatches(dicts []hcov1.DataImportCronTemplate, patchTemplate string) 
 				})
 			}
 		}
-	}
-
-	return patches
-}
-
-func getMutatePatchesOnCreate(hc *hcov1.HyperConverged, patches []jsonpatch.JsonPatchOperation) []jsonpatch.JsonPatchOperation {
-	if hc.Spec.Virtualization.KSMConfiguration == nil {
-		patches = append(patches, jsonpatch.JsonPatchOperation{
-			Operation: "add",
-			Path:      "/spec/virtualization/ksmConfiguration",
-			Value:     kubevirtcorev1.KSMConfiguration{},
-		})
 	}
 
 	return patches
