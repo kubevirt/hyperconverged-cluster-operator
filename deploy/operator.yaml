@@ -883,7 +883,7 @@ spec:
         - name: CSI_PROVISIONER_IMAGE
           value: quay.io/kubevirt/hostpath-csi-driver@sha256:f134cff767ee8b3f7db867018da117b9059546a498b568e4228c3bbbd19e0a78
         - name: NODE_DRIVER_REG_IMAGE
-          value: registry.k8s.io/sig-storage/csi-node-driver-registrar@sha256:b7fefd08651f00ac4df1a196ed4c621c2451fbb899297fe9fad9e36c667af0c0
+          value: registry.k8s.io/sig-storage/csi-node-driver-registrar@sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5
         - name: LIVENESS_PROBE_IMAGE
           value: registry.k8s.io/sig-storage/livenessprobe@sha256:d06ac4f9242654f278d9c8a4e343b0516542bfc614218d469959c6428765e97f
         - name: CSI_SNAPSHOT_IMAGE
