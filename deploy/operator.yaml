@@ -61,7 +61,7 @@ spec:
         - name: KUBEVIRT_VERSION
           value: v1.10.0
         - name: CDI_VERSION
-          value: v1.66.1
+          value: v1.67.0-rc.0
         - name: NETWORK_ADDONS_VERSION
           value: v0.104.0-rc-2
         - name: SSP_VERSION
@@ -761,27 +761,27 @@ spec:
         - name: DEPLOY_CLUSTER_RESOURCES
           value: "true"
         - name: OPERATOR_VERSION
-          value: v1.66.1
+          value: v1.67.0-rc.0
         - name: CONTROLLER_IMAGE
-          value: quay.io/kubevirt/cdi-controller@sha256:0cbf467d04febc5d63b7682524e87be7d775b488cb8b5963706d2ebc3465a72f
+          value: quay.io/kubevirt/cdi-controller@sha256:305bc3e7c2b878c6f7c5ba7f370e69838e4e706118efa884ebb326ae6fa9218b
         - name: IMPORTER_IMAGE
-          value: quay.io/kubevirt/cdi-importer@sha256:e22b63872cd04da43c62ad8ebb73cac46958b6e759fcc347752ec2ace1df75f4
+          value: quay.io/kubevirt/cdi-importer@sha256:1a62b6a904c716d73212479cdefcb501264547cc8aa9c36484f03111a316fb1e
         - name: CLONER_IMAGE
-          value: quay.io/kubevirt/cdi-cloner@sha256:febbe8b265bb6fcf7ab743b780069fbae4a0531119933026de59545ad1bfc7a3
+          value: quay.io/kubevirt/cdi-cloner@sha256:9ead98936dcc5c63dccb8715bedd4fdcbe20f5b49c389dbeffc4777446713724
         - name: OVIRT_POPULATOR_IMAGE
-          value: quay.io/kubevirt/cdi-importer@sha256:e22b63872cd04da43c62ad8ebb73cac46958b6e759fcc347752ec2ace1df75f4
+          value: quay.io/kubevirt/cdi-importer@sha256:1a62b6a904c716d73212479cdefcb501264547cc8aa9c36484f03111a316fb1e
         - name: APISERVER_IMAGE
-          value: quay.io/kubevirt/cdi-apiserver@sha256:98b71040e0e8de9397b57b4998641d4d3ea248fc300253b23085838990c4d241
+          value: quay.io/kubevirt/cdi-apiserver@sha256:67b0e72198e482470e35751fc1fc0e4ecbe6d41e413d12b5ac4fbb77151975c6
         - name: UPLOAD_SERVER_IMAGE
-          value: quay.io/kubevirt/cdi-uploadserver@sha256:d3a6b735efcc914a0c9679fa8f64ab3dda764f7997d53bcafa6e2944f123420a
+          value: quay.io/kubevirt/cdi-uploadserver@sha256:37d9a29a0467ab3e0ecfc683da6de5e61de4adfdd40566783041672654f45c14
         - name: UPLOAD_PROXY_IMAGE
-          value: quay.io/kubevirt/cdi-uploadproxy@sha256:f2493c0b33140167135110561ff415b8344f33dd53e20b9c8fbdb288e43326c9
+          value: quay.io/kubevirt/cdi-uploadproxy@sha256:d61b39d99fa2db7eaa182bc75bf5dbdff5f1e70f52e96ccf9d3501e5bb4a578e
         - name: VERBOSITY
           value: "1"
         - name: PULL_POLICY
           value: IfNotPresent
         - name: MONITORING_NAMESPACE
-        image: quay.io/kubevirt/cdi-operator@sha256:470b2997b87c152b2573cdb4a3feb2a7925f60602e16c052de94e8d765b97357
+        image: quay.io/kubevirt/cdi-operator@sha256:2a4508e51a3f210413ce5df36e4e142825c612b8fccfdb9e88557d63cb773826
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
@@ -814,6 +814,7 @@ spec:
           capabilities:
             drop:
             - ALL
+          readOnlyRootFilesystem: true
           runAsNonRoot: true
           seccompProfile:
             type: RuntimeDefault
