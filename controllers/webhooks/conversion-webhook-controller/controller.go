@@ -3,6 +3,7 @@ package conversion_webhook_controller
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 
@@ -57,7 +58,7 @@ func RegisterReconciler(mgr manager.Manager) error {
 	deploymentName := ownresources.GetDeploymentRef().Name
 	if deploymentName == "" {
 		setupLogger.Info("Deployment reference not available, skipping conversion webhook controller registration")
-		return nil
+		return fmt.Errorf("can't find own deployment reference")
 	}
 
 	secretName := deploymentName + "-service-cert"
