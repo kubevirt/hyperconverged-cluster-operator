@@ -45,7 +45,7 @@ var runbookClient = http.DefaultClient
 
 const (
 	prometheousTimeout = 5 * time.Minute
-	prometheousPolling = 10 * time.Second
+	prometheousPolling = time.Second
 )
 
 var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring", Serial, Ordered, Label(tests.OpenshiftLabel, "monitoring"), func() {
@@ -123,7 +123,7 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			}
 		}).WithContext(ctx).
 			WithTimeout(5 * time.Minute).
-			WithPolling(10 * time.Second).
+			WithPolling(time.Second).
 			Should(Succeed())
 
 		GinkgoWriter.Printf("The metric value before the test is: %0.2f\n", valueBefore)
@@ -259,7 +259,7 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			WithContext(ctx).
 			WithArguments(vm).
 			WithTimeout(time.Minute).
-			WithPolling(time.Second * 10).
+			WithPolling(time.Second).
 			Should(Succeed())
 
 		DeferCleanup(func(ctx context.Context) {
@@ -267,7 +267,7 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 				WithContext(ctx).
 				WithArguments(vm).
 				WithTimeout(time.Minute * 5).
-				WithPolling(time.Second * 10).
+				WithPolling(time.Second).
 				Should(Succeed())
 		})
 
@@ -338,7 +338,7 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 				} else {
 					valueBefore = val
 				}
-			}).WithTimeout(5 * time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(Succeed())
+			}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 
 			GinkgoWriter.Printf("The metric value before the test is: %0.2f\n", valueBefore)
 
@@ -503,7 +503,7 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 				return val
 			}).
 				WithTimeout(5*time.Minute).
-				WithPolling(10*time.Second).
+				WithPolling(time.Second).
 				WithContext(ctx).
 				Should(Or(Equal(float64(1)), Equal(float64(2))), "expected system health status to be warning (1) or error (2)")
 
@@ -528,7 +528,7 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 				g.Expect(vals).ToNot(BeEmpty())
 				g.Expect(vals).To(ContainElement(BeNumerically(">", float64(0))))
 			}).WithContext(ctx).
-				WithPolling(5 * time.Second).
+				WithPolling(time.Second).
 				WithTimeout(5 * time.Minute).
 				Should(Succeed())
 		})
@@ -556,7 +556,7 @@ func waitForMetricValue(ctx context.Context, promClient promApiv1.API, query str
 		g.Expect(val).To(Equal(expected), "the %q query should eventually return %0.2f", query, expected)
 	}).
 		WithTimeout(5 * time.Minute).
-		WithPolling(10 * time.Second).
+		WithPolling(time.Second).
 		WithContext(ctx).
 		Should(Succeed())
 }

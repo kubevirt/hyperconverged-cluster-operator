@@ -30,7 +30,7 @@ var vmExportGVK = schema.GroupVersionKind{
 
 const (
 	timeout         = 10 * time.Minute
-	pollingInterval = 10 * time.Second
+	pollingInterval = time.Second
 
 	primaryUserDefinedNetworkLabel  = "k8s.ovn.org/primary-user-defined-network"
 	openDefaultPortsAnnotation      = "k8s.ovn.org/open-default-ports"

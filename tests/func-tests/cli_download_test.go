@@ -149,7 +149,7 @@ var _ = Describe("[rfe_id:5100][crit:medium][vendor:cnv-qe@redhat.com][level:sys
 				}
 			}).WithContext(ctx).
 				WithTimeout(60 * time.Second).
-				WithPolling(5 * time.Second).
+				WithPolling(time.Second).
 				Should(Succeed())
 
 			By("check route")

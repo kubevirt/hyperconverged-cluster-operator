@@ -39,10 +39,10 @@ import (
 const (
 	tlsDialTimeout  = 3 * time.Second
 	sspReadyTimeout = 4 * time.Minute
-	sspReadyPolling = 5 * time.Second
+	sspReadyPolling = time.Second
 
 	consolePluginRolloutTimeout = 5 * time.Minute
-	consolePluginRolloutPolling = 10 * time.Second
+	consolePluginRolloutPolling = time.Second
 
 	// The console-plugin pods are identified by their component label; the selector is
 	// known (set by the operator), so there is no need to read it from the Deployment.
@@ -141,7 +141,7 @@ var _ = Describe("TLS Security Profile", Label("tls"), Serial, Ordered, func() {
 					consolePluginOldPods, err = consolePluginPodUIDsByHash(ctx, k8sCli, origHash)
 					g.Expect(err).NotTo(HaveOccurred())
 					g.Expect(consolePluginOldPods).To(HaveLen(int(desired)))
-				}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).
+				}).WithTimeout(5 * time.Minute).WithPolling(time.Second).
 					WithContext(ctx).Should(Succeed())
 			}
 
@@ -488,13 +488,13 @@ func verifyTLSConfig(ctx context.Context, addr string, minVersion uint16, allowe
 				g.Expect(accepted).To(BeTrue(),
 					"TLS version %s should be accepted (min version is %s)", vStr, minVerStr)
 
-			}).WithContext(ctx).WithTimeout(30 * time.Second).WithPolling(5 * time.Second).Should(Succeed())
+			}).WithContext(ctx).WithTimeout(30 * time.Second).WithPolling(time.Second).Should(Succeed())
 
 			Eventually(enumerateServerCiphers).
 				WithContext(ctx).
 				WithArguments(addr, v, allowedCurves, clientCert).
 				WithTimeout(30 * time.Second).
-				WithPolling(5 * time.Second).
+				WithPolling(time.Second).
 				Should(ConsistOf(expectedCiphers[v]))
 
 		} else {
@@ -504,7 +504,7 @@ func verifyTLSConfig(ctx context.Context, addr string, minVersion uint16, allowe
 					"transport error while checking TLS version %s", vStr)
 				g.Expect(accepted).To(BeFalse(),
 					"TLS version %s should be rejected (min version is %s)", vStr, minVerStr)
-			}).WithContext(ctx).WithTimeout(30 * time.Second).WithPolling(5 * time.Second).Should(Succeed())
+			}).WithContext(ctx).WithTimeout(30 * time.Second).WithPolling(time.Second).Should(Succeed())
 		}
 	}
 }
@@ -560,7 +560,7 @@ func getAddressFromPodIp(ctx context.Context, k8sCli *kubernetes.Clientset, targ
 		}
 		conn.Close()
 		return nil
-	}).WithTimeout(30*time.Second).WithPolling(2*time.Second).Should(Succeed(),
+	}).WithTimeout(30*time.Second).WithPolling(time.Second).Should(Succeed(),
 		"pod at %s did not become ready", addr)
 	return addr, func() {}, nil
 }
@@ -635,7 +635,7 @@ func startPortForward(namespace, serviceName string, targetPort int) (string, fu
 		}
 		conn.Close()
 		return nil
-	}).WithTimeout(30*time.Second).WithPolling(2*time.Second).Should(Succeed(),
+	}).WithTimeout(30*time.Second).WithPolling(time.Second).Should(Succeed(),
 		"port-forward to %s did not become ready", serviceName)
 
 	ready = true

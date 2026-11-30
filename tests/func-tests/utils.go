@@ -139,7 +139,7 @@ func deleteAllResources(ctx context.Context, restClient rest.Interface, resource
 
 const (
 	hcoRolloutTimeout = 5 * time.Minute
-	hcoRolloutPolling = 5 * time.Second
+	hcoRolloutPolling = time.Second
 )
 
 // WaitForHCOOperatorRollout waits until the HCO operator deployment is ready.

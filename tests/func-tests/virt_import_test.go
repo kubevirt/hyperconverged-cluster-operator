@@ -118,7 +118,7 @@ var _ = Describe("virt-import Deployment", Label("virt-import"), Serial, Ordered
 				g.Expect(manager.Image).To(Equal(controllerImage))
 				g.Expect(manager.Env).To(ContainElement(v1.EnvVar{Name: virtimport.FetcherImageEnvName, Value: fetcherImage}))
 				g.Expect(dep.Status.AvailableReplicas).To(BeNumerically(">=", 1))
-			}).WithTimeout(5 * time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(Succeed())
+			}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 
 			By("checking the VirtImportReady condition")
 			Eventually(func(g Gomega, ctx context.Context) {
@@ -127,7 +127,7 @@ var _ = Describe("virt-import Deployment", Label("virt-import"), Serial, Ordered
 				cond := apimeta.FindStatusCondition(hc.Status.Conditions, hcov1.ConditionVirtImportReady)
 				g.Expect(cond).ToNot(BeNil())
 				g.Expect(cond.Status).To(Equal(metav1.ConditionTrue))
-			}).WithTimeout(2 * time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(Succeed())
+			}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 		})
 
 		It("should be scraped by Prometheus", Label(tests.OpenshiftLabel), func(ctx context.Context) {
@@ -148,7 +148,7 @@ var _ = Describe("virt-import Deployment", Label("virt-import"), Serial, Ordered
 				g.Expect(vector).ToNot(BeEmpty(), "Prometheus has no target for the %q query", query)
 				g.Expect(float64(vector[0].Value)).To(Equal(float64(1)),
 					"the %q target is down: the scrape reaches the endpoint, but TLS or the client certificate is rejected", query)
-			}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+			}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 		})
 
 		It("should not update the virt-import objects on every reconcile", func(ctx context.Context) {
@@ -168,7 +168,7 @@ var _ = Describe("virt-import Deployment", Label("virt-import"), Serial, Ordered
 
 			Consistently(func(ctx context.Context) (map[string]string, error) {
 				return getResourceVersions(ctx, objs)
-			}).WithTimeout(time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(Equal(versions))
+			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Equal(versions))
 		})
 	})
 
@@ -224,7 +224,7 @@ var _ = Describe("virt-import Deployment", Label("virt-import"), Serial, Ordered
 				hc, err := tests.GetHCO(ctx, cli)
 				g.Expect(err).ToNot(HaveOccurred())
 				g.Expect(apimeta.FindStatusCondition(hc.Status.Conditions, hcov1.ConditionVirtImportReady)).To(BeNil())
-			}).WithTimeout(time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(Succeed())
+			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 		})
 	})
 })

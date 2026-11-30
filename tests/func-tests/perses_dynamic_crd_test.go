@@ -59,13 +59,13 @@ var _ = Describe("Perses dynamic CRD gating", Label(tests.OpenshiftLabel, "perse
 			var list persesv1alpha1.PersesDashboardList
 			g.Expect(cli.List(gctx, &list, &client.ListOptions{Namespace: tests.InstallNamespace})).To(Succeed())
 			return list.Items
-		}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).WithContext(ctx).ShouldNot(BeEmpty())
+		}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).ShouldNot(BeEmpty())
 
 		Eventually(func(g Gomega, gctx context.Context) []persesv1alpha1.PersesDatasource {
 			var list persesv1alpha1.PersesDatasourceList
 			g.Expect(cli.List(gctx, &list, &client.ListOptions{Namespace: tests.InstallNamespace})).To(Succeed())
 			return list.Items
-		}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).WithContext(ctx).ShouldNot(BeEmpty())
+		}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).ShouldNot(BeEmpty())
 
 		Eventually(func(gctx context.Context) error {
 			return cli.Get(
@@ -73,7 +73,7 @@ var _ = Describe("Perses dynamic CRD gating", Label(tests.OpenshiftLabel, "perse
 				client.ObjectKey{Namespace: tests.InstallNamespace, Name: "perses-thanos-datasource"},
 				&persesv1alpha1.PersesDatasource{},
 			)
-		}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	})
 })
 

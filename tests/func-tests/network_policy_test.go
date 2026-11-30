@@ -84,7 +84,7 @@ var _ = Describe("Network Policy Tests", Serial, Label(tests.OpenshiftLabel, "ne
 						g.Expect(stderr).To(BeEmpty(), "stderr: %s", stderr)
 					}).WithContext(ctx).
 						WithTimeout(2 * time.Minute).
-						WithPolling(10 * time.Second).
+						WithPolling(time.Second).
 						Should(Succeed())
 				})
 			})
@@ -152,7 +152,7 @@ var _ = Describe("Network Policy Tests", Serial, Label(tests.OpenshiftLabel, "ne
 							return err
 						}).WithContext(ctx).WithTimeout(30 * time.Second).
 							WithTimeout(30 * time.Second).
-							WithPolling(5 * time.Second).
+							WithPolling(time.Second).
 							Should(Succeed())
 					}
 				})
@@ -283,7 +283,7 @@ func createPod(ctx context.Context, cli client.Client, pod *corev1.Pod) error {
 		g.Expect(resPod.Status.Phase).To(Equal(corev1.PodRunning))
 	}).WithContext(ctx).
 		WithTimeout(3 * time.Minute).
-		WithPolling(10 * time.Second).
+		WithPolling(time.Second).
 		Should(Succeed())
 
 	return nil
@@ -411,7 +411,7 @@ func deleteResource(ctx context.Context, cli client.Client, resource client.Obje
 		return cli.Get(ctx, key, resource)
 	}).WithContext(ctx).
 		WithTimeout(2 * time.Minute).
-		WithPolling(10 * time.Second).
+		WithPolling(time.Second).
 		Should(MatchError(k8serrors.IsNotFound, "is not found error"))
 
 	return nil
