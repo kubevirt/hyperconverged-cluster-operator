@@ -4766,7 +4766,7 @@ spec:
                 - name: NETWORK_RESOURCES_INJECTOR_IMAGE
                   value: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:737225a33c418899667707a6e79668bb1a64c6b993bf7486074c5b8085d4ab7d
                 - name: OBSERVABILITY_CONTROLLER_IMAGE
-                  value: quay.io/kubevirt/virt-observability-controller@sha256:441ca8df3adca27295d3349a65cdc211432f0126eba49b3d677d0b7ac9ec1b9b
+                  value: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
                 - name: VIRT_IMPORT_CONTROLLER_IMAGE
                   value: quay.io/kubevirt/virt-import-controller@sha256:87e2f0738a2c651161707b796d8d05ab567b9db3c414e3c9ab0b6f36517ef325
                 - name: VIRT_IMPORT_FETCHER_IMAGE
@@ -6975,7 +6975,7 @@ spec:
     name: virt-import-fetcher
   - image: quay.io/kubevirt/virt-launcher@sha256:e8ac130526a7ca76c93127cbe005e0c9d155361dfe3a16eaf8d3bb6fc8d659d1
     name: virt-launcher
-  - image: quay.io/kubevirt/virt-observability-controller@sha256:441ca8df3adca27295d3349a65cdc211432f0126eba49b3d677d0b7ac9ec1b9b
+  - image: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
     name: virt-observability-controller
   - image: quay.io/kubevirt/virt-operator@sha256:37c1287ad094eed25c4c6cc78744c06dd9bf340f7301eb0d26bdf3c4c230b738
     name: virt-operator
