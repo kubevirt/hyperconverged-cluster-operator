@@ -1358,6 +1358,51 @@ var _ = Describe("CDI Operand", func() {
 
 				Expect(req.Conditions).To(BeEmpty())
 			})
+
+			It("should set custom TLSSecurityProfile in CDI, if configured in HCO", func(ctx context.Context) {
+				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
+					Type: openshiftconfigv1.TLSProfileCustomType,
+					Custom: &openshiftconfigv1.CustomTLSProfile{
+						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
+							MinTLSVersion: openshiftconfigv1.VersionTLS13,
+							Ciphers: []string{
+								"TLS_CHACHA20_POLY1305_SHA256",
+								"ECDHE-ECDSA-AES128-GCM-SHA256",
+								"ECDHE-RSA-AES128-GCM-SHA256",
+								"ECDHE-ECDSA-AES256-GCM-SHA384",
+								"ECDHE-RSA-AES256-GCM-SHA384",
+								"ECDHE-ECDSA-CHACHA20-POLY1305",
+							},
+							Groups: []openshiftconfigv1.TLSGroup{
+								openshiftconfigv1.TLSGroupX25519MLKEM768,
+								openshiftconfigv1.TLSGroupSecP256r1,
+							},
+						},
+					},
+				}
+
+				cdi, err := NewCDI(hco)
+				Expect(err).ToNot(HaveOccurred())
+				Expect(cdi).ToNot(BeNil())
+
+				Expect(cdi.Spec.Config).ToNot(BeNil())
+				Expect(cdi.Spec.Config.TLSSecurityProfile).ToNot(BeNil())
+				Expect(cdi.Spec.Config.TLSSecurityProfile.Type).To(Equal(cdiv1beta1.TLSProfileCustomType))
+				Expect(cdi.Spec.Config.TLSSecurityProfile.Custom).ToNot(BeNil())
+				Expect(cdi.Spec.Config.TLSSecurityProfile.Custom.MinTLSVersion).To(Equal(cdiv1beta1.VersionTLS13))
+				Expect(cdi.Spec.Config.TLSSecurityProfile.Custom.Ciphers).To(ConsistOf(
+					"TLS_CHACHA20_POLY1305_SHA256",
+					"ECDHE-ECDSA-AES128-GCM-SHA256",
+					"ECDHE-RSA-AES128-GCM-SHA256",
+					"ECDHE-ECDSA-AES256-GCM-SHA384",
+					"ECDHE-RSA-AES256-GCM-SHA384",
+					"ECDHE-ECDSA-CHACHA20-POLY1305",
+				))
+				Expect(cdi.Spec.Config.TLSSecurityProfile.Custom.Groups).To(ConsistOf(
+					cdiv1beta1.TLSGroupX25519MLKEM768,
+					cdiv1beta1.TLSGroupSecP256r1,
+				))
+			})
 		})
 
 		It("should reformat quantity field to add the quantity type, if missing", func() {

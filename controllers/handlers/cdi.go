@@ -200,6 +200,7 @@ func openshift2CdiSecProfile(hcProfile *openshiftconfigv1.TLSSecurityProfile) *c
 			TLSProfileSpec: cdiv1beta1.TLSProfileSpec{
 				Ciphers:       hcProfile.Custom.Ciphers,
 				MinTLSVersion: cdiv1beta1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
+				Groups:        tlsGroupsToStrings(hcProfile.Custom.Groups),
 			},
 		}
 	}
