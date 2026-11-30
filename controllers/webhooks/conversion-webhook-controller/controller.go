@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"time"
 
 	corev1 "k8s.io/api/core/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
@@ -12,6 +13,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
+	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
@@ -30,6 +32,8 @@ const (
 	openshiftCertInjectionAnnotationName = "service.beta.openshift.io/inject-cabundle"
 
 	olmCaBundleKey = "olmCAKey"
+
+	webhookNotReadyRequeueInterval = time.Second
 )
 
 var (
@@ -38,13 +42,14 @@ var (
 
 // ReconcileConversionWebhook reconciles the HyperConverged CRD conversion webhook configuration
 type ReconcileConversionWebhook struct {
-	client             client.Client
-	namespace          string
-	secretName         string
-	serviceName        string
-	certAnnotationName string
-	certAnnotationVal  string
-	managedByOLM       bool
+	client                client.Client
+	namespace             string
+	secretName            string
+	serviceName           string
+	certAnnotationName    string
+	certAnnotationVal     string
+	managedByOLM          bool
+	webhookStartedChecker healthz.Checker
 }
 
 // RegisterReconciler creates a new conversion webhook controller and registers it into manager.
@@ -64,10 +69,11 @@ func RegisterReconciler(mgr manager.Manager) error {
 
 func newReconciler(mgr manager.Manager, namespace, secretName, serviceName string) *ReconcileConversionWebhook {
 	r := &ReconcileConversionWebhook{
-		client:      mgr.GetClient(),
-		namespace:   namespace,
-		secretName:  secretName,
-		serviceName: serviceName,
+		client:                mgr.GetClient(),
+		namespace:             namespace,
+		secretName:            secretName,
+		serviceName:           serviceName,
+		webhookStartedChecker: mgr.GetWebhookServer().StartedChecker(),
 	}
 
 	if hcoutil.GetClusterInfo().IsOpenshift() {
@@ -136,6 +142,11 @@ func (r *ReconcileConversionWebhook) Reconcile(ctx context.Context, request reco
 		logger.Info("Reconciling Secret")
 	}
 
+	if r.webhookStartedChecker(nil) != nil {
+		logger.Info("Conversion webhook listener is not ready yet, will retry before serving v1")
+		return reconcile.Result{RequeueAfter: webhookNotReadyRequeueInterval}, nil
+	}
+
 	// Get the HyperConverged CRD
 	crd := &apiextensionsv1.CustomResourceDefinition{}
 	if err := r.client.Get(ctx, client.ObjectKey{Name: hcoutil.HyperConvergedCRDName}, crd); err != nil {
@@ -168,6 +179,7 @@ func (r *ReconcileConversionWebhook) Reconcile(ctx context.Context, request reco
 	}
 
 	logger.Info("Successfully updated CRD conversion webhook configuration")
+
 	return reconcile.Result{}, nil
 }
 
@@ -199,6 +211,10 @@ func (r *ReconcileConversionWebhook) needsUpdate(crd *apiextensionsv1.CustomReso
 	}
 
 	if r.managedByOLM && slices.Compare(caBundle, clientConfig.CABundle) != 0 {
+		return true
+	}
+
+	if idx := findV1VersionIndex(crd); idx > -1 && !crd.Spec.Versions[idx].Served {
 		return true
 	}
 
@@ -237,6 +253,10 @@ func (r *ReconcileConversionWebhook) updateCRDConversion(ctx context.Context, cr
 		crd.Spec.Conversion.Webhook.ClientConfig.CABundle = caBundle
 	}
 
+	if idx := findV1VersionIndex(crd); idx > -1 {
+		crd.Spec.Versions[idx].Served = true
+	}
+
 	return r.client.Update(ctx, crd)
 }
 
@@ -253,4 +273,10 @@ func (r *ReconcileConversionWebhook) getOLMCaBundle(ctx context.Context) ([]byte
 	}
 
 	return caBundle, nil
+}
+
+func findV1VersionIndex(crd *apiextensionsv1.CustomResourceDefinition) int {
+	return slices.IndexFunc(crd.Spec.Versions, func(condition apiextensionsv1.CustomResourceDefinitionVersion) bool {
+		return condition.Name == hcov1.APIVersionV1
+	})
 }

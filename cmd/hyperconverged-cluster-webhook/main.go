@@ -156,6 +156,9 @@ func main() {
 	err = mgr.AddReadyzCheck("ready", healthz.Ping)
 	cmdHelper.ExitOnError(err, "unable to add ready check")
 
+	err = mgr.AddReadyzCheck("webhook-server", mgr.GetWebhookServer().StartedChecker())
+	cmdHelper.ExitOnError(err, "unable to add webhook server ready check")
+
 	err = cmdcommon.SetHyperConvergedTLSProfile(ctx, operatorNamespace, apiClient)
 	cmdHelper.ExitOnError(err, "Cannot read existing HCO CR")
 

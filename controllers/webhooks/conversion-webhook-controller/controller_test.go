@@ -2,6 +2,8 @@ package conversion_webhook_controller
 
 import (
 	"context"
+	"errors"
+	"net/http"
 	"os"
 
 	"github.com/go-logr/logr"
@@ -16,6 +18,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
+	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	hcov1beta1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1beta1"
@@ -64,7 +67,6 @@ var _ = Describe("ConversionWebhookController", func() {
 		})
 
 		Context("CRD conversion configuration", func() {
-
 			It("should update CRD when conversion is nil", func(ctx context.Context) {
 				ctx = logr.NewContext(ctx, GinkgoLogr)
 				crd := newHyperConvergedCRD()
@@ -379,8 +381,98 @@ var _ = Describe("ConversionWebhookController", func() {
 				Expect(cl.Get(ctx, client.ObjectKey{Name: hcoutil.HyperConvergedCRDName}, updatedCRD)).To(Succeed())
 				Expect(updatedCRD.ResourceVersion).To(Equal(crd.ResourceVersion))
 			})
-		})
 
+			It("should update CRD when configuration is already correct, but v1 is not servable", func(ctx context.Context) {
+				ctx = logr.NewContext(ctx, GinkgoLogr)
+				conversion := newValidConversion(testServiceName, commontestutils.Namespace)
+				crd := newHyperConvergedCRDWithConversion(conversion)
+				setV1NonServable(crd)
+				crd.Annotations = map[string]string{
+					openshiftCertInjectionAnnotationName: "true",
+				}
+				resources := []client.Object{crd}
+				cl := commontestutils.InitClient(resources)
+
+				reconciler := getReconciler(cl)
+
+				result, err := reconciler.Reconcile(ctx, request)
+				Expect(err).ToNot(HaveOccurred())
+				Expect(result).To(Equal(reconcile.Result{}))
+
+				// Verify that all API versions are servable (including v1)
+				updatedCRD := &apiextensionsv1.CustomResourceDefinition{}
+				Expect(cl.Get(ctx, client.ObjectKey{Name: hcoutil.HyperConvergedCRDName}, updatedCRD)).To(Succeed())
+				Expect(updatedCRD.Spec.Versions).To(HaveLen(2))
+				Expect(updatedCRD.Spec.Versions[0].Served).To(BeTrue())
+				Expect(updatedCRD.Spec.Versions[1].Served).To(BeTrue())
+			})
+
+			It("should not serve v1 and should requeue when the conversion webhook listener is not ready", func(ctx context.Context) {
+				ctx = logr.NewContext(ctx, GinkgoLogr)
+				conversion := newValidConversion(testServiceName, commontestutils.Namespace)
+				crd := newHyperConvergedCRDWithConversion(conversion)
+				setV1NonServable(crd)
+				crd.Annotations = map[string]string{
+					openshiftCertInjectionAnnotationName: "true",
+				}
+				resources := []client.Object{crd}
+				cl := commontestutils.InitClient(resources)
+
+				reconciler := getReconciler(cl)
+				reconciler.webhookStartedChecker = func(_ *http.Request) error {
+					return errors.New("webhook server is not reachable")
+				}
+
+				result, err := reconciler.Reconcile(ctx, request)
+				Expect(err).ToNot(HaveOccurred())
+				Expect(result).To(Equal(reconcile.Result{RequeueAfter: webhookNotReadyRequeueInterval}))
+
+				// v1 must stay non-served until the webhook listener is confirmed ready
+				updatedCRD := &apiextensionsv1.CustomResourceDefinition{}
+				Expect(cl.Get(ctx, client.ObjectKey{Name: hcoutil.HyperConvergedCRDName}, updatedCRD)).To(Succeed())
+				Expect(updatedCRD.Spec.Versions).To(HaveLen(2))
+				Expect(updatedCRD.Spec.Versions[0].Served).To(BeFalse())
+				Expect(updatedCRD.Spec.Versions[1].Served).To(BeTrue())
+			})
+
+			It("Managed by OLM: should update CRD when configuration is already correct, but v1 is not servable", func(ctx context.Context) {
+				ctx = logr.NewContext(ctx, GinkgoLogr)
+
+				hcoutil.GetClusterInfo = clusterinfo.NewGetClusterInfo(clusterinfo.WithIsManagedByOLM(true))
+
+				conversion := newValidConversion(testServiceName, commontestutils.Namespace)
+				crd := newHyperConvergedCRDWithConversion(conversion)
+				setV1NonServable(crd)
+				conversion.Webhook.ClientConfig.CABundle = []byte("my-secret-content")
+				crd.Annotations = nil
+
+				secret := &corev1.Secret{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      testSecretName,
+						Namespace: commontestutils.Namespace,
+					},
+					Data: map[string][]byte{
+						olmCaBundleKey: []byte("my-secret-content"),
+					},
+				}
+
+				resources := []client.Object{crd, secret}
+				cl := commontestutils.InitClient(resources)
+
+				reconciler := getReconciler(cl)
+
+				result, err := reconciler.Reconcile(ctx, request)
+				Expect(err).ToNot(HaveOccurred())
+				Expect(result).To(Equal(reconcile.Result{}))
+
+				// Verify that all API versions are servable (including v1)
+				updatedCRD := &apiextensionsv1.CustomResourceDefinition{}
+				Expect(cl.Get(ctx, client.ObjectKey{Name: hcoutil.HyperConvergedCRDName}, updatedCRD)).To(Succeed())
+				Expect(updatedCRD.Spec.Versions).To(HaveLen(2))
+				Expect(updatedCRD.Spec.Versions[0].Served).To(BeTrue())
+				Expect(updatedCRD.Spec.Versions[1].Served).To(BeTrue())
+			})
+		})
 	})
 
 	Describe("needsUpdate", func() {
@@ -474,6 +566,13 @@ var _ = Describe("ConversionWebhookController", func() {
 			Expect(reconciler.needsUpdate(crd, nil)).To(BeTrue())
 		})
 
+		It("should return true when v1 is not servable", func() {
+			crd := newHyperConvergedCRDWithConversion(newValidConversion(testServiceName, commontestutils.Namespace))
+			setV1NonServable(crd)
+
+			Expect(reconciler.needsUpdate(crd, nil)).To(BeTrue())
+		})
+
 		It("should return false when everything matches", func() {
 			crd := newHyperConvergedCRDWithConversion(newValidConversion(testServiceName, commontestutils.Namespace))
 			Expect(reconciler.needsUpdate(crd, nil)).To(BeFalse())
@@ -512,6 +611,15 @@ var _ = Describe("ConversionWebhookController", func() {
 		})
 	})
 })
+
+func setV1NonServable(crd *apiextensionsv1.CustomResourceDefinition) {
+	for idx := range crd.Spec.Versions {
+		if crd.Spec.Versions[idx].Name != "v1" {
+			continue
+		}
+		crd.Spec.Versions[idx].Served = false
+	}
+}
 
 // Helper functions
 
@@ -577,9 +685,17 @@ func verifyConversionWebhookConfig(crd *apiextensionsv1.CustomResourceDefinition
 	Expect(crd.Spec.Conversion.Webhook.ConversionReviewVersions).To(ContainElements(hcov1.APIVersionV1, hcov1beta1.APIVersionBeta))
 }
 
-func getReconciler(cl client.Client) reconcile.Reconciler {
-	mgr, err := commontestutils.NewManagerMock(&rest.Config{}, manager.Options{Scheme: commontestutils.GetScheme()}, cl, GinkgoLogr)
+func getReconciler(cl client.Client) *ReconcileConversionWebhook {
+	ws := webhook.NewServer(webhook.Options{})
+	mgr, err := commontestutils.NewManagerMock(&rest.Config{}, manager.Options{WebhookServer: ws, Scheme: commontestutils.GetScheme()}, cl, GinkgoLogr)
 	Expect(err).ToNot(HaveOccurred())
 
-	return newReconciler(mgr, commontestutils.Namespace, testSecretName, testServiceName)
+	reconciler := newReconciler(mgr, commontestutils.Namespace, testSecretName, testServiceName)
+
+	// the webhook listener isn't actually started in these tests; default to "ready" so
+	// existing tests can keep asserting that v1 gets served. Tests for the not-ready path
+	// override this explicitly.
+	reconciler.webhookStartedChecker = func(_ *http.Request) error { return nil }
+
+	return reconciler
 }
