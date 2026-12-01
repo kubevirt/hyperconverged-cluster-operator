@@ -130,6 +130,7 @@ var _ = Describe("test clusterInfo", func() {
 			Build()
 		Expect(GetClusterInfo().Init(context.TODO(), cl, logger)).To(Succeed())
 
+		Expect(GetClusterInfo().PlatformType()).To(BeEmpty())
 		Expect(GetClusterInfo().IsOpenshift()).To(BeFalse(), "should return false for IsOpenshift()")
 		Expect(GetClusterInfo().IsManagedByOLM()).To(BeFalse(), "should return false for IsManagedByOLM()")
 	})
@@ -169,6 +170,14 @@ var _ = Describe("test clusterInfo", func() {
 		Expect(GetClusterInfo().IsOpenshift()).To(BeFalse(), "should return false for IsOpenshift()")
 		Expect(GetClusterInfo().IsDeschedulerAvailable()).To(BeTrue(), "should return true for IsDeschedulerAvailable()")
 		Expect(GetClusterInfo().IsDeschedulerCRDDeployed(context.TODO(), cl)).To(BeTrue(), "should return true for IsDeschedulerCRDDeployed(...)")
+	})
+
+	It("allows infrastructure without a reported platform", func() {
+		infra := infrastructure.DeepCopy()
+		infra.Status.PlatformStatus = nil
+		cl := fake.NewClientBuilder().WithScheme(testScheme).WithObjects(clusterVersion, infra, ipv4network).Build()
+		Expect(GetClusterInfo().Init(context.TODO(), cl, logger)).To(Succeed())
+		Expect(GetClusterInfo().PlatformType()).To(BeEmpty())
 	})
 
 	It("check Init on openshift, with KubeDescheduler CRD without any CR for it", func() {
@@ -384,6 +393,7 @@ var _ = Describe("test clusterInfo", func() {
 
 			Expect(GetClusterInfo().Init(context.TODO(), cl, logger)).To(Succeed())
 			Expect(GetClusterInfo().IsOpenshift()).To(BeTrue())
+			Expect(GetClusterInfo().PlatformType()).To(Equal(openshiftconfigv1.AWSPlatformType))
 			Expect(GetClusterInfo().IsHyperShiftManaged()).To(BeTrue())
 		})
 
