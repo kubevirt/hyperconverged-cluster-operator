@@ -149,6 +149,8 @@ then
     "${CMD}" get crd ${HCO_CRD_NAME} -o go-template='{{ range .status.conditions }}{{ .type }}{{ "\t" }}{{ .status }}{{ "\t" }}{{ .message }}{{ "\n" }}{{ end }}'
 fi
 
+[[ "$("${CMD}" get crd ${HCO_CRD_NAME} -o json | jq -cM '[.spec.versions[] | {name:.name,served:.served}]')" == '[{"name":"v1","served":false},{"name":"v1beta1","served":true}]' ]]
+
 # note that generated certificates are necessary for webhook deployments
 # manifest-templator does not add them into operator.yaml at the moment. 
 # when a new webhook (deployed by OLM in production) is introduced, 
@@ -179,6 +181,10 @@ sleep 20
 
 "${CMD}" wait deployment/hyperconverged-cluster-operator --for=condition=Available --timeout="600s" || CONTAINER_ERRORED+="hyperconverged-cluster-operator "
 "${CMD}" wait deployment/hyperconverged-cluster-webhook --for=condition=Available --timeout="300s" || CONTAINER_ERRORED+="hyperconverged-cluster-webhook "
+
+hack/retry.sh 60 1 \
+  "[[ \"\$(${CMD} get crd ${HCO_CRD_NAME} -o json | jq -cM '[.spec.versions[] | {name:.name,served:.served}]')\" == \"[{\\\"name\\\":\\\"v1\\\",\\\"served\\\":true},{\\\"name\\\":\\\"v1beta1\\\",\\\"served\\\":true}]\" ]]" \
+  "hyperconvergeds CRD v1 should be servable"
 
 # Gather a list of operators to wait for.
 # Avoid checking the availability of virt-operator here because it will become available only when

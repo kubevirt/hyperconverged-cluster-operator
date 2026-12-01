@@ -6,6 +6,7 @@ set -exuo pipefail
 INSTALLED_NAMESPACE=${INSTALLED_NAMESPACE:-"kubevirt-hyperconverged"}
 OUTPUT_DIR=${ARTIFACT_DIR:-"$(pwd)/_out"}
 FUNCTEST_IMAGE=${FUNCTEST_IMAGE:-}
+HCO_CRD_NAME="hyperconvergeds.hco.kubevirt.io"
 
 source hack/common.sh
 source cluster/kubevirtci.sh
@@ -37,6 +38,11 @@ function cleanup() {
 }
 
 trap "cleanup" INT TERM EXIT
+
+hack/retry.sh 60 1 \
+  "[[ \"\$(${KUBECTL_BINARY} get crd ${HCO_CRD_NAME} -o json | jq -cM '[.spec.versions[] | {name:.name,served:.served}]')\" == \"[{\\\"name\\\":\\\"v1\\\",\\\"served\\\":true},{\\\"name\\\":\\\"v1beta1\\\",\\\"served\\\":true}]\" ]]" \
+  "hyperconvergeds CRD v1 should be servable"
+
 
 # the test image can be overwritten by the caller
 FUNC_TEST_IMAGE=${FUNC_TEST_IMAGE:-${computed_test_image}}
