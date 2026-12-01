@@ -52,7 +52,7 @@ require (
 	kubevirt.io/kubevirt-migration-operator v0.4.0-rc.0
 	kubevirt.io/ssp-operator/api v0.27.0
 	kubevirt.io/virt-import-api v0.1.1
-	kubevirt.io/vm-file-restore-operator v0.0.9
+	kubevirt.io/vm-file-restore-operator v0.0.10
 	sigs.k8s.io/controller-runtime v0.25.2
 	sigs.k8s.io/controller-tools v0.23.0
 	sigs.k8s.io/yaml v1.6.0
