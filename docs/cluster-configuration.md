@@ -233,6 +233,35 @@ the backup operation, depending on the backup mode.
 
 **Graduation Status**: Alpha
 
+### offlineIncrementalBackup Feature Gate
+Add the `offlineIncrementalBackup` feature gate in order to extend changed block
+tracking backups and incremental backups to stopped virtual machines.
+
+```yaml
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  featureGates:
+  - name: incrementalBackup
+  - name: offlineIncrementalBackup
+```
+
+When a virtual machine is stopped, KubeVirt serves the persisted QCOW2 dirty
+bitmaps through a non-privileged export pod, so backups can be taken without
+starting the virtual machine.
+
+In order for offline backups to work, the virtual machine needs to have been
+started at least once with changed block tracking enabled.
+
+This feature gate requires the [`incrementalBackup`](#incrementalbackup-feature-gate)
+feature gate to be enabled as well; without it, offline backups remain disabled.
+
+**Default**: `Disabled`
+
+**Graduation Status**: Alpha
+
 ### containerPathVolumes Feature Gate
 The `containerPathVolumes` feature gate enables the use of container paths
 as volumes in KubeVirt and is enabled by default. This allows VMs to access files and

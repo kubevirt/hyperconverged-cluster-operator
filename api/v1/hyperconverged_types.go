@@ -201,6 +201,13 @@ type HyperConvergedSpec struct {
 	//   This feature is in Developer Preview.
 	//   Phase: alpha
 	//
+	// * offlineIncrementalBackup:
+	//   OfflineIncrementalBackup extends changed block tracking backups and
+	//   incremental backups to stopped virtual machines. Requires the
+	//   incrementalBackup feature gate to be enabled as well; otherwise it has no
+	//   effect.
+	//   Phase: alpha
+	//
 	// * workloadEncryptionSEV:
 	//   Enable AMD SEV and SEV-SNP workload encryption for confidential VMs. Note:
 	//   this feature is in Developer Preview.

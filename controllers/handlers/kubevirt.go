@@ -135,6 +135,7 @@ const (
 	kvObjectGraph                = "ObjectGraph"
 	kvUtilityVolumes             = "UtilityVolumes"
 	kvIncrementalBackup          = "IncrementalBackup"
+	kvOfflineIncrementalBackup   = "OfflineIncrementalBackup"
 	kvPasstBinding               = "PasstBinding"
 	kvConfigurableHypervisor     = "ConfigurableHypervisor"
 	kvOptOutRoleAggregation      = "OptOutRoleAggregation"
@@ -178,6 +179,7 @@ var (
 		kvCPUsWithDRA,
 		kvHostDevicesWithDRA,
 		kvMDevVGPULiveMigration,
+		kvOfflineIncrementalBackup,
 	}
 )
 
