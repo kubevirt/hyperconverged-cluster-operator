@@ -134,7 +134,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 				}
 				sort.Strings(imageNames)
 				return imageNames
-			}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Equal(expectedImages))
+			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Equal(expectedImages))
 		})
 
 		It("should have all the images in the HyperConverged status", func(ctx context.Context) {
@@ -151,7 +151,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 
 				sort.Strings(imageNames)
 				return imageNames
-			}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Equal(expectedImages))
+			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Equal(expectedImages))
 		})
 
 		It("should have all the DataImportCron resources", func(ctx context.Context) {
@@ -168,7 +168,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 
 				sort.Strings(imageNames)
 				return imageNames
-			}).WithTimeout(5 * time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(Equal(expectedImages))
+			}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Equal(expectedImages))
 		})
 	})
 
@@ -295,7 +295,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 				Expect(cli.List(ctx, dicList, client.InNamespace(imageNamespace))).To(Succeed())
 
 				return dicList.Items
-			}).WithTimeout(5 * time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(HaveLen(len(expectedImages)))
+			}).WithTimeout(5 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(HaveLen(len(expectedImages)))
 		})
 	})
 
@@ -315,7 +315,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 					tests.UpdateHCORetry(ctx, cli, hc)
 				}
 
-			}).WithPolling(time.Second * 3).WithTimeout(time.Second * 60).WithContext(ctx).Should(Succeed())
+			}).WithPolling(time.Second).WithTimeout(time.Second * 60).WithContext(ctx).Should(Succeed())
 		})
 
 		It("should add missing annotation in the DICT", func(ctx context.Context) {
@@ -333,7 +333,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 
 				g.Expect(newHC.Spec.WorkloadSources.DataImportCronTemplates).To(HaveLen(1))
 				g.Expect(newHC.Spec.WorkloadSources.DataImportCronTemplates[0].Annotations).To(HaveKeyWithValue(cdiImmediateBindAnnotation, "true"), "should add the missing annotation")
-			}).WithPolling(time.Second * 3).WithTimeout(time.Second * 60).WithContext(ctx).Should(Succeed())
+			}).WithPolling(time.Second).WithTimeout(time.Second * 60).WithContext(ctx).Should(Succeed())
 		})
 
 		It("should not change existing annotation in the DICT", func(ctx context.Context) {
@@ -355,7 +355,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 
 				g.Expect(newHC.Spec.WorkloadSources.DataImportCronTemplates).To(HaveLen(1))
 				g.Expect(newHC.Spec.WorkloadSources.DataImportCronTemplates[0].Annotations).To(HaveKeyWithValue(cdiImmediateBindAnnotation, "false"), "should not change existing annotation")
-			}).WithPolling(time.Second * 3).WithTimeout(time.Second * 60).WithContext(ctx).Should(Succeed())
+			}).WithPolling(time.Second).WithTimeout(time.Second * 60).WithContext(ctx).Should(Succeed())
 		})
 	})
 
@@ -912,7 +912,7 @@ func removeCustomDICTFromHC(ctx context.Context, cli client.Client) {
 			g.Expect(dictStatus.Status.Modified).To(BeFalseBecause("All DICTs should not be modified, but found modified DICT %q", dictStatus.Name))
 		}
 	}).WithTimeout(time.Minute).
-		WithPolling(10 * time.Second).WithContext(ctx).
+		WithPolling(time.Second).WithContext(ctx).
 		Should(Succeed())
 }
 

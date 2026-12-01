@@ -51,7 +51,7 @@ var _ = Describe("test feature gates", Label("feature-gates"), func() {
 			kv := getKubeVirt(ctx, g, cli)
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration).ToNot(BeNil())
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration.FeatureGates).ToNot(ContainElement(kvFG))
-		}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 
 		By("set the feature gate using KubeVirt casing")
 		Expect(tests.EnableFG(ctx, cli, "DownwardMetrics")).To(Succeed())
@@ -61,7 +61,7 @@ var _ = Describe("test feature gates", Label("feature-gates"), func() {
 			kv := getKubeVirt(ctx, g, cli)
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration).ToNot(BeNil())
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration.FeatureGates).To(ContainElement(kvFG))
-		}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	})
 
 	// assuming the spec.featureGate field is not empty. adding this function to the test context because it's

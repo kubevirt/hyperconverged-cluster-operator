@@ -47,7 +47,7 @@ var _ = Describe("RoleAggregationStrategy", Serial, Label("RoleAggregationStrate
 			g.Expect(kv.Spec.Configuration.RoleAggregationStrategy).To(HaveValue(Equal(kubevirtcorev1.RoleAggregationStrategyManual)))
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration).ToNot(BeNil())
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration.FeatureGates).To(ContainElement("OptOutRoleAggregation"))
-		}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	})
 
 	It("should keep OptOutRoleAggregation FG when changing from Manual to AggregateToDefault", func(ctx context.Context) {
@@ -61,7 +61,7 @@ var _ = Describe("RoleAggregationStrategy", Serial, Label("RoleAggregationStrate
 		Eventually(func(g Gomega, ctx context.Context) {
 			kv := getKubeVirt(ctx, g, cli)
 			g.Expect(kv.Spec.Configuration.RoleAggregationStrategy).To(HaveValue(Equal(kubevirtcorev1.RoleAggregationStrategyManual)))
-		}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 
 		By("Changing RoleAggregationStrategy to AggregateToDefault")
 		hc, err = tests.GetHCO(ctx, cli)
@@ -75,7 +75,7 @@ var _ = Describe("RoleAggregationStrategy", Serial, Label("RoleAggregationStrate
 			g.Expect(kv.Spec.Configuration.RoleAggregationStrategy).To(HaveValue(Equal(kubevirtcorev1.RoleAggregationStrategyAggregateToDefault)))
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration).ToNot(BeNil())
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration.FeatureGates).To(ContainElement("OptOutRoleAggregation"))
-		}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	})
 
 	It("should clear RoleAggregationStrategy and remove OptOutRoleAggregation FG when removed from HCO", func(ctx context.Context) {
@@ -89,7 +89,7 @@ var _ = Describe("RoleAggregationStrategy", Serial, Label("RoleAggregationStrate
 		Eventually(func(g Gomega, ctx context.Context) {
 			kv := getKubeVirt(ctx, g, cli)
 			g.Expect(kv.Spec.Configuration.RoleAggregationStrategy).To(HaveValue(Equal(kubevirtcorev1.RoleAggregationStrategyManual)))
-		}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 
 		By("Removing RoleAggregationStrategy from HCO")
 		tests.PatchHCO(ctx, cli, rmRoleAgrStrgPatch)
@@ -99,7 +99,7 @@ var _ = Describe("RoleAggregationStrategy", Serial, Label("RoleAggregationStrate
 			g.Expect(kv.Spec.Configuration.RoleAggregationStrategy).To(BeNil())
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration).ToNot(BeNil())
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration.FeatureGates).ToNot(ContainElement("OptOutRoleAggregation"))
-		}).WithTimeout(time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	})
 })
 

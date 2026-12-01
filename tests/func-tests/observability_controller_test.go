@@ -116,7 +116,7 @@ var _ = Describe("Observability Controller", Label(tests.OpenshiftLabel, testNam
 				amSilences, err := amAPI.ListSilences()
 				g.Expect(err).ToNot(HaveOccurred())
 				g.Expect(observability.FindPodDisruptionBudgetAtLimitSilence(amSilences)).ToNot(BeNil())
-			}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())
+			}).WithTimeout(5 * time.Minute).WithPolling(time.Second).Should(Succeed())
 		})
 	})
 })
@@ -391,7 +391,7 @@ var _ = Describe("Observability Controller Allowlist Configuration", Label(tests
 			g.Expect(args).ToNot(ContainElement(ContainSubstring("--metrics-allowlist")))
 			g.Expect(args).ToNot(ContainElement(ContainSubstring("--alerts-allowlist")))
 			g.Expect(args).ToNot(ContainElement(ContainSubstring("--recording-rules-allowlist")))
-		}).WithTimeout(2 * time.Minute).WithPolling(2 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	})
 
 	It("should propagate specific metrics allowlist to the deployment", func(ctx context.Context) {
@@ -404,7 +404,7 @@ var _ = Describe("Observability Controller Allowlist Configuration", Label(tests
 			g.Expect(args).To(ContainElement("--metrics-allowlist=kubevirt_guest_device_driver_config_invalid,kubevirt_vmi_cpu_usage_seconds_total"))
 			g.Expect(args).To(ContainElement("--alerts-allowlist=KubeVirtVMIExcessiveMigrations"))
 			g.Expect(args).To(ContainElement("--recording-rules-allowlist=kubevirt_vmi_phase_count"))
-		}).WithTimeout(2 * time.Minute).WithPolling(2 * time.Second).WithContext(ctx).Should(Succeed())
+		}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	})
 
 	It("should reject mixed 'none' with other values", func(ctx context.Context) {
@@ -452,7 +452,7 @@ var _ = Describe("Observability Controller Allowlist Configuration", Label(tests
 					}
 				}).WithContext(ctx).
 					WithTimeout(2 * time.Minute).
-					WithPolling(10 * time.Second).
+					WithPolling(time.Second).
 					Should(Succeed())
 			})
 
@@ -478,7 +478,7 @@ var _ = Describe("Observability Controller Allowlist Configuration", Label(tests
 					g.Expect(err).ToNot(HaveOccurred(), "stderr: %s", stderr)
 					GinkgoLogr.Info("expected good response", "stdout", stdout, "stderr", stderr)
 				}).WithContext(ctx).
-					WithPolling(5 * time.Second).
+					WithPolling(time.Second).
 					WithTimeout(2 * time.Minute).
 					Should(Succeed())
 			})
@@ -652,7 +652,7 @@ var _ = Describe("Observability Controller Metrics Scraping", Label(tests.Opensh
 				"the %q target is down: the scrape is reaching the endpoint but failing, "+
 					"which usually means the ServiceAccount cannot GET /metrics", query)
 		}).WithTimeout(5 * time.Minute).
-			WithPolling(10 * time.Second).
+			WithPolling(time.Second).
 			WithContext(ctx).
 			Should(Succeed())
 	})

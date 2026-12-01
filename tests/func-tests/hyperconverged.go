@@ -23,7 +23,7 @@ import (
 
 const (
 	HCPatchTimeout = 2 * time.Minute
-	HCPatchPolling = 5 * time.Second
+	HCPatchPolling = time.Second
 )
 
 // GetHCO reads the HCO CR from the APIServer with a DynamicClient
@@ -78,7 +78,7 @@ func UpdateHCORetry(ctx context.Context, cli client.Client, input *hcov1.HyperCo
 
 		output, err = UpdateHCO(ctx, cli, hco)
 		return err
-	}).WithTimeout(2 * time.Minute).WithPolling(10 * time.Second).WithContext(ctx).Should(Succeed())
+	}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 
 	return output
 }

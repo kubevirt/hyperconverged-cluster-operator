@@ -65,7 +65,7 @@ var _ = Describe("Hypervisors configuration", Label("Hypervisors"), func() {
 			g.Expect(kv.Spec.Configuration.Hypervisors[0].Name).To(Equal(kubevirtcorev1.KvmHypervisorName))
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration.FeatureGates).To(ContainElement("ConfigurableHypervisor"))
 		}).WithTimeout(time.Minute).
-			WithPolling(10 * time.Second).
+			WithPolling(time.Second).
 			WithContext(ctx).
 			Should(Succeed())
 	})
@@ -83,7 +83,7 @@ var _ = Describe("Hypervisors configuration", Label("Hypervisors"), func() {
 			kv := getKubeVirt(ctx, g, cli)
 			g.Expect(kv.Spec.Configuration.Hypervisors).To(HaveLen(1))
 		}).WithTimeout(time.Minute).
-			WithPolling(10 * time.Second).
+			WithPolling(time.Second).
 			WithContext(ctx).
 			Should(Succeed())
 
@@ -98,7 +98,7 @@ var _ = Describe("Hypervisors configuration", Label("Hypervisors"), func() {
 			g.Expect(kv.Spec.Configuration.Hypervisors).To(BeEmpty())
 			g.Expect(kv.Spec.Configuration.DeveloperConfiguration.FeatureGates).ToNot(ContainElement("ConfigurableHypervisor"))
 		}).WithTimeout(time.Minute).
-			WithPolling(10 * time.Second).
+			WithPolling(time.Second).
 			WithContext(ctx).
 			Should(Succeed())
 	})

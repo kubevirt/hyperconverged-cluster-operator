@@ -59,7 +59,7 @@ var _ = Describe("AIE launcher admission policy", Label("AIE"), Serial, func() {
 			g.Expect(cli.Get(ctx, client.ObjectKey{Name: "kubevirt-aie-launcher-binding"}, &admissionv1.MutatingAdmissionPolicyBinding{})).To(Succeed())
 			g.Expect(cli.Get(ctx, client.ObjectKey{Name: "kubevirt-aie-webhook"}, &admissionv1.MutatingWebhookConfiguration{})).To(MatchError(apierrors.IsNotFound, "not found"))
 			g.Expect(cli.Get(ctx, client.ObjectKey{Name: "kubevirt-aie-webhook", Namespace: tests.InstallNamespace}, &appsv1.Deployment{})).To(MatchError(apierrors.IsNotFound, "not found"))
-		}).WithContext(ctx).WithTimeout(time.Minute).Should(Succeed())
+		}).WithContext(ctx).WithTimeout(time.Minute).WithPolling(time.Second).Should(Succeed())
 
 		pod := &corev1.Pod{
 			ObjectMeta: metav1.ObjectMeta{
@@ -101,7 +101,7 @@ var _ = Describe("AIE launcher admission policy", Label("AIE"), Serial, func() {
 			g.Expect(mutated.Spec.Containers[1].Resources.Limits).To(Equal(pod.Spec.Containers[1].Resources.Limits))
 			g.Expect(mutated.Annotations).To(HaveKeyWithValue("user.example/keep", "yes"))
 			g.Expect(mutated.Annotations).To(HaveKeyWithValue(aie.AlternativeLauncherAnnotation, image))
-		}).WithContext(ctx).WithTimeout(time.Minute).Should(Succeed())
+		}).WithContext(ctx).WithTimeout(time.Minute).WithPolling(time.Second).Should(Succeed())
 
 		By("leaving unrelated Pods unchanged")
 		unrelated := pod.DeepCopy()
@@ -120,6 +120,6 @@ var _ = Describe("AIE launcher admission policy", Label("AIE"), Serial, func() {
 		Eventually(func(g Gomega) {
 			g.Expect(cli.Get(ctx, client.ObjectKey{Name: "kubevirt-aie-launcher"}, &admissionv1.MutatingAdmissionPolicy{})).To(MatchError(apierrors.IsNotFound, "not found"))
 			g.Expect(cli.Get(ctx, client.ObjectKey{Name: "kubevirt-aie-launcher-binding"}, &admissionv1.MutatingAdmissionPolicyBinding{})).To(MatchError(apierrors.IsNotFound, "not found"))
-		}).WithContext(ctx).WithTimeout(time.Minute).Should(Succeed())
+		}).WithContext(ctx).WithTimeout(time.Minute).WithPolling(time.Second).Should(Succeed())
 	})
 })
