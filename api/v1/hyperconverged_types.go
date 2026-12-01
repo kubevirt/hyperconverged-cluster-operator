@@ -134,6 +134,12 @@ type HyperConvergedSpec struct {
 	//   gate. Note: this feature is in Developer Preview.
 	//   Phase: alpha
 	//
+	// * declarativeVMState:
+	//   DeclarativeVMState enables the declarative virtualMachineState API field,
+	//   which references or templates the PVC that backs the VirtualMachineState
+	//   (persistent UEFI, TPM and CBT state).
+	//   Phase: alpha
+	//
 	// * deployVirtImport:
 	//   Deploy the virt-import component, which provides the VirtualMachineImport
 	//   API to import VirtualMachines and VirtualMachineTemplates from OCI
