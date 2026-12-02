@@ -80,7 +80,7 @@ HyperConvergedFeatureGates is a set of optional feature gates to enable or disab
 | declarativeHotplugVolumes | DeclarativeHotplugVolumes enables the use of the declarative volume hotplug feature in KubeVirt. When set to true or nil, the \"DeclarativeHotplugVolumes\" feature gate is enabled instead of \"HotplugVolumes\" (default behavior). When set to false, the \"HotplugVolumes\" feature gate is enabled. This feature is in Technical Preview. | *bool | true | false |
 | videoConfig | VideoConfig - the feature is GA Deprecated: this feature gate is ignored | *bool |  | false |
 | objectGraph | ObjectGraph enables the ObjectGraph VM and VMI subresource in KubeVirt. This subresource returns a structured list of k8s objects that are related to the specified VM or VMI, enabling better dependency tracking. Note: This feature is in Developer Preview. | *bool | false | false |
-| incrementalBackup | IncrementalBackup enables changed block tracking backups and incremental backups using QEMU capabilities in KubeVirt. When enabled, this also enables the UtilityVolumes feature gate in the KubeVirt CR. Note: This feature is in Developer Preview. | *bool | false | false |
+| incrementalBackup | IncrementalBackup enables changed block tracking backups and incremental backups using QEMU capabilities in KubeVirt. Note: This feature is in Developer Preview. | *bool | false | false |
 | containerPathVolumes | ContainerPathVolumes enables the use of container paths as volumes in KubeVirt. This allows VMs to access files and directories from the virt-launcher pod's filesystem via virtiofs. | *bool | true | false |
 
 [Back to TOC](#table-of-contents)
