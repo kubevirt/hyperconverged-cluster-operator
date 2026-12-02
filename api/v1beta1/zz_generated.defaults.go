@@ -61,7 +61,7 @@ func SetObjectDefaults_HyperConverged(in *HyperConverged) {
 		in.Spec.FeatureGates.ObjectGraph = &ptrVar1
 	}
 	if in.Spec.FeatureGates.IncrementalBackup == nil {
-		var ptrVar1 bool = false
+		var ptrVar1 bool = true
 		in.Spec.FeatureGates.IncrementalBackup = &ptrVar1
 	}
 	if in.Spec.FeatureGates.ContainerPathVolumes == nil {

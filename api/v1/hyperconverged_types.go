@@ -88,6 +88,11 @@ type HyperConvergedSpec struct {
 	//   is in Tech Preview.
 	//   Phase: beta
 	//
+	// * incrementalBackup:
+	//   IncrementalBackup enables changed block tracking backups and incremental
+	//   backups using QEMU capabilities in KubeVirt.
+	//   Phase: beta
+	//
 	// * observeVMStat:
 	//   Allow collection of detailed per-virtual-machine metrics, such as CPU,
 	//   memory, network, and storage usage. Enable them in observability allowed
@@ -105,6 +110,12 @@ type HyperConvergedSpec struct {
 	//   parameterized values that can be processed to create virtual machine. the
 	//   "template" feature gate enables this feature. Note: this feature is in
 	//   Tech Preview.
+	//   Phase: beta
+	//
+	// * utilityVolumes:
+	//   UtilityVolumes enables hot-plugging utility volumes directly into the
+	//   virt-launcher pod, without a matching disk in the domain. Incremental
+	//   backups and memory dumps require this feature gate.
 	//   Phase: beta
 	//
 	// * vsock:
@@ -159,13 +170,6 @@ type HyperConvergedSpec struct {
 	//   installed and configured to provision the devices. CPU, GPU and network
 	//   DRA are controlled independently by their respective feature gates. Note:
 	//   this feature is in Developer Preview.
-	//   Phase: alpha
-	//
-	// * incrementalBackup:
-	//   IncrementalBackup enables changed block tracking backups and incremental
-	//   backups using QEMU capabilities in KubeVirt. When enabled, this also
-	//   enables the UtilityVolumes feature gate in the KubeVirt CR. Note: This
-	//   feature is in Developer Preview.
 	//   Phase: alpha
 	//
 	// * mDevVGPULiveMigration:
