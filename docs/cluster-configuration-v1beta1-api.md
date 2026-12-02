@@ -261,7 +261,7 @@ Set the `objectGraph` feature gate to true in order to enable the ObjectGraph VM
 
 ### Incremental Backup Feature Gate
 Set the `incrementalBackup` feature gate to true in order to enable changed block tracking and incremental backups using QEMU capabilities in KubeVirt. Enabling changed block tracking is mandatory for performing storage-agnostic backups and incremental backups.
-When enabled, this also enables the `UtilityVolumes` feature gate in the KubeVirt CR, which allows utility volumes to be mounted to the VMI virt-launcher pod without having a matching disk in the domain. This is required to collect the backup output or to store changes performed during the backup operation, depending on the backup mode.
+Backups also require KubeVirt's `UtilityVolumes` feature, which is controlled by the [utilityVolumes](./cluster-configuration.md#utilityvolumes-feature-gate) feature gate of the v1 API.
 
 **Note**: This feature is in Developer Preview.
 
