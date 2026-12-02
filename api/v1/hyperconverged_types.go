@@ -88,6 +88,11 @@ type HyperConvergedSpec struct {
 	//   is in Tech Preview.
 	//   Phase: beta
 	//
+	// * incrementalBackup:
+	//   IncrementalBackup enables changed block tracking backups and incremental
+	//   backups using QEMU capabilities in KubeVirt.
+	//   Phase: beta
+	//
 	// * observeVMStat:
 	//   Allow collection of detailed per-virtual-machine metrics, such as CPU,
 	//   memory, network, and storage usage. Enable them in observability allowed
@@ -165,12 +170,6 @@ type HyperConvergedSpec struct {
 	//   installed and configured to provision the devices. CPU, GPU and network
 	//   DRA are controlled independently by their respective feature gates. Note:
 	//   this feature is in Developer Preview.
-	//   Phase: alpha
-	//
-	// * incrementalBackup:
-	//   IncrementalBackup enables changed block tracking backups and incremental
-	//   backups using QEMU capabilities in KubeVirt. Note: This feature is in
-	//   Developer Preview.
 	//   Phase: alpha
 	//
 	// * mDevVGPULiveMigration:

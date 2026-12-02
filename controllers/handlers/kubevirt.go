@@ -161,6 +161,7 @@ var (
 	kvExposedBetaFGs = []string{
 		kvContainerPathVolumes,
 		kvDecentralizedLiveMigration,
+		kvIncrementalBackup,
 		kvTemplateFG,
 		kvRebootPolicyFG,
 		kvVSOCKFG,
@@ -179,7 +180,6 @@ var (
 		kvCPUsWithDRA,
 		kvHostDevicesWithDRA,
 		kvMDevVGPULiveMigration,
-		kvIncrementalBackup,
 	}
 )
 

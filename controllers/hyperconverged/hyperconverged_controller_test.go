@@ -212,6 +212,7 @@ var _ = Describe("HyperconvergedController", func() {
 					"HypervStrictCheck",
 					"DownwardMetrics",
 					"DecentralizedLiveMigration",
+					"IncrementalBackup",
 					"Template",
 					"TLSGroupPreferences",
 					"UtilityVolumes",
