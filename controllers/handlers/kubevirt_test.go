@@ -2159,6 +2159,23 @@ Version: 1.2.3`)
 						},
 						And(Not(ContainElement(kvIncrementalBackup)), Not(ContainElement(kvUtilityVolumes))),
 					),
+					Entry("should add only the OfflineIncrementalBackup feature gate if only offlineIncrementalBackup is true in HyperConverged CR",
+						func(hc *hcov1.HyperConverged) {
+							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{
+								{Name: "offlineIncrementalBackup", State: new(featuregates.Enabled)},
+							}
+						},
+						And(ContainElement(kvOfflineIncrementalBackup), Not(ContainElement(kvIncrementalBackup)), Not(ContainElement(kvUtilityVolumes))),
+					),
+					Entry("should add OfflineIncrementalBackup, IncrementalBackup and UtilityVolumes feature gates if both incrementalBackup and offlineIncrementalBackup are true in HyperConverged CR",
+						func(hc *hcov1.HyperConverged) {
+							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{
+								{Name: "incrementalBackup", State: new(featuregates.Enabled)},
+								{Name: "offlineIncrementalBackup", State: new(featuregates.Enabled)},
+							}
+						},
+						ContainElements(kvOfflineIncrementalBackup, kvIncrementalBackup, kvUtilityVolumes),
+					),
 					Entry("should add the VMStatsCollector feature gate if observeVMStat is enabled in HyperConverged CR",
 						func(hc *hcov1.HyperConverged) {
 							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{
