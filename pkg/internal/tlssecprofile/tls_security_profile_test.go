@@ -10,6 +10,7 @@ import (
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
@@ -232,6 +233,41 @@ var _ = Describe("TLS Security Profile", func() {
 			},
 		),
 	)
+
+	Describe("GetSecureCipherSuitesAndMinTLSVersion", func() {
+		BeforeEach(func() {
+			setAPIServerProfile(nil)
+		})
+
+		It("should drop insecure suites and clamp the min version to TLS 1.2 for the Old profile", func() {
+			hcoTLSSecurityProfile := &openshiftconfigv1.TLSSecurityProfile{
+				Type: openshiftconfigv1.TLSProfileOldType,
+				Old:  &openshiftconfigv1.OldTLSProfile{},
+			}
+
+			ciphers, minTLSVersion := GetSecureCipherSuitesAndMinTLSVersion(hcoTLSSecurityProfile)
+
+			Expect(minTLSVersion).To(Equal(openshiftconfigv1.VersionTLS12))
+
+			insecure := sets.New[string]()
+			for _, suite := range tls.InsecureCipherSuites() {
+				insecure.Insert(suite.Name)
+			}
+			for _, cipher := range ciphers {
+				Expect(insecure.Has(cipher)).To(BeFalse(), "cipher %s is insecure", cipher)
+			}
+			Expect(ciphers).ToNot(BeEmpty())
+		})
+
+		It("should keep the Modern profile's TLS 1.3 minimum version", func() {
+			_, minTLSVersion := GetSecureCipherSuitesAndMinTLSVersion(&openshiftconfigv1.TLSSecurityProfile{
+				Type:   openshiftconfigv1.TLSProfileModernType,
+				Modern: &openshiftconfigv1.ModernTLSProfile{},
+			})
+
+			Expect(minTLSVersion).To(Equal(openshiftconfigv1.VersionTLS13))
+		})
+	})
 
 	Describe("GetCipherSuitesAndMinTLSVersion", func() {
 		BeforeEach(func() {
