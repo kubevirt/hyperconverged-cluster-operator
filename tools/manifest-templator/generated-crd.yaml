@@ -2316,6 +2316,12 @@ spec:
                     Tech Preview.
                     Phase: beta
 
+                  * utilityVolumes:
+                    UtilityVolumes enables hot-plugging utility volumes directly into the
+                    virt-launcher pod, without a matching disk in the domain. Incremental
+                    backups and memory dumps require this feature gate.
+                    Phase: beta
+
                   * vsock:
                     VSOCK enables the AF_VSOCK host-guest communication channel for virtual
                     machines. When enabled, a VSOCK device can be attached to a VM by setting
