@@ -83,6 +83,18 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 			Expect(foundResource.Namespace).To(Equal(expectedResource.Namespace))
 		})
 
+		It("should configure the MTV advisor proxy", func() {
+			plugin := NewKVConsolePlugin()
+
+			Expect(plugin.Spec.Proxy).To(HaveLen(2))
+			Expect(plugin.Spec.Proxy[1].Alias).To(Equal("mtv-advisor"))
+			Expect(plugin.Spec.Proxy[1].Authorization).To(Equal(consolev1.UserToken))
+			Expect(plugin.Spec.Proxy[1].Endpoint.Type).To(Equal(consolev1.ProxyTypeService))
+			Expect(plugin.Spec.Proxy[1].Endpoint.Service.Name).To(Equal(kvUIProxySvcName))
+			Expect(plugin.Spec.Proxy[1].Endpoint.Service.Namespace).To(Equal(plugin.Spec.Backend.Service.Namespace))
+			Expect(plugin.Spec.Proxy[1].Endpoint.Service.Port).To(Equal(hcoutil.UIProxyServerPort))
+		})
+
 		It("should find plugin CR if present", func() {
 			expectedResource := NewKVConsolePlugin()
 
@@ -1649,6 +1661,32 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				Expect(err).ToNot(HaveOccurred())
 				Expect(hco.Status.RelatedObjects).ToNot(ContainElement(*objectRefOutdated))
 				Expect(hco.Status.RelatedObjects).To(ContainElement(*objectRefFound))
+			})
+
+			It("should allow the UI proxy to reach the MTV advisor", func() {
+				expectedNP := newKVAPIServerProxyNetworkPolicy()
+
+				Expect(expectedNP.Spec.Egress).To(ContainElement(networkingv1.NetworkPolicyEgressRule{
+					Ports: []networkingv1.NetworkPolicyPort{
+						{
+							Port:     &intstr.IntOrString{Type: intstr.Int, IntVal: mtvAdvisorPort},
+							Protocol: new(v1.ProtocolTCP),
+						},
+					},
+					To: []networkingv1.NetworkPolicyPeer{{
+						NamespaceSelector: &metav1.LabelSelector{
+							MatchLabels: map[string]string{
+								hcoutil.KubernetesMetadataName: mtvAdvisorNamespace,
+							},
+						},
+						PodSelector: &metav1.LabelSelector{
+							MatchLabels: map[string]string{
+								"app":       mtvAdvisorAppLabel,
+								"component": mtvAdvisorComponentLabel,
+							},
+						},
+					}},
+				}))
 			})
 
 			It("should update NetworkPolicies for api-server proxy, if it was modified", func() {

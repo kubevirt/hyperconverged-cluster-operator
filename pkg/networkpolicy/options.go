@@ -90,6 +90,34 @@ func WithDNSEgress() Option {
 	return WithEgress(rule)
 }
 
+func WithNamespacePodEgress(namespace string, podSelector map[string]string, ports ...int32) Option {
+	networkPolicyPorts := make([]networkingv1.NetworkPolicyPort, 0, len(ports))
+	for _, port := range ports {
+		networkPolicyPorts = append(networkPolicyPorts, networkingv1.NetworkPolicyPort{
+			Port:     new(intstr.FromInt32(port)),
+			Protocol: new(corev1.ProtocolTCP),
+		})
+	}
+
+	rule := networkingv1.NetworkPolicyEgressRule{
+		Ports: networkPolicyPorts,
+		To: []networkingv1.NetworkPolicyPeer{
+			{
+				NamespaceSelector: &metav1.LabelSelector{
+					MatchLabels: map[string]string{
+						hcoutil.KubernetesMetadataName: namespace,
+					},
+				},
+				PodSelector: &metav1.LabelSelector{
+					MatchLabels: podSelector,
+				},
+			},
+		},
+	}
+
+	return WithEgress(rule)
+}
+
 func WithAPIServerEgress() Option {
 	rule := networkingv1.NetworkPolicyEgressRule{
 		Ports: []networkingv1.NetworkPolicyPort{

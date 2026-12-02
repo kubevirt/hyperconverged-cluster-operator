@@ -60,6 +60,13 @@ const (
 	kvUIConfigReaderRoleName  = "kubevirt-ui-config-reader"
 	kvUIConfigReaderRBName    = "kubevirt-ui-config-reader-rolebinding"
 	kvUICMHashLabelName       = "hco.kubevirt.io/ui-nginx-hash"
+
+	mtvAdvisorProxyAlias = "mtv-advisor"
+
+	mtvAdvisorNamespace      = "open-cluster-management"
+	mtvAdvisorAppLabel       = "mtv-integrations"
+	mtvAdvisorComponentLabel = "ocm-mtv-integrations-ctrl"
+	mtvAdvisorPort           = int32(8082)
 )
 
 const ( // managed data fields
@@ -549,18 +556,32 @@ func NewKVConsolePlugin() *consolev1.ConsolePlugin {
 					BasePath:  "/",
 				},
 			},
-			Proxy: []consolev1.ConsolePluginProxy{{
-				Alias:         kvUIProxyDeploymentName,
-				Authorization: consolev1.UserToken,
-				Endpoint: consolev1.ConsolePluginProxyEndpoint{
-					Type: consolev1.ProxyTypeService,
-					Service: &consolev1.ConsolePluginProxyServiceConfig{
-						Name:      kvUIProxySvcName,
-						Namespace: namespace,
-						Port:      hcoutil.UIProxyServerPort,
+			Proxy: []consolev1.ConsolePluginProxy{
+				{
+					Alias:         kvUIProxyDeploymentName,
+					Authorization: consolev1.UserToken,
+					Endpoint: consolev1.ConsolePluginProxyEndpoint{
+						Type: consolev1.ProxyTypeService,
+						Service: &consolev1.ConsolePluginProxyServiceConfig{
+							Name:      kvUIProxySvcName,
+							Namespace: namespace,
+							Port:      hcoutil.UIProxyServerPort,
+						},
 					},
 				},
-			}},
+				{
+					Alias:         mtvAdvisorProxyAlias,
+					Authorization: consolev1.UserToken,
+					Endpoint: consolev1.ConsolePluginProxyEndpoint{
+						Type: consolev1.ProxyTypeService,
+						Service: &consolev1.ConsolePluginProxyServiceConfig{
+							Name:      kvUIProxySvcName,
+							Namespace: namespace,
+							Port:      hcoutil.UIProxyServerPort,
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -764,6 +785,14 @@ func newKVAPIServerProxyNetworkPolicy() *networkingv1.NetworkPolicy {
 		}),
 		networkpolicy.WithDNSEgress(),
 		networkpolicy.WithAPIServerEgress(),
+		networkpolicy.WithNamespacePodEgress(
+			mtvAdvisorNamespace,
+			map[string]string{
+				"app":       mtvAdvisorAppLabel,
+				"component": mtvAdvisorComponentLabel,
+			},
+			mtvAdvisorPort,
+		),
 		networkpolicy.WithIngressToTCPPorts(nil, hcoutil.UIProxyServerPort),
 	)
 

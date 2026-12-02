@@ -107,6 +107,29 @@ var _ = Describe("WithIngressToTCPPorts", func() {
 	})
 })
 
+var _ = Describe("WithNamespacePodEgress", func() {
+	It("should build a TCP egress rule for the selected namespace and pods", func() {
+		np := &networkingv1.NetworkPolicy{}
+
+		WithNamespacePodEgress("open-cluster-management", map[string]string{"app": "mtv-integrations"}, 8082)(np)
+
+		Expect(np.Spec.Egress).To(ConsistOf(networkingv1.NetworkPolicyEgressRule{
+			Ports: []networkingv1.NetworkPolicyPort{
+				{Protocol: new(corev1.ProtocolTCP), Port: new(intstr.FromInt32(8082))},
+			},
+			To: []networkingv1.NetworkPolicyPeer{{
+				NamespaceSelector: &metav1.LabelSelector{
+					MatchLabels: map[string]string{hcoutil.KubernetesMetadataName: "open-cluster-management"},
+				},
+				PodSelector: &metav1.LabelSelector{
+					MatchLabels: map[string]string{"app": "mtv-integrations"},
+				},
+			}},
+		}))
+		Expect(np.Spec.PolicyTypes).To(ConsistOf(networkingv1.PolicyTypeEgress))
+	})
+})
+
 var _ = Describe("WithAPIServerEgress", func() {
 	It("should build an egress rule allowing TCP to the API server port, to any destination", func() {
 		np := &networkingv1.NetworkPolicy{}
