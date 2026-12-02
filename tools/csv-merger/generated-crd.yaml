@@ -2297,6 +2297,10 @@ spec:
                     is in Tech Preview.
                     Phase: beta
 
+                  * incrementalBackup:
+                    IncrementalBackup enables full and incremental backups in KubeVirt.
+                    Phase: beta
+
                   * observeVMStat:
                     Allow collection of detailed per-virtual-machine metrics, such as CPU,
                     memory, network, and storage usage. Enable them in observability allowed
@@ -2380,12 +2384,6 @@ spec:
                     installed and configured to provision the devices. CPU, GPU and network
                     DRA are controlled independently by their respective feature gates. Note:
                     this feature is in Developer Preview.
-                    Phase: alpha
-
-                  * incrementalBackup:
-                    IncrementalBackup enables changed block tracking backups and incremental
-                    backups using QEMU capabilities in KubeVirt. Note: This feature is in
-                    Developer Preview.
                     Phase: alpha
 
                   * mDevVGPULiveMigration:
@@ -5826,7 +5824,7 @@ spec:
                 decentralizedLiveMigration: true
                 declarativeHotplugVolumes: true
                 downwardMetrics: false
-                incrementalBackup: false
+                incrementalBackup: true
                 objectGraph: false
               liveMigrationConfig:
                 allowAutoConverge: false
@@ -6984,11 +6982,11 @@ spec:
                   decentralizedLiveMigration: true
                   declarativeHotplugVolumes: true
                   downwardMetrics: false
-                  incrementalBackup: false
+                  incrementalBackup: true
                   objectGraph: false
                 description: |-
                   featureGates is a map of feature gate flags. Setting a flag to `true` will enable
-                  the feature. Setting `false` or removing the feature gate, disables the feature.
+                  the feature, and setting it to `false` disables it. Removing a flag sets it to its default value.
                 properties:
                   alignCPUs:
                     default: false
@@ -7066,10 +7064,9 @@ spec:
                       a future release.
                     type: boolean
                   incrementalBackup:
-                    default: false
-                    description: |-
-                      IncrementalBackup enables changed block tracking backups and incremental backups using QEMU capabilities in KubeVirt.
-                      Note: This feature is in Developer Preview.
+                    default: true
+                    description: IncrementalBackup enables full and incremental backups
+                      in KubeVirt.
                     type: boolean
                   nonRoot:
                     description: 'Deprecated: This feature gate is ignored.'
