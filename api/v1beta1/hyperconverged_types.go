@@ -493,7 +493,6 @@ type HyperConvergedFeatureGates struct {
 	ObjectGraph *bool `json:"objectGraph,omitempty"`
 
 	// IncrementalBackup enables changed block tracking backups and incremental backups using QEMU capabilities in KubeVirt.
-	// When enabled, this also enables the UtilityVolumes feature gate in the KubeVirt CR.
 	// Note: This feature is in Developer Preview.
 	// +optional
 	// +kubebuilder:default=false
