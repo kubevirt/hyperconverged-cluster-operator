@@ -215,8 +215,9 @@ tracking.
 **Graduation Status**: Alpha
 
 ### incrementalBackup Feature Gate
-Add the `incrementalBackup` feature gate in order to enable changed block
-tracking and incremental backups using QEMU capabilities in KubeVirt.
+The `incrementalBackup` feature gate enables changed block tracking and
+incremental backups using QEMU capabilities in KubeVirt, and is enabled by
+default.
 
 Enabling changed block tracking is mandatory for performing storage-agnostic
 backups and incremental backups.
@@ -225,11 +226,9 @@ Incremental backups also require the [utilityVolumes](#utilityvolumes-feature-ga
 feature gate, to collect the backup output or to store changes performed
 during the backup operation, depending on the backup mode.
 
-**Note**: This feature is in Developer Preview.
+**Default**: `Enabled`
 
-**Default**: `Disabled`
-
-**Graduation Status**: Alpha
+**Graduation Status**: Beta
 
 ### utilityVolumes Feature Gate
 The `utilityVolumes` feature gate enables KubeVirt's `UtilityVolumes` feature,
