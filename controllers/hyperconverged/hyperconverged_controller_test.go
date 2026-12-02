@@ -214,6 +214,7 @@ var _ = Describe("HyperconvergedController", func() {
 					"DecentralizedLiveMigration",
 					"Template",
 					"TLSGroupPreferences",
+					"UtilityVolumes",
 					"RebootPolicy",
 					"VSOCK",
 					"VMStatsCollector",

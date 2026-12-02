@@ -2027,7 +2027,7 @@ Version: 1.2.3`)
 
 			Context("test feature gates in NewKubeVirt", func() {
 				var fgDisabledByDefault []gomegatypes.GomegaMatcher
-				optionalFG := append(slices.Clone(kvExposedAlphaFGs), kvIncrementalBackup, kvUtilityVolumes, kvCrossClusterMigrationProxy)
+				optionalFG := append(slices.Clone(kvExposedAlphaFGs), kvCrossClusterMigrationProxy)
 				for _, alphaFG := range optionalFG {
 					fgDisabledByDefault = append(fgDisabledByDefault, Not(ContainElement(alphaFG)))
 				}
@@ -2141,23 +2141,6 @@ Version: 1.2.3`)
 							}
 						},
 						And(ContainElement(kvHotplugVolumesGate), Not(ContainElement(kvDeclarativeHotplugVolumesGate))),
-					),
-					// IncrementalBackup + UtilityVolume
-					Entry("should add both IncrementalBackup and UtilityVolumes feature gates if IncrementalBackup is true in HyperConverged CR",
-						func(hc *hcov1.HyperConverged) {
-							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{
-								{Name: "incrementalBackup", State: new(featuregates.Enabled)},
-							}
-						},
-						ContainElements(kvIncrementalBackup, kvUtilityVolumes),
-					),
-					Entry("should not add IncrementalBackup or UtilityVolumes feature gates if IncrementalBackup is false in HyperConverged CR",
-						func(hc *hcov1.HyperConverged) {
-							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{
-								{Name: "incrementalBackup", State: new(featuregates.Disabled)},
-							}
-						},
-						And(Not(ContainElement(kvIncrementalBackup)), Not(ContainElement(kvUtilityVolumes))),
 					),
 					Entry("should add the VMStatsCollector feature gate if observeVMStat is enabled in HyperConverged CR",
 						func(hc *hcov1.HyperConverged) {
