@@ -216,6 +216,18 @@ func getHcoCsv() {
 	// This is the basic CSV without an InstallStrategy defined
 	csvBase := getCSVBase(csvParams)
 
+	// Without virt-import images the bundle doesn't ship the virt-import CRD, so the CSV must not own it.
+	if *virtImportControllerImage != "" && *virtImportFetcherImage != "" {
+		csvBase.Spec.CustomResourceDefinitions.Owned = append(csvBase.Spec.CustomResourceDefinitions.Owned,
+			csvv1alpha1.CRDDescription{
+				Name:        virtimportapi.PluralResourceName + "." + virtimportapi.GroupName,
+				Version:     virtimportv1alpha1.GroupVersion.Version,
+				Kind:        "VirtualMachineImport",
+				DisplayName: "VirtualMachineImport",
+				Description: "Imports a VirtualMachine or VirtualMachineTemplate from an OCI artifact",
+			})
+	}
+
 	// Only set the Replaces field if a replaces version was provided
 	if replaces != "" {
 		csvBase.Spec.Replaces = replaces
@@ -610,13 +622,6 @@ func getCSVBase(params *csvBaseParams) *csvv1alpha1.ClusterServiceVersion {
 							},
 						},
 						StatusDescriptors: []csvv1alpha1.StatusDescriptor{},
-					},
-					{
-						Name:        virtimportapi.PluralResourceName + "." + virtimportapi.GroupName,
-						Version:     virtimportv1alpha1.GroupVersion.Version,
-						Kind:        "VirtualMachineImport",
-						DisplayName: "VirtualMachineImport",
-						Description: "Imports a VirtualMachine or VirtualMachineTemplate from an OCI artifact",
 					},
 				},
 				Required: []csvv1alpha1.CRDDescription{},
