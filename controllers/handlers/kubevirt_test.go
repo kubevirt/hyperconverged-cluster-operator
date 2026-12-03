@@ -2159,6 +2159,34 @@ Version: 1.2.3`)
 						},
 						And(Not(ContainElement(kvIncrementalBackup)), Not(ContainElement(kvUtilityVolumes))),
 					),
+					// ExternalVMSnapshot + UtilityVolumes (ExternalVMSnapshot alone is also auto tested below, because the
+					// FG is in the kvExposedAlphaFGs slice, but we also need to check the UtilityVolumes FG)
+					Entry("should add both ExternalVMSnapshot and UtilityVolumes feature gates if externalVMSnapshot is true in HyperConverged CR",
+						func(hc *hcov1.HyperConverged) {
+							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{
+								{Name: "externalVMSnapshot", State: new(featuregates.Enabled)},
+							}
+						},
+						And(ContainElements(kvExternalVMSnapshot, kvUtilityVolumes), Not(ContainElement(kvIncrementalBackup))),
+						func(kv *kubevirtcorev1.KubeVirt) {
+							Expect(kv.Spec.Configuration.DeveloperConfiguration.DisabledFeatureGates).
+								ToNot(ContainElement(kvUtilityVolumes))
+						},
+					),
+					Entry("should add the UtilityVolumes feature gate only once if both incrementalBackup and externalVMSnapshot are true in HyperConverged CR",
+						func(hc *hcov1.HyperConverged) {
+							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{
+								{Name: "incrementalBackup", State: new(featuregates.Enabled)},
+								{Name: "externalVMSnapshot", State: new(featuregates.Enabled)},
+							}
+						},
+						And(
+							ContainElements(kvIncrementalBackup, kvExternalVMSnapshot),
+							WithTransform(func(fgs []string) []string {
+								return slices.DeleteFunc(slices.Clone(fgs), func(fg string) bool { return fg != kvUtilityVolumes })
+							}, HaveLen(1)),
+						),
+					),
 					Entry("should add the VMStatsCollector feature gate if observeVMStat is enabled in HyperConverged CR",
 						func(hc *hcov1.HyperConverged) {
 							hc.Spec.FeatureGates = featuregates.HyperConvergedFeatureGates{

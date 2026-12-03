@@ -65,6 +65,11 @@
     "description": "Allow to expose a limited set of host metrics to guests."
   },
   {
+    "name": "externalVMSnapshot",
+    "phase": "alpha",
+    "description": "ExternalVMSnapshot enables online VM snapshots taken with a QEMU external snapshot transaction. The guest is only frozen while the qcow2 overlays are put in place, and the VolumeSnapshots are then taken of the read-only base images. When enabled, this also enables the UtilityVolumes feature gate in the KubeVirt CR. Note: this feature is in Developer Preview."
+  },
+  {
     "name": "gpusWithDRA",
     "phase": "alpha",
     "description": "GPUsWithDRA allows users to create VMIs with DRA provisioned GPUs specified in spec.domain.devices.gpus. This enables DRA-managed GPU resources to be attached to VMs. Note: this feature is in Developer Preview."

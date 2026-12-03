@@ -146,6 +146,14 @@ type HyperConvergedSpec struct {
 	//   Allow to expose a limited set of host metrics to guests.
 	//   Phase: alpha
 	//
+	// * externalVMSnapshot:
+	//   ExternalVMSnapshot enables online VM snapshots taken with a QEMU external
+	//   snapshot transaction. The guest is only frozen while the qcow2 overlays
+	//   are put in place, and the VolumeSnapshots are then taken of the read-only
+	//   base images. When enabled, this also enables the UtilityVolumes feature
+	//   gate in the KubeVirt CR. Note: this feature is in Developer Preview.
+	//   Phase: alpha
+	//
 	// * gpusWithDRA:
 	//   GPUsWithDRA allows users to create VMIs with DRA provisioned GPUs
 	//   specified in spec.domain.devices.gpus. This enables DRA-managed GPU
