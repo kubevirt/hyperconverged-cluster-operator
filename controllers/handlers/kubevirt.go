@@ -154,6 +154,7 @@ const (
 	kvMDevVGPULiveMigration      = "MDevVGPULiveMigration"
 	kvCrossClusterMigrationProxy = "CrossClusterMigrationProxy"
 	kvVMStatsCollector           = "VMStatsCollector"
+	kvExternalVMSnapshot         = "ExternalVMSnapshot"
 )
 
 var (
@@ -178,6 +179,7 @@ var (
 		kvCPUsWithDRA,
 		kvHostDevicesWithDRA,
 		kvMDevVGPULiveMigration,
+		kvExternalVMSnapshot,
 	}
 )
 
@@ -1006,8 +1008,14 @@ func getExposedFGs(featureGates hcofg.HyperConvergedFeatureGates) []string {
 	}
 
 	// the incrementalBackup FG exposes two KV FGs, and so it can't be part of the loop above
-	if featureGates.IsEnabled("incrementalBackup") {
+	incrementalBackupEnabled := featureGates.IsEnabled("incrementalBackup")
+	if incrementalBackupEnabled {
 		fgs = append(fgs, kvIncrementalBackup)
+	}
+
+	// both incrementalBackup and externalVMSnapshot require the UtilityVolumes KV FG: the backup output and the
+	// external snapshot overlays are kept on utility volumes. Add it only once, even if both are enabled.
+	if incrementalBackupEnabled || featureGates.IsEnabled("externalVMSnapshot") {
 		fgs = append(fgs, kvUtilityVolumes)
 	}
 
