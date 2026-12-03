@@ -55,6 +55,11 @@
     "description": "CrossClusterMigrationProxy enables the synchronization-controller proxy datapath for decentralized live migration. When enabled, live-migration traffic can be proxied through synchronization controllers (set liveMigrationConfig.decentralizedLiveMigrationDatapath to Proxy). Setting decentralizedLiveMigrationDatapath to Proxy also enables this feature gate. Note: this feature is in Developer Preview."
   },
   {
+    "name": "declarativeVMState",
+    "phase": "alpha",
+    "description": "DeclarativeVMState enables the declarative virtualMachineState API field, which references or templates the PVC that backs the VirtualMachineState (persistent UEFI, TPM and CBT state)."
+  },
+  {
     "name": "deployVirtImport",
     "phase": "alpha",
     "description": "Deploy the virt-import component, which provides the VirtualMachineImport API to import VirtualMachines and VirtualMachineTemplates from OCI artifacts. Disabling the feature gate stops the component. VirtualMachineImports are kept and resume when the feature gate is enabled again."

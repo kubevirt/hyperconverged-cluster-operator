@@ -233,6 +233,34 @@ the backup operation, depending on the backup mode.
 
 **Graduation Status**: Alpha
 
+### declarativeVMState Feature Gate
+Add the `declarativeVMState` feature gate in order to enable the declarative
+`spec.template.spec.virtualMachineState` API field in virtual machines.
+
+```yaml
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  featureGates:
+  - name: declarativeVMState
+```
+
+The `virtualMachineState` field references or templates the PVC that backs the
+VirtualMachineState, which holds the persistent UEFI, TPM and changed block
+tracking state of the virtual machine. When set, it takes precedence over the
+PVC that KubeVirt creates implicitly when persistent TPM/EFI or changed block
+tracking is enabled.
+
+The feature gate only controls whether the field is accepted by the API.
+Virtual machines already created with the field keep using it even if the
+feature gate is later disabled.
+
+**Default**: `Disabled`
+
+**Graduation Status**: Alpha
+
 ### containerPathVolumes Feature Gate
 The `containerPathVolumes` feature gate enables the use of container paths
 as volumes in KubeVirt and is enabled by default. This allows VMs to access files and
