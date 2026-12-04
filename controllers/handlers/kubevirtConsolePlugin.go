@@ -33,6 +33,7 @@ import (
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/operands"
+	identity "github.com/kubevirt/hyperconverged-cluster-operator/pkg/cloudidentity"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/components"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/ipstacktype"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/networkpolicy"
@@ -63,8 +64,9 @@ const (
 )
 
 const ( // managed data fields
-	ipStackTypeKey = "ipStackType"
-	hcoVersionKey  = "hcoVersion"
+	cloudIdentityProviderKey = "cloudIdentityProvider"
+	ipStackTypeKey           = "ipStackType"
+	hcoVersionKey            = "hcoVersion"
 )
 
 // **** Kubevirt UI Plugin Deployment Handler ****
@@ -118,8 +120,18 @@ func NewKvUIUserSettingsCMHandler(cli client.Client, Scheme *runtime.Scheme) ope
 }
 
 // **** UI features config map Handler ****
-func NewKvUIFeaturesCMHandler(cli client.Client, Scheme *runtime.Scheme) operands.Operand {
-	return operands.NewEditableCmHandler(cli, Scheme, NewKvUIFeaturesCM(), ipStackTypeKey, hcoVersionKey)
+func NewKvUIFeaturesCMHandler(cli client.Client, scheme *runtime.Scheme) operands.Operand {
+	if hcoutil.GetClusterInfo().PlatformType() != openshiftconfigv1.AWSPlatformType {
+		return operands.NewEditableCmHandler(cli, scheme, NewKvUIFeaturesCM(), ipStackTypeKey, hcoVersionKey)
+	}
+	return operands.NewDynamicEditableCmHandler(cli, scheme, func(hc *hcov1.HyperConverged) (*corev1.ConfigMap, error) {
+		cm := NewKvUIFeaturesCM()
+		cm.Data[cloudIdentityProviderKey] = ""
+		if hc.Spec.FeatureGates.IsEnabled(identity.ContainerPathVolumes) {
+			cm.Data[cloudIdentityProviderKey] = identity.AWS
+		}
+		return cm, nil
+	}, ipStackTypeKey, hcoVersionKey, cloudIdentityProviderKey)
 }
 
 // **** Kubevirt UI Console Plugin Custom Resource Handler ****
