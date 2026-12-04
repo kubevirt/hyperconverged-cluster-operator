@@ -29,6 +29,16 @@ source ./hack/check_operator_condition.sh
 printOperatorCondition
 
 GINKGO_LABELS="${GINKGO_LABELS:-}"
+# Select the AWS workload identity spec only on OpenShift AWS clusters.
+infrastructure_crd=$(${KUBECTL_BINARY} get crd infrastructures.config.openshift.io --ignore-not-found -o name)
+if [[ -n "${infrastructure_crd}" ]]; then
+  platform=$(${KUBECTL_BINARY} get infrastructure.config.openshift.io cluster -o jsonpath='{.status.platformStatus.type}')
+else
+  platform=""
+fi
+if [[ ${platform} != AWS ]]; then
+  GINKGO_LABELS="${GINKGO_LABELS:+(${GINKGO_LABELS}) && }!OPENSHIFT_AWS_ONLY"
+fi
 if ! echo "${GINKGO_LABELS}" | grep -q "tls-monitoring"; then
   if [[ ! -v KUBERNETES_SERVICE_HOST ]] && ! ${KUBECTL_BINARY} get crd "prometheusrules.monitoring.coreos.com" "servicemonitors.monitoring.coreos.com" > /dev/null 2>&1; then
     if [[ -n "${GINKGO_LABELS}" ]]; then

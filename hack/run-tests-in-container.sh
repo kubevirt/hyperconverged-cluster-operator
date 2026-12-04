@@ -106,8 +106,17 @@ spec:
   restartPolicy: Never
 EOF
 
-NUM_WAIT_ITERATIONS=150
 ITERATION_WAIT_TIME=10
+default_timeout_minutes=25
+if [[ ${JOB_NAME:-} == *-hco-e2e-operator-sdk-aws ]]; then
+  default_timeout_minutes=30
+fi
+timeout_minutes=${FUNCTEST_TIMEOUT_MINUTES:-$default_timeout_minutes}
+if [[ ! $timeout_minutes =~ ^[1-9][0-9]*$ ]]; then
+  echo "FUNCTEST_TIMEOUT_MINUTES must be a positive integer" >&2
+  exit 1
+fi
+NUM_WAIT_ITERATIONS=$((timeout_minutes * 60 / ITERATION_WAIT_TIME))
 
 exitCode=""
 
