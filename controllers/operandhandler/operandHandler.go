@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	configv1 "github.com/openshift/api/config/v1"
 	"golang.org/x/sync/errgroup"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -20,6 +21,7 @@ import (
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers"
 
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/aie"
+	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/cloudidentity"
 	netresinjector "github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/netresinjector"
 	observabilitycontroller "github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/observabilitycontroller"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/virtimport"
@@ -71,6 +73,9 @@ func NewOperandHandler(client client.Client, scheme *runtime.Scheme, ci hcoutil.
 		netresinjector.NewPDBHandler(client, scheme),
 		netresinjector.NewMutatingWebhookConfigurationHandler(client, scheme),
 		netresinjector.NewNetworkPolicyHandler(client, scheme),
+	}
+	if ci.PlatformType() == configv1.AWSPlatformType {
+		operandList = append(operandList, cloudidentity.NewPolicyHandler(client, scheme), cloudidentity.NewBindingHandler(client, scheme))
 	}
 
 	// Retain resource identities for cleanup if the image disappears during an upgrade.
@@ -233,6 +238,7 @@ func (h *OperandHandler) addOperands(scheme *runtime.Scheme, hc *hcov1.HyperConv
 }
 
 func (h *OperandHandler) Ensure(req *common.HcoRequest) error {
+
 	for _, obj := range h.cleanupObjects {
 		res := operands.EnsureObjectDeleted(req, h.client, h.client.Scheme(), obj)
 		if res.Err != nil {

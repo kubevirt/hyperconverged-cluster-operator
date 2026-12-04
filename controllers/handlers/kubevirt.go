@@ -32,6 +32,7 @@ import (
 	hcofg "github.com/kubevirt/hyperconverged-cluster-operator/api/v1/featuregates"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/operands"
+	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/cloudidentity"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/kvfeaturegates"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/nodeinfo"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/patch"
@@ -138,7 +139,7 @@ const (
 	kvPasstBinding               = "PasstBinding"
 	kvConfigurableHypervisor     = "ConfigurableHypervisor"
 	kvOptOutRoleAggregation      = "OptOutRoleAggregation"
-	kvContainerPathVolumes       = "ContainerPathVolumes"
+	kvContainerPathVolumes       = cloudidentity.ContainerPathVolumes
 	kvPCINUMAAwareTopology       = "PCINUMAAwareTopology"
 	kvGraceIOVirtualization      = "GraceIOVirtualization"
 	kvIOMMUFD                    = "IOMMUFD"
