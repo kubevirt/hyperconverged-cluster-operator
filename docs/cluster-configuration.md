@@ -2737,3 +2737,31 @@ Launcher image selection may be briefly interrupted during the upgrade.
 **Graduation Status**: Alpha (Developer Preview).
 
 **Default**: `Disabled`.
+
+## AWS workload identity for virtual machines
+
+On OpenShift AWS clusters with the ContainerPathVolumes feature gate enabled,
+HCO deploys the cloud identity policy by default. To opt a VM in, set
+`cloud-identity.kubevirt.io/inject: "true"` in `spec.template.metadata.labels`
+and select a ServiceAccount using `spec.template.spec.serviceAccountName`.
+The ServiceAccount must be in the VM namespace and have a nonempty
+`eks.amazonaws.com/role-arn` annotation. A ServiceAccount volume can also
+select the account. With neither form specified, the launcher uses `default`.
+
+When a new VMI is created, the policy exposes the AWS token directory as a
+read-only virtiofs filesystem named `cloud-identity-token`. Inside a Linux guest:
+
+```sh
+mkdir -p /mnt/aws-identity
+mount -t virtiofs -o ro cloud-identity-token /mnt/aws-identity
+```
+
+The token is available at `/mnt/aws-identity/token`. Configure the guest
+application with its role ARN and token file. Existing shares take precedence.
+If the AWS webhook does not mount the expected directory in the launcher pod
+after injection, guest startup may be blocked.
+
+Set `spec.deployment.deployCloudIdentityPolicy: false` on the HyperConverged
+resource to disable the policy. Running guests retain their shares until
+their VMIs are replaced. If the policy cannot be evaluated during VMI creation,
+admission can proceed without the share; restart the VM after recovery to retry.

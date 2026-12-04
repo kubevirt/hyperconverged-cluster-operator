@@ -152,6 +152,10 @@ func SetObjectDefaults_HyperConverged(in *HyperConverged) {
 		var ptrVar1 bool = true
 		in.Spec.Deployment.DeployNetworkResourcesInjector = &ptrVar1
 	}
+	if in.Spec.Deployment.DeployCloudIdentityPolicy == nil {
+		var ptrVar1 bool = true
+		in.Spec.Deployment.DeployCloudIdentityPolicy = &ptrVar1
+	}
 }
 
 func SetObjectDefaults_HyperConvergedList(in *HyperConvergedList) {
