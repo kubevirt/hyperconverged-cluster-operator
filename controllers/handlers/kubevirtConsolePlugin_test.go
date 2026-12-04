@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/util/fake/clusterinfo"
+
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
@@ -731,9 +733,25 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				Expect(foundResource.Data).To(HaveKeyWithValue(userAddedDataKey, userAddedDataValue))
 			},
 				Entry("user settings config", hcoutil.AppComponentUIConfig, NewKvUIUserSettingsCM, NewKvUIUserSettingsCMHandler, []string(nil)),
-				Entry("UI features config", hcoutil.AppComponentUIConfig, NewKvUIFeaturesCM, NewKvUIFeaturesCMHandler, []string{ipStackTypeKey, hcoVersionKey}),
+				Entry("UI features config", hcoutil.AppComponentUIConfig, NewKvUIFeaturesCM, NewKvUIFeaturesCMHandler, []string{ipStackTypeKey, hcoVersionKey, cloudIdentityProviderKey}),
 			)
 
+			It("updates cloud identity availability when an admin opts out", func(ctx SpecContext) {
+				previous := hcoutil.GetClusterInfo
+				DeferCleanup(func() { hcoutil.GetClusterInfo = previous })
+				hcoutil.GetClusterInfo = clusterinfo.NewGetClusterInfo(clusterinfo.WithIsOpenshift(true), clusterinfo.WithPlatformType(openshiftconfigv1.AWSPlatformType))
+				cl := commontestutils.InitClient([]client.Object{hco})
+				handler := NewKvUIFeaturesCMHandler(cl, commontestutils.GetScheme())
+				cm := NewKvUIFeaturesCM()
+				Expect(handler.Ensure(req).Err).NotTo(HaveOccurred())
+				Expect(cl.Get(ctx, client.ObjectKeyFromObject(cm), cm)).To(Succeed())
+				Expect(cm.Data).To(HaveKeyWithValue(cloudIdentityProviderKey, "aws"))
+				hco.Spec.Deployment.DeployCloudIdentityPolicy = new(false)
+				handler.Reset()
+				Expect(handler.Ensure(req).Err).NotTo(HaveOccurred())
+				Expect(cl.Get(ctx, client.ObjectKeyFromObject(cm), cm)).To(Succeed())
+				Expect(cm.Data).To(HaveKeyWithValue(cloudIdentityProviderKey, ""))
+			})
 			It("should include hcoVersion in UI features ConfigMap", func() {
 				cm := NewKvUIFeaturesCM()
 				Expect(cm.Data).To(HaveKeyWithValue("hcoVersion", ownresources.Version()))
