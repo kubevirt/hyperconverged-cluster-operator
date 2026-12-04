@@ -9,7 +9,7 @@ metadata:
     certified: "false"
     console.openshift.io/disable-operand-delete: "true"
     containerImage: quay.io/kubevirt/hyperconverged-cluster-operator:1.20.0-unstable
-    createdAt: "2026-11-30 22:18:53"
+    createdAt: "2026-12-04 05:08:15"
     description: A unified operator deploying and controlling KubeVirt and its supporting
       operators with opinionated defaults
     features.operators.openshift.io/cnf: "false"
@@ -4733,7 +4733,7 @@ spec:
                 - name: SSP_VERSION
                   value: v0.27.0
                 - name: HPPO_VERSION
-                  value: v0.26.0
+                  value: v0.27.1
                 - name: AAQ_VERSION
                   value: v1.9.2
                 - name: MIGRATION_OPERATOR_VERSION
@@ -5506,7 +5506,7 @@ spec:
                 - name: OPERATOR_NAME
                   value: hostpath-provisioner-operator
                 - name: OPERATOR_IMAGE
-                  value: quay.io/kubevirt/hostpath-provisioner-operator@sha256:c73a2565bdd7bb873b028ddb8cde204b601b1d189734cdfaf233e8eb9c78fbdb
+                  value: quay.io/kubevirt/hostpath-provisioner-operator@sha256:bb87737eca426f4e228b8ab524c1648e6523222ddfdfb5b901e02728c523afb9
                 - name: PROVISIONER_IMAGE
                   value: quay.io/kubevirt/hostpath-provisioner@sha256:bf0fa4e574d4f886d50b73098ebda430428cdcaa050abed331794fcbe83ee79f
                 - name: CSI_PROVISIONER_IMAGE
@@ -5524,7 +5524,7 @@ spec:
                 - name: MONITORING_NAMESPACE
                 - name: PRIORITY_CLASS
                   value: kubevirt-cluster-critical
-                image: quay.io/kubevirt/hostpath-provisioner-operator@sha256:c73a2565bdd7bb873b028ddb8cde204b601b1d189734cdfaf233e8eb9c78fbdb
+                image: quay.io/kubevirt/hostpath-provisioner-operator@sha256:bb87737eca426f4e228b8ab524c1648e6523222ddfdfb5b901e02728c523afb9
                 imagePullPolicy: IfNotPresent
                 livenessProbe:
                   failureThreshold: 1
@@ -6913,7 +6913,7 @@ spec:
     name: hostpath-csi-driver
   - image: quay.io/kubevirt/hostpath-provisioner@sha256:bf0fa4e574d4f886d50b73098ebda430428cdcaa050abed331794fcbe83ee79f
     name: hostpath-provisioner
-  - image: quay.io/kubevirt/hostpath-provisioner-operator@sha256:c73a2565bdd7bb873b028ddb8cde204b601b1d189734cdfaf233e8eb9c78fbdb
+  - image: quay.io/kubevirt/hostpath-provisioner-operator@sha256:bb87737eca426f4e228b8ab524c1648e6523222ddfdfb5b901e02728c523afb9
     name: hostpath-provisioner-operator
   - image: quay.io/kubevirt/hyperconverged-cluster-operator:1.20.0-unstable
     name: hyperconverged-cluster-operator
