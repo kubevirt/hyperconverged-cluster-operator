@@ -5508,9 +5508,9 @@ spec:
                 - name: OPERATOR_IMAGE
                   value: quay.io/kubevirt/hostpath-provisioner-operator@sha256:c73a2565bdd7bb873b028ddb8cde204b601b1d189734cdfaf233e8eb9c78fbdb
                 - name: PROVISIONER_IMAGE
-                  value: quay.io/kubevirt/hostpath-provisioner@sha256:bf0fa4e574d4f886d50b73098ebda430428cdcaa050abed331794fcbe83ee79f
+                  value: quay.io/kubevirt/hostpath-provisioner@sha256:dc3f46dec50a579fcba28502f47d83f504ec8e9d476b8bd23d20d2cd1ff3f8bf
                 - name: CSI_PROVISIONER_IMAGE
-                  value: quay.io/kubevirt/hostpath-csi-driver@sha256:f134cff767ee8b3f7db867018da117b9059546a498b568e4228c3bbbd19e0a78
+                  value: quay.io/kubevirt/hostpath-csi-driver@sha256:64bc7d7cfda8c4f05e20e57849ba65f34debc3af9717060c94bbea25e12f5d42
                 - name: NODE_DRIVER_REG_IMAGE
                   value: registry.k8s.io/sig-storage/csi-node-driver-registrar@sha256:f847fb218cdf1d0f0fa79772ca6f46e11d25635eb49c06efb5dccd00b5245ef5
                 - name: LIVENESS_PROBE_IMAGE
@@ -6909,9 +6909,9 @@ spec:
     name: csi-provisioner
   - image: registry.k8s.io/sig-storage/csi-snapshotter@sha256:b534b99edb61a5f95e297da8e2a133d36e27ad098e2f643393986e86f093d425
     name: csi-snapshotter
-  - image: quay.io/kubevirt/hostpath-csi-driver@sha256:f134cff767ee8b3f7db867018da117b9059546a498b568e4228c3bbbd19e0a78
+  - image: quay.io/kubevirt/hostpath-csi-driver@sha256:64bc7d7cfda8c4f05e20e57849ba65f34debc3af9717060c94bbea25e12f5d42
     name: hostpath-csi-driver
-  - image: quay.io/kubevirt/hostpath-provisioner@sha256:bf0fa4e574d4f886d50b73098ebda430428cdcaa050abed331794fcbe83ee79f
+  - image: quay.io/kubevirt/hostpath-provisioner@sha256:dc3f46dec50a579fcba28502f47d83f504ec8e9d476b8bd23d20d2cd1ff3f8bf
     name: hostpath-provisioner
   - image: quay.io/kubevirt/hostpath-provisioner-operator@sha256:c73a2565bdd7bb873b028ddb8cde204b601b1d189734cdfaf233e8eb9c78fbdb
     name: hostpath-provisioner-operator
