@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
-	"github.com/openshift/library-go/pkg/crypto"
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
@@ -51,8 +50,7 @@ func NewDeploymentWithNameOnly() *appsv1.Deployment {
 func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 	image := os.Getenv(hcoutil.NetworkResourcesInjectorImageEnvV)
 
-	cipherNames, minTLSVersion := tlssecprofile.GetCipherSuitesAndMinTLSVersion(hc.Spec.Security.TLSSecurityProfile)
-	ianaCiphers := crypto.OpenSSLToIANACipherSuites(cipherNames)
+	ianaCiphers, minTLSVersion := tlssecprofile.GetSecureCipherSuitesAndMinTLSVersion(hc.Spec.Security.TLSSecurityProfile)
 	groupPreferences := tlssecprofile.GetGroupsInStringFormat(hc.Spec.Security.TLSSecurityProfile)
 
 	var replicas int32

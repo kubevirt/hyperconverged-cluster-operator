@@ -64,6 +64,35 @@ func GetCipherSuitesAndMinTLSVersionInGolangFormat(fromHC *openshiftconfigv1.TLS
 	return goCiphers, goMinTLSVersion
 }
 
+// insecureIANACipherSuites is the set of IANA cipher suite names that Go
+// classifies as insecure (e.g. CBC-SHA256 and 3DES suites, part of the Old
+// TLS profile).
+var insecureIANACipherSuites = func() sets.Set[string] {
+	insecure := sets.New[string]()
+	for _, suite := range tls.InsecureCipherSuites() {
+		insecure.Insert(suite.Name)
+	}
+	return insecure
+}()
+
+// GetSecureCipherSuitesAndMinTLSVersion returns the effective profile's
+// cipher suites as IANA names, with the suites Go classifies as insecure
+// removed, and the minimum TLS version clamped to VersionTLS12.
+// Operand webhook binaries built on Kubernetes TLS flag parsing (e.g.
+// virt-network-resources-injector) fatally reject insecure suites and
+// pre-TLS1.2 minimum versions at startup. Nothing is lost in practice:
+// the only client of these webhooks is the kube-apiserver, which
+// negotiates TLS 1.2+ with secure suites only.
+func GetSecureCipherSuitesAndMinTLSVersion(fromHC *openshiftconfigv1.TLSSecurityProfile) ([]string, openshiftconfigv1.TLSProtocolVersion) {
+	cipherNames, minTLSVersion := GetCipherSuitesAndMinTLSVersion(fromHC)
+	if minTLSVersion < openshiftconfigv1.VersionTLS12 {
+		minTLSVersion = openshiftconfigv1.VersionTLS12
+	}
+
+	ianaCiphers := crypto.OpenSSLToIANACipherSuites(cipherNames)
+	return slices.DeleteFunc(ianaCiphers, insecureIANACipherSuites.Has), minTLSVersion
+}
+
 // GetGroups returns the TLS groups from the effective profile.
 // For Custom profiles, returns the custom groups (which may be nil/empty).
 // For named profiles (Old/Intermediate/Modern), returns groups from TLSProfiles.
