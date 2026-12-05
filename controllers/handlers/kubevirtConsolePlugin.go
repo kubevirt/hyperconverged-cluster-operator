@@ -32,7 +32,9 @@ import (
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
+	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/cloudidentity"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/operands"
+	identity "github.com/kubevirt/hyperconverged-cluster-operator/pkg/cloudidentity"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/components"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/ipstacktype"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/networkpolicy"
@@ -71,8 +73,9 @@ const (
 )
 
 const ( // managed data fields
-	ipStackTypeKey = "ipStackType"
-	hcoVersionKey  = "hcoVersion"
+	cloudIdentityProviderKey = "cloudIdentityProvider"
+	ipStackTypeKey           = "ipStackType"
+	hcoVersionKey            = "hcoVersion"
 )
 
 // **** Kubevirt UI Plugin Deployment Handler ****
@@ -127,7 +130,13 @@ func NewKvUIUserSettingsCMHandler(cli client.Client, Scheme *runtime.Scheme) ope
 
 // **** UI features config map Handler ****
 func NewKvUIFeaturesCMHandler(cli client.Client, Scheme *runtime.Scheme) operands.Operand {
-	return operands.NewEditableCmHandler(cli, Scheme, NewKvUIFeaturesCM(), ipStackTypeKey, hcoVersionKey)
+	return operands.NewDynamicEditableCmHandler(cli, Scheme, func(hc *hcov1.HyperConverged) (*corev1.ConfigMap, error) {
+		cm := NewKvUIFeaturesCM()
+		if cloudidentity.Enabled(hc) {
+			cm.Data[cloudIdentityProviderKey] = identity.AWS
+		}
+		return cm, nil
+	}, ipStackTypeKey, hcoVersionKey, cloudIdentityProviderKey)
 }
 
 // **** Kubevirt UI Console Plugin Custom Resource Handler ****
@@ -527,6 +536,7 @@ var UIFeaturesConfig = map[string]string{
 
 func NewKvUIFeaturesCM() *corev1.ConfigMap {
 	data := maps.Clone(UIFeaturesConfig)
+	data[cloudIdentityProviderKey] = ""
 	data[ipStackTypeKey] = ipstacktype.Get()
 	return &corev1.ConfigMap{
 		ObjectMeta: metav1.ObjectMeta{

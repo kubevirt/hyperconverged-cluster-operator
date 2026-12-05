@@ -541,6 +541,7 @@ func randomV1HC(r *rand.Rand) *hcov1.HyperConverged {
 
 	if r.IntN(2) == 1 {
 		hc.Spec.Deployment.DeployNetworkResourcesInjector = new(r.IntN(2) == 1)
+		hc.Spec.Deployment.DeployCloudIdentityPolicy = new(r.IntN(2) == 1)
 	}
 
 	if r.IntN(2) == 1 {

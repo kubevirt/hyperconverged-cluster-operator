@@ -159,6 +159,7 @@ const (
 	AppComponentVMFileRestore      AppComponent = "vm-file-restore"
 	AppComponentAIE                AppComponent = "aie"
 	AppComponentInFlightOperations AppComponent = "inflightoperations"
+	AppComponentCloudIdentity      AppComponent = "cloud-identity"
 	AppComponentNetResInjector     AppComponent = "virt-network-resources-injector"
 	AppComponentObservability      AppComponent = "virt-observability-controller"
 	AppComponentFileRestore        AppComponent = "vm-file-restore"

@@ -64,6 +64,7 @@ spec:
               deployment:
                 applicationAwareConfig:
                   enable: false
+                deployCloudIdentityPolicy: true
                 deployNetworkResourcesInjector: true
                 deployVmConsoleProxy: false
                 uninstallStrategy: BlockUninstallIfWorkloadsExist
@@ -95,6 +96,7 @@ spec:
                 default:
                   applicationAwareConfig:
                     enable: false
+                  deployCloudIdentityPolicy: true
                   deployNetworkResourcesInjector: true
                   deployVmConsoleProxy: false
                   uninstallStrategy: BlockUninstallIfWorkloadsExist
@@ -174,6 +176,13 @@ spec:
                         - GuestEffectiveResources
                         type: string
                     type: object
+                  deployCloudIdentityPolicy:
+                    default: true
+                    description: |-
+                      DeployCloudIdentityPolicy controls whether HCO deploys the policy that shares the AWS
+                      workload identity token with opted-in VMs. Defaults to true. Deployment requires OpenShift
+                      on AWS with the ContainerPathVolumes feature gate enabled.
+                    type: boolean
                   deployNetworkResourcesInjector:
                     default: true
                     description: |-

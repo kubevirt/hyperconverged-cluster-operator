@@ -12,6 +12,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
@@ -20,6 +21,7 @@ import (
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers"
 
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/aie"
+	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/cloudidentity"
 	netresinjector "github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/netresinjector"
 	observabilitycontroller "github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/observabilitycontroller"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/virtimport"
@@ -51,7 +53,8 @@ type OperandHandler struct {
 	cleanupObjects []client.Object
 	eventEmitter   hcoutil.EventEmitter
 
-	observabilityDeployed bool
+	observabilityDeployed            bool
+	cloudIdentityPlatformUnsupported bool
 }
 
 func NewOperandHandler(client client.Client, scheme *runtime.Scheme, ci hcoutil.ClusterInfo, eventEmitter hcoutil.EventEmitter) *OperandHandler {
@@ -71,6 +74,8 @@ func NewOperandHandler(client client.Client, scheme *runtime.Scheme, ci hcoutil.
 		netresinjector.NewPDBHandler(client, scheme),
 		netresinjector.NewMutatingWebhookConfigurationHandler(client, scheme),
 		netresinjector.NewNetworkPolicyHandler(client, scheme),
+		cloudidentity.NewPolicyHandler(client, scheme),
+		cloudidentity.NewBindingHandler(client, scheme),
 	}
 
 	// Retain resource identities for cleanup if the image disappears during an upgrade.
@@ -233,6 +238,14 @@ func (h *OperandHandler) addOperands(scheme *runtime.Scheme, hc *hcov1.HyperConv
 }
 
 func (h *OperandHandler) Ensure(req *common.HcoRequest) error {
+	unsupported := ptr.Deref(req.Instance.Spec.Deployment.DeployCloudIdentityPolicy, true) && !cloudidentity.SupportedPlatform()
+	if unsupported && !h.cloudIdentityPlatformUnsupported {
+		const message = "Cloud identity is available only on OpenShift AWS; skipping policy deployment"
+		req.Logger.Info(message)
+		h.eventEmitter.EmitEvent(req.Instance, corev1.EventTypeNormal, "CloudIdentityPlatformUnsupported", message)
+	}
+	h.cloudIdentityPlatformUnsupported = unsupported
+
 	for _, obj := range h.cleanupObjects {
 		res := operands.EnsureObjectDeleted(req, h.client, h.client.Scheme(), obj)
 		if res.Err != nil {

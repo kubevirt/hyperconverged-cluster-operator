@@ -1,9 +1,7 @@
 package aie
 
 import (
-	"errors"
 	"fmt"
-	"reflect"
 
 	admissionv1 "k8s.io/api/admissionregistration/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -14,7 +12,6 @@ import (
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	hcofg "github.com/kubevirt/hyperconverged-cluster-operator/api/v1/featuregates"
-	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/operands"
 	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
 )
@@ -32,7 +29,7 @@ const (
 // NewLauncherPolicyHandler reconciles launcher image selection while AIE is enabled.
 func NewLauncherPolicyHandler(cli client.Client, scheme *runtime.Scheme, image string) operands.Operand {
 	return operands.NewConditionalHandler(
-		operands.NewGenericOperand(cli, scheme, "MutatingAdmissionPolicy", &launcherPolicyHooks{policy: newLauncherPolicy(image)}, false),
+		operands.NewMutatingAdmissionPolicyHandler(cli, scheme, newLauncherPolicy(image)),
 		launcherEnabled,
 		func(_ *hcov1.HyperConverged) client.Object { return newLauncherPolicyWithNameOnly() },
 	)
@@ -41,7 +38,7 @@ func NewLauncherPolicyHandler(cli client.Client, scheme *runtime.Scheme, image s
 // NewLauncherBindingHandler activates the policy in all workload namespaces.
 func NewLauncherBindingHandler(cli client.Client, scheme *runtime.Scheme) operands.Operand {
 	return operands.NewConditionalHandler(
-		operands.NewGenericOperand(cli, scheme, "MutatingAdmissionPolicyBinding", &launcherBindingHooks{binding: newLauncherBinding()}, false),
+		operands.NewMutatingAdmissionPolicyBindingHandler(cli, scheme, newLauncherBinding()),
 		launcherEnabled,
 		func(_ *hcov1.HyperConverged) client.Object { return newLauncherBindingWithNameOnly() },
 	)
@@ -83,14 +80,6 @@ func newLauncherBinding() *admissionv1.MutatingAdmissionPolicyBinding {
 	return binding
 }
 
-type launcherPolicyHooks struct {
-	policy *admissionv1.MutatingAdmissionPolicy
-}
-
-func (h *launcherPolicyHooks) GetFullCr(_ *hcov1.HyperConverged) (client.Object, error) {
-	return h.policy.DeepCopy(), nil
-}
-
 func newLauncherPolicy(image string) *admissionv1.MutatingAdmissionPolicy {
 	policy := newLauncherPolicyWithNameOnly()
 	policy.Spec = admissionv1.MutatingAdmissionPolicySpec{
@@ -123,54 +112,4 @@ func newLauncherPolicy(image string) *admissionv1.MutatingAdmissionPolicy {
 		ReinvocationPolicy: admissionv1.IfNeededReinvocationPolicy,
 	}
 	return policy
-}
-
-func (*launcherPolicyHooks) GetEmptyCr() client.Object { return &admissionv1.MutatingAdmissionPolicy{} }
-
-func (*launcherPolicyHooks) UpdateCR(req *common.HcoRequest, cli client.Client, exists runtime.Object, required runtime.Object) (bool, bool, error) {
-	policy, ok := required.(*admissionv1.MutatingAdmissionPolicy)
-	found, foundOK := exists.(*admissionv1.MutatingAdmissionPolicy)
-	if !ok || !foundOK {
-		return false, false, errors.New("can't convert to MutatingAdmissionPolicy")
-	}
-	return updateLauncherObject(req, cli, found, policy, reflect.DeepEqual(policy.Spec, found.Spec), func() {
-		policy.Spec.DeepCopyInto(&found.Spec)
-	})
-}
-
-type launcherBindingHooks struct {
-	binding *admissionv1.MutatingAdmissionPolicyBinding
-}
-
-func (h *launcherBindingHooks) GetFullCr(_ *hcov1.HyperConverged) (client.Object, error) {
-	return h.binding.DeepCopy(), nil
-}
-func (*launcherBindingHooks) GetEmptyCr() client.Object {
-	return &admissionv1.MutatingAdmissionPolicyBinding{}
-}
-
-func (*launcherBindingHooks) UpdateCR(req *common.HcoRequest, cli client.Client, exists runtime.Object, required runtime.Object) (bool, bool, error) {
-	binding, ok := required.(*admissionv1.MutatingAdmissionPolicyBinding)
-	found, foundOK := exists.(*admissionv1.MutatingAdmissionPolicyBinding)
-	if !ok || !foundOK {
-		return false, false, errors.New("can't convert to MutatingAdmissionPolicyBinding")
-	}
-	return updateLauncherObject(req, cli, found, binding, reflect.DeepEqual(binding.Spec, found.Spec), func() {
-		binding.Spec.DeepCopyInto(&found.Spec)
-	})
-}
-
-// updateLauncherObject preserves unrelated metadata while reconciling the operand spec and managed labels.
-func updateLauncherObject(req *common.HcoRequest, cli client.Client, found, required client.Object, specEqual bool, copySpec func()) (bool, bool, error) {
-	if specEqual && hcoutil.CompareLabels(required, found) {
-		return false, false, nil
-	}
-	copySpec()
-	metadata := metav1.ObjectMeta{Labels: found.GetLabels()}
-	hcoutil.MergeLabels(&metav1.ObjectMeta{Labels: required.GetLabels()}, &metadata)
-	found.SetLabels(metadata.Labels)
-	if err := cli.Update(req.Ctx, found); err != nil {
-		return false, false, err
-	}
-	return true, !req.HCOTriggered, nil
 }
