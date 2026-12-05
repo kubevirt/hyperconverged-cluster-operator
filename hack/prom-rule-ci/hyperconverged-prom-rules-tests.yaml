@@ -1149,12 +1149,12 @@ tests:
       alertname: HCOMultiArchGoldenImagesDisabled
       exp_alerts: [ ]
 
-# Test for DeprecatedMachineType alert
+# Non-RHEL machine types retain the existing deprecation behavior.
 - interval: 1m
   input_series:
-    - series: 'kubevirt_vm_info{name="deprecated-vm", namespace="default", machine_type="pc-q35-rhel7.6.0", status_group="running"}'
+    - series: 'kubevirt_vm_info{name="deprecated-vm", namespace="default", machine_type="pc-q35-8.2", status_group="running"}'
       values: '1+0x10'
-    - series: 'kubevirt_node_deprecated_machine_types{machine_type="pc-q35-rhel7.6.0"}'
+    - series: 'kubevirt_node_deprecated_machine_types{machine_type="pc-q35-8.2"}'
       values: '1+0x10'
 
   alert_rule_test:
@@ -1163,7 +1163,7 @@ tests:
       exp_alerts:
         - exp_annotations:
             summary: "Virtual Machine 'deprecated-vm' in namespace 'default' is using a deprecated machine type."
-            description: "Virtual Machine 'deprecated-vm' in namespace 'default' is using machine type 'pc-q35-rhel7.6.0', which is deprecated. Current status: 'running'."
+            description: "Virtual Machine 'deprecated-vm' in namespace 'default' is using machine type 'pc-q35-8.2', which is deprecated. Current status: 'running'."
             runbook_url: "https://kubevirt.io/monitoring/runbooks/DeprecatedMachineType"
           exp_labels:
             severity: "warning"
@@ -1171,9 +1171,112 @@ tests:
             namespace: "default"
             name: "deprecated-vm"
             vm: "deprecated-vm"
-            machine_type: "pc-q35-rhel7.6.0"
+            machine_type: "pc-q35-8.2"
             kubernetes_operator_part_of: "kubevirt"
             kubernetes_operator_component: "hyperconverged-cluster-operator"
             openshift_io_alert_rule_component: "openshift-virtualization-virtual-machine"
             openshift_io_alert_rule_layer: "namespace"
             status_group: "running"
+
+
+# Older .6 samples must not open the gate for the current handler's .5 inventory.
+# Ignore removed and terminating pods, and keep the gate scoped to each family.
+- interval: 1m
+  input_series:
+    - series: 'kubevirt_vm_info{name="deprecated-vm", namespace="default", machine_type="pc-q35-rhel9.6.0", status_group="running"}'
+      values: '1+0x16'
+    - series: 'kubevirt_vm_info{name="other-family-vm", namespace="default", machine_type="pc-i440fx-rhel9.6.0"}'
+      values: '1+0x16'
+    - series: 'kubevirt_vm_info{name="removed-handler-only-vm", namespace="default", machine_type="pc-q35-rhel9.4.0"}'
+      values: '1+0x16'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-old", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel9.6.0", deprecated="false", latest="true"}'
+      values: '1+0x16'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-old", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel9.4.0", deprecated="true", latest="false"}'
+      values: '1+0x16'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-terminating", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel9.6.0", deprecated="true", latest="false"}'
+      values: '1+0x16'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-terminating", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel10.6.0", deprecated="false", latest="true"}'
+      values: '1+0x16'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-current", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel9.6.0", deprecated="true", latest="false"}'
+      values: '1+0x7 stale'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-replacement", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel9.6.0", deprecated="true", latest="false"}'
+      values: '_ _ _ _ _ _ _ _ 1+0x8'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-current", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel10.5.0", deprecated="false", latest="true"}'
+      values: '1+0x7 stale'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-replacement", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel10.6.0", deprecated="false", latest="true"}'
+      values: '_ _ _ _ _ _ _ _ 1+0x8'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-replacement", node="node1", machine_family="pc-i440fx-rhel", machine_type="pc-i440fx-rhel9.6.0", deprecated="true", latest="false"}'
+      values: '_ _ _ _ _ _ _ _ 1+0x8'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-replacement", node="node1", machine_family="pc-i440fx-rhel", machine_type="pc-i440fx-rhel10.5.0", deprecated="false", latest="true"}'
+      values: '_ _ _ _ _ _ _ _ 1+0x8'
+    - series: 'kube_pod_owner{namespace="kubevirt", pod="virt-handler-current", owner_kind="DaemonSet", owner_name="virt-handler", owner_is_controller="true"}'
+      values: '1+0x7 stale'
+    - series: 'kube_pod_owner{namespace="kubevirt", pod="virt-handler-replacement", owner_kind="DaemonSet", owner_name="virt-handler", owner_is_controller="true"}'
+      values: '_ _ _ _ _ _ _ _ 1+0x8'
+    - series: 'kube_pod_owner{namespace="kubevirt", pod="virt-handler-terminating", owner_kind="DaemonSet", owner_name="virt-handler", owner_is_controller="true"}'
+      values: '1+0x16'
+    - series: 'kube_pod_deletion_timestamp{namespace="kubevirt", pod="virt-handler-terminating"}'
+      values: '1+0x16'
+    - series: 'kube_daemonset_status_desired_number_scheduled{namespace="kubevirt", daemonset="virt-handler"}'
+      values: '1+0x16'
+    - series: 'kube_daemonset_status_number_ready{namespace="kubevirt", daemonset="virt-handler"}'
+      values: '1+0x16'
+    - series: 'kube_daemonset_status_updated_number_scheduled{namespace="kubevirt", daemonset="virt-handler"}'
+      values: '1+0x16'
+  alert_rule_test:
+    - eval_time: 6m
+      alertname: DeprecatedMachineType
+      exp_alerts: []
+    - eval_time: 14m
+      alertname: DeprecatedMachineType
+      exp_alerts: &deprecatedRHELMachineTypeAlerts
+        - exp_annotations:
+            summary: "Virtual Machine 'deprecated-vm' in namespace 'default' is using a deprecated machine type."
+            description: "Virtual Machine 'deprecated-vm' in namespace 'default' is using machine type 'pc-q35-rhel9.6.0', which is deprecated. Current status: 'running'."
+            runbook_url: "https://kubevirt.io/monitoring/runbooks/DeprecatedMachineType"
+          exp_labels:
+            severity: "warning"
+            operator_health_impact: "none"
+            namespace: "default"
+            name: "deprecated-vm"
+            vm: "deprecated-vm"
+            machine_type: "pc-q35-rhel9.6.0"
+            kubernetes_operator_part_of: "kubevirt"
+            kubernetes_operator_component: "hyperconverged-cluster-operator"
+            openshift_io_alert_rule_component: "openshift-virtualization-virtual-machine"
+            openshift_io_alert_rule_layer: "namespace"
+            status_group: "running"
+
+
+# A new handler with an eligible replacement must wait for the old handler to be
+# updated and for the DaemonSet to be ready. A later minor in a future major qualifies.
+- interval: 1m
+  input_series:
+    - series: 'kubevirt_vm_info{name="deprecated-vm", namespace="default", machine_type="pc-q35-rhel9.6.0", status_group="running"}'
+      values: '1+0x24'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-updated", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel9.6.0", deprecated="true", latest="false"}'
+      values: '1+0x24'
+    - series: 'kubevirt_node_machine_type_info{namespace="kubevirt", pod="virt-handler-updated", node="node1", machine_family="pc-q35-rhel", machine_type="pc-q35-rhel11.10.0", deprecated="false", latest="true"}'
+      values: '1+0x24'
+    - series: 'kubevirt_node_deprecated_machine_types{namespace="kubevirt", pod="virt-handler-legacy", node="node2", machine_type="pc-q35-rhel9.6.0"}'
+      values: '1+0x7 stale'
+    - series: 'kube_pod_owner{namespace="kubevirt", pod="virt-handler-updated", owner_kind="DaemonSet", owner_name="virt-handler", owner_is_controller="true"}'
+      values: '1+0x24'
+    - series: 'kube_pod_owner{namespace="kubevirt", pod="virt-handler-legacy", owner_kind="DaemonSet", owner_name="virt-handler", owner_is_controller="true"}'
+      values: '1+0x7 stale'
+    - series: 'kube_daemonset_status_desired_number_scheduled{namespace="kubevirt", daemonset="virt-handler"}'
+      values: '2+0x24'
+    - series: 'kube_daemonset_status_number_ready{namespace="kubevirt", daemonset="virt-handler"}'
+      values: '2+0x7 1+0x7 2+0x8'
+    - series: 'kube_daemonset_status_updated_number_scheduled{namespace="kubevirt", daemonset="virt-handler"}'
+      values: '1+0x7 2+0x16'
+  alert_rule_test:
+    - eval_time: 6m
+      alertname: DeprecatedMachineType
+      exp_alerts: []
+    - eval_time: 14m
+      alertname: DeprecatedMachineType
+      exp_alerts: []
+    - eval_time: 22m
+      alertname: DeprecatedMachineType
+      exp_alerts: *deprecatedRHELMachineTypeAlerts
