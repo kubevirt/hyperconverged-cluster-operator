@@ -261,6 +261,67 @@ feature gate is later disabled.
 
 **Graduation Status**: Alpha
 
+### externalVMSnapshot Feature Gate
+Add the `externalVMSnapshot` feature gate in order to enable online VM
+snapshots taken with a QEMU external snapshot transaction.
+
+```yaml
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  featureGates:
+  - name: externalVMSnapshot
+```
+
+With the default `Direct` snapshot mode, the guest filesystems stay frozen
+until the VolumeSnapshots of all the VM disks are created. With the `External`
+mode, the writes of the running VM are redirected to copy-on-write qcow2
+overlays, so the guest is only frozen while the overlays are put in place, and
+the VolumeSnapshots are then taken of the read-only base images.
+
+When enabled, this also enables the `UtilityVolumes` feature gate in the
+KubeVirt CR, since the overlays are kept on a utility volume attached to the
+virt-launcher pod.
+
+Enabling the feature gate does not change how snapshots are taken by
+default; `Direct` remains the default mode. To take an external snapshot, set
+`spec.snapshotMode` to `External` in the `VirtualMachineSnapshot`:
+
+```yaml
+apiVersion: snapshot.kubevirt.io/v1beta1
+kind: VirtualMachineSnapshot
+metadata:
+  name: my-vm-snapshot
+spec:
+  snapshotMode: External
+  source:
+    apiGroup: kubevirt.io
+    kind: VirtualMachine
+    name: my-vm
+```
+
+The size of the utility volume that holds the overlays can be set with
+`spec.overlayScratchSize` in the `VirtualMachineSnapshot`. When not set, it
+is derived from `spec.failureDeadline`, capped by the size of the
+snapshotted disks.
+
+The following are currently not supported:
+
+- Stopped virtual machines. The `External` mode requires a running
+  VirtualMachine; offline snapshots are not affected by `snapshotMode`.
+- Virtual machines with LUN disks, or with writable shareable disks.
+
+Only disks get overlays. Other volumes, such as the persistent TPM and EFI
+state and virtiofs filesystems, are captured while the guest is running.
+
+**Note**: This feature is in Developer Preview.
+
+**Default**: `Disabled`
+
+**Graduation Status**: Alpha
+
 ### containerPathVolumes Feature Gate
 The `containerPathVolumes` feature gate enables the use of container paths
 as volumes in KubeVirt and is enabled by default. This allows VMs to access files and
