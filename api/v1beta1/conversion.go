@@ -26,6 +26,7 @@ const (
 )
 
 type v1OnlyFields struct {
+	DeployCloudIdentityPolicy      *bool                              `json:"deployCloudIdentityPolicy,omitempty"`
 	DeployNetworkResourcesInjector *bool                              `json:"deployNetworkResourcesInjector,omitempty"`
 	MDevConfigEnable               *bool                              `json:"mdevConfigEnable,omitempty"`
 	PersistentReservationEnabled   *bool                              `json:"persistentReservationEnabled,omitempty"`
@@ -37,7 +38,7 @@ type v1OnlyFields struct {
 }
 
 func (fields *v1OnlyFields) isEmpty() bool {
-	return fields.DeployNetworkResourcesInjector == nil &&
+	return fields.DeployCloudIdentityPolicy == nil && fields.DeployNetworkResourcesInjector == nil &&
 		fields.MDevConfigEnable == nil &&
 		fields.PersistentReservationEnabled == nil &&
 		fields.MultiArchEnabled == nil &&
@@ -603,6 +604,9 @@ func restoreV1OnlyFields(src *HyperConverged, dst *hcov1.HyperConverged) error {
 	if v1Fields.DeployNetworkResourcesInjector != nil {
 		dst.Spec.Deployment.DeployNetworkResourcesInjector = new(*v1Fields.DeployNetworkResourcesInjector)
 	}
+	if v1Fields.DeployCloudIdentityPolicy != nil {
+		dst.Spec.Deployment.DeployCloudIdentityPolicy = new(*v1Fields.DeployCloudIdentityPolicy)
+	}
 
 	if v1Fields.MDevConfigEnable != nil {
 		if dst.Spec.Virtualization.MediatedDevicesConfiguration == nil {
@@ -654,6 +658,9 @@ func storeV1OnlyFields(src *hcov1.HyperConverged, dst *HyperConverged) error {
 	v1Fields := v1OnlyFields{}
 	if src.Spec.Deployment.DeployNetworkResourcesInjector != nil {
 		v1Fields.DeployNetworkResourcesInjector = new(*src.Spec.Deployment.DeployNetworkResourcesInjector)
+	}
+	if src.Spec.Deployment.DeployCloudIdentityPolicy != nil {
+		v1Fields.DeployCloudIdentityPolicy = new(*src.Spec.Deployment.DeployCloudIdentityPolicy)
 	}
 
 	if mdevConfig := src.Spec.Virtualization.MediatedDevicesConfiguration; mdevConfig != nil && mdevConfig.Enabled != nil {

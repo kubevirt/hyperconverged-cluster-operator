@@ -5,6 +5,7 @@ metadata:
   name: kubevirt-hyperconverged
 spec:
   deployment:
+    deployCloudIdentityPolicy: true
     deployNetworkResourcesInjector: true
     deployVmConsoleProxy: false
     uninstallStrategy: BlockUninstallIfWorkloadsExist

@@ -209,6 +209,11 @@ func (in *DeploymentConfig) DeepCopyInto(out *DeploymentConfig) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.DeployCloudIdentityPolicy != nil {
+		in, out := &in.DeployCloudIdentityPolicy, &out.DeployCloudIdentityPolicy
+		*out = new(bool)
+		**out = **in
+	}
 	return
 }
 

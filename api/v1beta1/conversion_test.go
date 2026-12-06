@@ -4515,8 +4515,24 @@ var _ = Describe("api/v1beta1", func() {
 	})
 
 	Context("v1 only fields", func() {
+		// Keep unrelated defaults out of the exact annotation comparisons below.
+		newTestHC := func() *hcov1.HyperConverged {
+			hc := getV1HC()
+			hc.Spec.Deployment.DeployCloudIdentityPolicy = nil
+			return hc
+		}
+
+		DescribeTable("round-trips the cloud identity deployment preference", func(value *bool) {
+			v1HC := newTestHC()
+			v1HC.Spec.Deployment.DeployCloudIdentityPolicy = value
+			spoke := &HyperConverged{}
+			Expect(spoke.ConvertFrom(v1HC)).To(Succeed())
+			hub := &hcov1.HyperConverged{}
+			Expect(spoke.ConvertTo(hub)).To(Succeed())
+			Expect(hub.Spec.Deployment.DeployCloudIdentityPolicy).To(Equal(value))
+		}, Entry("omitted", (*bool)(nil)), Entry("enabled", new(true)), Entry("disabled", new(false)))
 		DescribeTable("should round-trip, keeping the DeployNetworkResourcesInjector field", func(fieldValue bool, expectedAnnotation string) {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = new(fieldValue)
 			v1beta1HC := &HyperConverged{}
 
@@ -4534,7 +4550,7 @@ var _ = Describe("api/v1beta1", func() {
 		)
 
 		It("should round-trip when DeployNetworkResourcesInjector field is nil", func() {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = nil
 			v1beta1HC := &HyperConverged{}
 
@@ -4549,7 +4565,7 @@ var _ = Describe("api/v1beta1", func() {
 		})
 
 		DescribeTable("should round-trip, keeping the MDevConfig.Enable field", func(fieldValue bool, v1FG hcofg.HyperConvergedFeatureGates, expectedAnnotation string) {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = nil
 			v1HC.Spec.Virtualization.MediatedDevicesConfiguration = &hcov1.MediatedDevicesConfiguration{Enabled: new(fieldValue)}
 			v1HC.Spec.FeatureGates = v1FG
@@ -4616,7 +4632,7 @@ var _ = Describe("api/v1beta1", func() {
 		)
 
 		It("should round-trip when MDevConfig.Enable field is nil", func() {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = nil
 			v1HC.Spec.Virtualization.MediatedDevicesConfiguration = &hcov1.MediatedDevicesConfiguration{}
 			v1beta1HC := &HyperConverged{}
@@ -4633,7 +4649,7 @@ var _ = Describe("api/v1beta1", func() {
 		})
 
 		DescribeTable("should round-trip, keeping the disableMDevConfiguration feature gate", func(fgs hcofg.HyperConvergedFeatureGates, expectedAnnotation gomegatypes.GomegaMatcher, isEnabled, isFound bool) {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.FeatureGates = fgs
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = nil
 
@@ -4684,7 +4700,7 @@ var _ = Describe("api/v1beta1", func() {
 		)
 
 		DescribeTable("should round-trip, keeping the PersistentReservationConfiguration.Enabled field", func(fieldValue bool, v1FG hcofg.HyperConvergedFeatureGates, expectedAnnotation string) {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = nil
 			v1HC.Spec.Storage = &hcov1.StorageConfig{
 				PersistentReservationConfiguration: &hcov1.PersistentReservationConfiguration{Enabled: new(fieldValue)},
@@ -4744,7 +4760,7 @@ var _ = Describe("api/v1beta1", func() {
 		)
 
 		It("should round-trip when PersistentReservationConfiguration.Enabled field is nil", func() {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = nil
 			v1HC.Spec.Storage = &hcov1.StorageConfig{
 				PersistentReservationConfiguration: &hcov1.PersistentReservationConfiguration{},
@@ -4765,7 +4781,7 @@ var _ = Describe("api/v1beta1", func() {
 		})
 
 		DescribeTable("should round-trip, keeping the persistentReservation feature gate", func(fgs hcofg.HyperConvergedFeatureGates, expectedAnnotation gomegatypes.GomegaMatcher, isEnabled, isFound bool) {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			v1HC.Spec.FeatureGates = fgs
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = nil
 
@@ -4811,7 +4827,7 @@ var _ = Describe("api/v1beta1", func() {
 
 		// keep this up-to-date, and the last test case in this context
 		It("should round-trip, keeping v1-only fields", func() {
-			v1HC := getV1HC()
+			v1HC := newTestHC()
 			// set the spec with non-default values
 			v1HC.Spec.Deployment.DeployNetworkResourcesInjector = new(false)
 			v1HC.Spec.Virtualization.MediatedDevicesConfiguration = &hcov1.MediatedDevicesConfiguration{

@@ -49,7 +49,8 @@
     "deployment": {
       "uninstallStrategy": "BlockUninstallIfWorkloadsExist",
       "deployVmConsoleProxy": false,
-      "deployNetworkResourcesInjector": true
+      "deployNetworkResourcesInjector": true,
+      "deployCloudIdentityPolicy": true
     }
   },
   "status": {
