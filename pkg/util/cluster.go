@@ -10,7 +10,6 @@ import (
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/discovery"
 	"k8s.io/utils/net"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -93,9 +92,7 @@ func (c *ClusterInfoImp) Init(ctx context.Context, cl client.Client, logger logr
 
 func (c *ClusterInfoImp) initOpenshift(ctx context.Context, cl client.Client) error {
 	clusterInfrastructure := &openshiftconfigv1.Infrastructure{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "cluster",
-		},
+		Name: "cluster",
 	}
 	err := cl.Get(ctx, client.ObjectKeyFromObject(clusterInfrastructure), clusterInfrastructure)
 	if err != nil {
@@ -120,9 +117,7 @@ func (c *ClusterInfoImp) initOpenshift(ctx context.Context, cl client.Client) er
 	)
 
 	clusterNetwork := &openshiftconfigv1.Network{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "cluster",
-		},
+		Name: "cluster",
 	}
 	err = cl.Get(ctx, client.ObjectKeyFromObject(clusterNetwork), clusterNetwork)
 	if err != nil {
@@ -223,9 +218,7 @@ func init() {
 
 func (c *ClusterInfoImp) queryCluster(ctx context.Context, cl client.Client) error {
 	clusterVersion := &openshiftconfigv1.ClusterVersion{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "version",
-		},
+		Name: "version",
 	}
 
 	if err := cl.Get(ctx, client.ObjectKeyFromObject(clusterVersion), clusterVersion); err != nil {

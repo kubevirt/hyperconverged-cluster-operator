@@ -37,18 +37,14 @@ var _ = Describe("test clusterInfo", func() {
 	const baseDomain = "basedomain"
 	var (
 		clusterVersion = &openshiftconfigv1.ClusterVersion{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "version",
-			},
+			Name: "version",
 			Spec: openshiftconfigv1.ClusterVersionSpec{
 				ClusterID: "clusterId",
 			},
 		}
 
 		infrastructure = &openshiftconfigv1.Infrastructure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cluster",
-			},
+			Name: "cluster",
 			Status: openshiftconfigv1.InfrastructureStatus{
 				ControlPlaneTopology:   openshiftconfigv1.HighlyAvailableTopologyMode,
 				InfrastructureTopology: openshiftconfigv1.HighlyAvailableTopologyMode,
@@ -59,27 +55,21 @@ var _ = Describe("test clusterInfo", func() {
 		}
 
 		ingress = &openshiftconfigv1.Ingress{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cluster",
-			},
+			Name: "cluster",
 			Spec: openshiftconfigv1.IngressSpec{
 				Domain: "domain",
 			},
 		}
 
 		dns = &openshiftconfigv1.DNS{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cluster",
-			},
+			Name: "cluster",
 			Spec: openshiftconfigv1.DNSSpec{
 				BaseDomain: baseDomain,
 			},
 		}
 
 		ipv4network = &openshiftconfigv1.Network{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cluster",
-			},
+			Name: "cluster",
 			Status: openshiftconfigv1.NetworkStatus{
 				ClusterNetwork: []openshiftconfigv1.ClusterNetworkEntry{
 					{
@@ -90,9 +80,7 @@ var _ = Describe("test clusterInfo", func() {
 		}
 
 		ipv6network = &openshiftconfigv1.Network{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cluster",
-			},
+			Name: "cluster",
 			Status: openshiftconfigv1.NetworkStatus{
 				ClusterNetwork: []openshiftconfigv1.ClusterNetworkEntry{
 					{
@@ -103,9 +91,7 @@ var _ = Describe("test clusterInfo", func() {
 		}
 
 		dualStackNetwork = &openshiftconfigv1.Network{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cluster",
-			},
+			Name: "cluster",
 			Status: openshiftconfigv1.NetworkStatus{
 				ClusterNetwork: []openshiftconfigv1.ClusterNetworkEntry{
 					{
@@ -119,17 +105,13 @@ var _ = Describe("test clusterInfo", func() {
 		}
 
 		deschedulerCRD = &apiextensionsv1.CustomResourceDefinition{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: DeschedulerCRDName,
-			},
+			Name: DeschedulerCRDName,
 		}
 
 		deschedulerNamespace = &corev1.Namespace{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: DeschedulerNamespace,
-				Annotations: map[string]string{
-					OpenshiftNodeSelectorAnn: "",
-				},
+			Name: DeschedulerNamespace,
+			Annotations: map[string]string{
+				OpenshiftNodeSelectorAnn: "",
 			},
 		}
 	)
@@ -219,20 +201,16 @@ var _ = Describe("test clusterInfo", func() {
 		Entry(
 			"with default configuration",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      DeschedulerCRName,
-					Namespace: DeschedulerNamespace,
-				},
-				Spec: deschedulerv1.KubeDeschedulerSpec{},
+				Name:      DeschedulerCRName,
+				Namespace: DeschedulerNamespace,
+				Spec:      deschedulerv1.KubeDeschedulerSpec{},
 			},
 		),
 		Entry(
 			"with KubeVirt specific profile - KubeVirtRelieveAndMigrate",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      DeschedulerCRName,
-					Namespace: DeschedulerNamespace,
-				},
+				Name:      DeschedulerCRName,
+				Namespace: DeschedulerNamespace,
 				Spec: deschedulerv1.KubeDeschedulerSpec{
 					Profiles: []deschedulerv1.DeschedulerProfile{
 						deschedulerv1.KubeVirtRelieveAndMigrate,
@@ -248,10 +226,8 @@ var _ = Describe("test clusterInfo", func() {
 		Entry(
 			"with obsolete configuration",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      DeschedulerCRName,
-					Namespace: DeschedulerNamespace,
-				},
+				Name:      DeschedulerCRName,
+				Namespace: DeschedulerNamespace,
 				Spec: deschedulerv1.KubeDeschedulerSpec{
 					Profiles: []deschedulerv1.DeschedulerProfile{
 						deschedulerv1.LongLifecycle,
@@ -265,10 +241,8 @@ var _ = Describe("test clusterInfo", func() {
 		Entry(
 			"with wrong configuration 1",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      DeschedulerCRName,
-					Namespace: DeschedulerNamespace,
-				},
+				Name:      DeschedulerCRName,
+				Namespace: DeschedulerNamespace,
 				Spec: deschedulerv1.KubeDeschedulerSpec{
 					ProfileCustomizations: &deschedulerv1.ProfileCustomizations{
 						DevEnableEvictionsInBackground: false,
@@ -279,10 +253,8 @@ var _ = Describe("test clusterInfo", func() {
 		Entry(
 			"with wrong configuration 2",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      DeschedulerCRName,
-					Namespace: DeschedulerNamespace,
-				},
+				Name:      DeschedulerCRName,
+				Namespace: DeschedulerNamespace,
 				Spec: deschedulerv1.KubeDeschedulerSpec{
 					ProfileCustomizations: &deschedulerv1.ProfileCustomizations{
 						ThresholdPriorityClassName:     "testvalue",
@@ -295,10 +267,8 @@ var _ = Describe("test clusterInfo", func() {
 		Entry(
 			"with wrong configuration 3",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      DeschedulerCRName,
-					Namespace: DeschedulerNamespace,
-				},
+				Name:      DeschedulerCRName,
+				Namespace: DeschedulerNamespace,
 				Spec: deschedulerv1.KubeDeschedulerSpec{
 					OperatorSpec: operatorv1.OperatorSpec{
 						ManagementState:  "testvalue",
@@ -313,10 +283,8 @@ var _ = Describe("test clusterInfo", func() {
 		Entry(
 			"with configuration tuned for KubeVirt but with a wrong name",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test",
-					Namespace: DeschedulerNamespace,
-				},
+				Name:      "test",
+				Namespace: DeschedulerNamespace,
 				Spec: deschedulerv1.KubeDeschedulerSpec{
 					ProfileCustomizations: &deschedulerv1.ProfileCustomizations{
 						DevEnableEvictionsInBackground: true,
@@ -327,10 +295,8 @@ var _ = Describe("test clusterInfo", func() {
 		Entry(
 			"with configuration tuned for KubeVirt but in the wrong namespace",
 			&deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      DeschedulerCRName,
-					Namespace: "test",
-				},
+				Name:      DeschedulerCRName,
+				Namespace: "test",
 				Spec: deschedulerv1.KubeDeschedulerSpec{
 					ProfileCustomizations: &deschedulerv1.ProfileCustomizations{
 						DevEnableEvictionsInBackground: true,
@@ -397,11 +363,9 @@ var _ = Describe("test clusterInfo", func() {
 	Context("HyperShift Detection", func() {
 		It("should detect HyperShift managed cluster with external control plane", func() {
 			hypershiftInfrastructure := &openshiftconfigv1.Infrastructure{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cluster",
-					Labels: map[string]string{
-						"hypershift.openshift.io/managed": "true",
-					},
+				Name: "cluster",
+				Labels: map[string]string{
+					"hypershift.openshift.io/managed": "true",
 				},
 				Status: openshiftconfigv1.InfrastructureStatus{
 					ControlPlaneTopology:   openshiftconfigv1.ExternalTopologyMode,
@@ -451,11 +415,9 @@ var _ = Describe("test clusterInfo", func() {
 
 		It("should not detect HyperShift when control plane is not external", func() {
 			hypershiftLabeledInfrastructure := &openshiftconfigv1.Infrastructure{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cluster",
-					Labels: map[string]string{
-						"hypershift.openshift.io/managed": "true",
-					},
+				Name: "cluster",
+				Labels: map[string]string{
+					"hypershift.openshift.io/managed": "true",
 				},
 				Status: openshiftconfigv1.InfrastructureStatus{
 					ControlPlaneTopology:   openshiftconfigv1.HighlyAvailableTopologyMode,
@@ -479,11 +441,9 @@ var _ = Describe("test clusterInfo", func() {
 
 		It("should not detect HyperShift when label value is not 'true'", func() {
 			wrongLabelValueInfrastructure := &openshiftconfigv1.Infrastructure{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cluster",
-					Labels: map[string]string{
-						"hypershift.openshift.io/managed": "false",
-					},
+				Name: "cluster",
+				Labels: map[string]string{
+					"hypershift.openshift.io/managed": "false",
 				},
 				Status: openshiftconfigv1.InfrastructureStatus{
 					ControlPlaneTopology:   openshiftconfigv1.ExternalTopologyMode,
@@ -522,9 +482,7 @@ var _ = Describe("test clusterInfo", func() {
 		func(controlPlaneTopology, infrastructureTopology openshiftconfigv1.TopologyMode, numMasterNodes, numWorkerNodes int, expectedIsControlPlaneHighlyAvailable, expectedIsInfrastructureHighlyAvailable bool) {
 
 			testInfrastructure := &openshiftconfigv1.Infrastructure{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cluster",
-				},
+				Name: "cluster",
 				Status: openshiftconfigv1.InfrastructureStatus{
 					ControlPlaneTopology:   controlPlaneTopology,
 					InfrastructureTopology: infrastructureTopology,
@@ -536,22 +494,18 @@ var _ = Describe("test clusterInfo", func() {
 			var nodesArray []client.Object
 			for i := range numMasterNodes {
 				masterNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: fmt.Sprintf("master%d", i),
-						Labels: map[string]string{
-							"node-role.kubernetes.io/control-plane": "",
-						},
+					Name: fmt.Sprintf("master%d", i),
+					Labels: map[string]string{
+						"node-role.kubernetes.io/control-plane": "",
 					},
 				}
 				nodesArray = append(nodesArray, masterNode)
 			}
 			for i := range numWorkerNodes {
 				workerNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: fmt.Sprintf("worker%d", i),
-						Labels: map[string]string{
-							"node-role.kubernetes.io/worker": "",
-						},
+					Name: fmt.Sprintf("worker%d", i),
+					Labels: map[string]string{
+						"node-role.kubernetes.io/worker": "",
 					},
 				}
 				nodesArray = append(nodesArray, workerNode)

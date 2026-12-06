@@ -35,18 +35,14 @@ var _ = Describe("webhooks mutator", func() {
 		})
 
 		cr := &v1beta1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      util.HyperConvergedName,
-				Namespace: HcoValidNamespace,
-			},
-			Spec: v1beta1.HyperConvergedSpec{},
+			Name:      util.HyperConvergedName,
+			Namespace: HcoValidNamespace,
+			Spec:      v1beta1.HyperConvergedSpec{},
 		}
 
 		var ns runtime.Object = &corev1.Namespace{
 			TypeMeta: metav1.TypeMeta{},
-			ObjectMeta: metav1.ObjectMeta{
-				Name: HcoValidNamespace,
-			},
+			Name:     HcoValidNamespace,
 		}
 
 		It("should allow the delete of the hcoNamespace if Hyperconverged CR doesn't exist", func() {
@@ -70,7 +66,7 @@ var _ = Describe("webhooks mutator", func() {
 		It("should not allow when the request is not valid", func() {
 			cli := commontestutils.InitClient([]client.Object{cr})
 			nsMutator := initMutator(mutatorScheme, cli)
-			req := admission.Request{AdmissionRequest: admissionv1.AdmissionRequest{Operation: admissionv1.Delete}}
+			req := admission.Request{Operation: admissionv1.Delete}
 
 			res := nsMutator.Handle(context.TODO(), req)
 			Expect(res.Allowed).To(BeFalse())
@@ -96,9 +92,7 @@ var _ = Describe("webhooks mutator", func() {
 		It("should ignore other namespaces even if Hyperconverged CR exists", func() {
 			cli := commontestutils.InitClient([]client.Object{cr})
 			otherNs := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: ResourceInvalidNamespace,
-				},
+				Name: ResourceInvalidNamespace,
 			}
 
 			nsMutator := initMutator(mutatorScheme, cli)

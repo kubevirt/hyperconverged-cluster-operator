@@ -7,7 +7,6 @@ import (
 	. "github.com/onsi/gomega"
 	"github.com/onsi/gomega/types"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -40,22 +39,18 @@ var _ = Describe("test node architectures", func() {
 			Entry("no nodes", nil, BeEmpty(), BeEmpty()),
 			Entry("0 nodes", make([]client.Object, 0), BeEmpty(), BeEmpty()),
 			Entry("1 worker, no architecture", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						nodeinfo.LabelNodeRoleWorker: "",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					nodeinfo.LabelNodeRoleWorker: "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{},
 				},
 			}}, BeEmpty(), BeEmpty()),
 			Entry("1 worker, with architecture", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						nodeinfo.LabelNodeRoleWorker: "",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					nodeinfo.LabelNodeRoleWorker: "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{
@@ -65,11 +60,9 @@ var _ = Describe("test node architectures", func() {
 			}}, BeEmpty(), And(HaveLen(1), ContainElement("amd64"))),
 			Entry("2 workers, same architecture", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -78,11 +71,9 @@ var _ = Describe("test node architectures", func() {
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker2",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker2",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -93,11 +84,9 @@ var _ = Describe("test node architectures", func() {
 			}, BeEmpty(), And(HaveLen(1), ContainElement("amd64"))),
 			Entry("2 workers, 2 architectures", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -106,11 +95,9 @@ var _ = Describe("test node architectures", func() {
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker2",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker2",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -121,11 +108,9 @@ var _ = Describe("test node architectures", func() {
 			}, BeEmpty(), And(HaveLen(2), ContainElements("amd64", "arm64"))),
 			Entry("2 workers, 1 architecture", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -134,11 +119,9 @@ var _ = Describe("test node architectures", func() {
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker2",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker2",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{},
@@ -148,19 +131,15 @@ var _ = Describe("test node architectures", func() {
 
 			// Test Control Plane nodes
 			Entry("1 control plane, no architecture", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cp1",
-					Labels: map[string]string{
-						nodeinfo.LabelNodeRoleControlPlane: "",
-					},
+				Name: "cp1",
+				Labels: map[string]string{
+					nodeinfo.LabelNodeRoleControlPlane: "",
 				},
 			}}, BeEmpty(), BeEmpty()),
 			Entry("1 control plane, with architecture", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cp1",
-					Labels: map[string]string{
-						nodeinfo.LabelNodeRoleControlPlane: "",
-					},
+				Name: "cp1",
+				Labels: map[string]string{
+					nodeinfo.LabelNodeRoleControlPlane: "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{
@@ -169,11 +148,9 @@ var _ = Describe("test node architectures", func() {
 				},
 			}}, And(HaveLen(1), ContainElement("amd64")), BeEmpty()),
 			Entry("1 master, with architecture", []client.Object{&corev1.Node{ // just to test the master label, once.
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cp1",
-					Labels: map[string]string{
-						nodeinfo.LabelNodeRoleMaster: "",
-					},
+				Name: "cp1",
+				Labels: map[string]string{
+					nodeinfo.LabelNodeRoleMaster: "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{
@@ -183,11 +160,9 @@ var _ = Describe("test node architectures", func() {
 			}}, And(HaveLen(1), ContainElement("amd64")), BeEmpty()),
 			Entry("2 control planes, same architecture", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cp1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "cp1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -196,11 +171,9 @@ var _ = Describe("test node architectures", func() {
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cp2",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "cp2",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -211,11 +184,9 @@ var _ = Describe("test node architectures", func() {
 			}, And(HaveLen(1), ContainElement("amd64")), BeEmpty()),
 			Entry("2 control planes, 2 architectures", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cp1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "cp1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -224,11 +195,9 @@ var _ = Describe("test node architectures", func() {
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cp2",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "cp2",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{
@@ -241,85 +210,69 @@ var _ = Describe("test node architectures", func() {
 			// Mixed Control Plane and Worker nodes
 			Entry("Mixed Control Plane and Worker nodes", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wp1-amd64",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "wp1-amd64",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "master2-arm64",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleMaster: "",
-						},
+					Name: "master2-arm64",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleMaster: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cp3-no-arch",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "cp3-no-arch",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cp4-amd64",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "cp4-amd64",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wn1-arm64",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "wn1-arm64",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wn2-amd64",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "wn2-amd64",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wn3-amd64",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "wn3-amd64",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wn4-no-arch",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "wn4-no-arch",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 				},
 			},
@@ -327,12 +280,10 @@ var _ = Describe("test node architectures", func() {
 				And(HaveLen(2), ContainElements("amd64", "arm64")),
 			),
 			Entry("Single node cluster", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						nodeinfo.LabelNodeRoleControlPlane: "",
-						nodeinfo.LabelNodeRoleWorker:       "",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					nodeinfo.LabelNodeRoleControlPlane: "",
+					nodeinfo.LabelNodeRoleWorker:       "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{
@@ -362,24 +313,20 @@ var _ = Describe("test node architectures", func() {
 			Expect(nodeinfo.GetWorkloadsArchitectures()).To(expectedWL)
 		},
 			Entry("1 worker, empty workloads settings", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						"label-a":                    "value-a",
-						nodeinfo.LabelNodeRoleWorker: "",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					"label-a":                    "value-a",
+					nodeinfo.LabelNodeRoleWorker: "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{},
 				},
 			}}, nil, BeEmpty()),
 			Entry("1 worker, node selector - not match", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						"label-a":                    "value-a",
-						nodeinfo.LabelNodeRoleWorker: "",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					"label-a":                    "value-a",
+					nodeinfo.LabelNodeRoleWorker: "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{},
@@ -390,12 +337,10 @@ var _ = Describe("test node architectures", func() {
 				},
 			}, BeEmpty()),
 			Entry("1 worker, node selector - match", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						"label-a":                    "value-a",
-						nodeinfo.LabelNodeRoleWorker: "",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					"label-a":                    "value-a",
+					nodeinfo.LabelNodeRoleWorker: "",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
@@ -406,11 +351,9 @@ var _ = Describe("test node architectures", func() {
 				},
 			}, Equal([]string{"amd64"})),
 			Entry("non-worker, node selector - match", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						"label-a": "value-a",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					"label-a": "value-a",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
@@ -421,12 +364,10 @@ var _ = Describe("test node architectures", func() {
 				},
 			}, Equal([]string{"amd64"})),
 			Entry("control-plane, node selector - match", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						nodeinfo.LabelNodeRoleControlPlane: "",
-						"label-a":                          "value-a",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					nodeinfo.LabelNodeRoleControlPlane: "",
+					"label-a":                          "value-a",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
@@ -437,11 +378,9 @@ var _ = Describe("test node architectures", func() {
 				},
 			}, Equal([]string{"amd64"})),
 			Entry("node selector w/ 2 labels - 1 match, 1 not", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						"label-a": "value-a",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					"label-a": "value-a",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
@@ -454,22 +393,18 @@ var _ = Describe("test node architectures", func() {
 			}, BeEmpty()),
 			Entry("2 nodes, 2 match", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "node1-amd64",
-						Labels: map[string]string{
-							"label-a": "value-a",
-						},
+					Name: "node1-amd64",
+					Labels: map[string]string{
+						"label-a": "value-a",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "node2-arm64",
-						Labels: map[string]string{
-							"label-a": "value-a",
-						},
+					Name: "node2-arm64",
+					Labels: map[string]string{
+						"label-a": "value-a",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
@@ -481,11 +416,9 @@ var _ = Describe("test node architectures", func() {
 				},
 			}, Equal([]string{"amd64", "arm64"})),
 			Entry("non-worker, node affinity - not match", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						"label-a": "value-a",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					"label-a": "value-a",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
@@ -506,11 +439,9 @@ var _ = Describe("test node architectures", func() {
 				},
 			}, BeEmpty()),
 			Entry("non-worker, node affinity - match", []client.Object{&corev1.Node{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "worker1",
-					Labels: map[string]string{
-						"label-a": "value-a",
-					},
+				Name: "worker1",
+				Labels: map[string]string{
+					"label-a": "value-a",
 				},
 				Status: corev1.NodeStatus{
 					NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
@@ -532,33 +463,27 @@ var _ = Describe("test node architectures", func() {
 			}, Equal([]string{"amd64"})),
 			Entry("3 nodes, w/ node affinity - 2 match, 1 not", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wl1-match",
-						Labels: map[string]string{
-							"label-a": "value-a",
-						},
+					Name: "wl1-match",
+					Labels: map[string]string{
+						"label-a": "value-a",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wl2-not-match",
-						Labels: map[string]string{
-							"label-a": "value-b",
-						},
+					Name: "wl2-not-match",
+					Labels: map[string]string{
+						"label-a": "value-b",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wl3-match",
-						Labels: map[string]string{
-							"label-a": "value-c",
-						},
+					Name: "wl3-match",
+					Labels: map[string]string{
+						"label-a": "value-c",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "s390x"},
@@ -582,33 +507,27 @@ var _ = Describe("test node architectures", func() {
 
 			Entry("3 nodes, w/ node affinity - 2 match, 1 not", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wl1-match",
-						Labels: map[string]string{
-							"label-a": "value-a",
-						},
+					Name: "wl1-match",
+					Labels: map[string]string{
+						"label-a": "value-a",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wl2-not-match",
-						Labels: map[string]string{
-							"label-a": "value-b",
-						},
+					Name: "wl2-not-match",
+					Labels: map[string]string{
+						"label-a": "value-b",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "wl3-match",
-						Labels: map[string]string{
-							"label-a": "value-c",
-						},
+					Name: "wl3-match",
+					Labels: map[string]string{
+						"label-a": "value-c",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "s390x"},
@@ -925,10 +844,8 @@ var _ = Describe("test node architectures", func() {
 			Entry("no nodes - empty string", nil, ""),
 			Entry("only control plane nodes - empty string", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "cp1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
-					},
+					Name:   "cp1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
@@ -936,10 +853,8 @@ var _ = Describe("test node architectures", func() {
 			}, ""),
 			Entry("only worker nodes - returns first workload arch", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
@@ -947,28 +862,22 @@ var _ = Describe("test node architectures", func() {
 			}, "arm64"),
 			Entry("CP arch matches workload arch - returns CP arch", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "cp1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
-					},
+					Name:   "cp1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
@@ -976,28 +885,22 @@ var _ = Describe("test node architectures", func() {
 			}, "amd64"),
 			Entry("CP arch does not match any workload arch - returns first workload arch", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "cp1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
-					},
+					Name:   "cp1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "s390x"},
 					},
@@ -1005,12 +908,10 @@ var _ = Describe("test node architectures", func() {
 			}, "arm64"),
 			Entry("single node cluster - returns the shared arch", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "single",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-							nodeinfo.LabelNodeRoleWorker:       "",
-						},
+					Name: "single",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
+						nodeinfo.LabelNodeRoleWorker:       "",
 					},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
@@ -1019,28 +920,22 @@ var _ = Describe("test node architectures", func() {
 			}, "amd64"),
 			Entry("multiple workload archs, no CP - returns first sorted", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "s390x"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker3",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker3",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
@@ -1048,28 +943,22 @@ var _ = Describe("test node architectures", func() {
 			}, "amd64"),
 			Entry("CP arch is not first sorted but matches workload - returns CP arch", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "cp1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
-					},
+					Name:   "cp1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "s390x"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "s390x"},
 					},
@@ -1077,28 +966,22 @@ var _ = Describe("test node architectures", func() {
 			}, "s390x"),
 			Entry("if no CP arch, use the architecture with most nodes", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker3",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker3",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
@@ -1106,28 +989,22 @@ var _ = Describe("test node architectures", func() {
 			}, "amd64"),
 			Entry("if no CP arch, use the architecture with most nodes, even if it's not the first arch", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker3",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker3",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
@@ -1135,37 +1012,29 @@ var _ = Describe("test node architectures", func() {
 			}, "arm64"),
 			Entry("choose the CP arch, even if not equal to the arch with most workers", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "cp",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
-					},
+					Name:   "cp",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker3",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker3",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
@@ -1173,37 +1042,29 @@ var _ = Describe("test node architectures", func() {
 			}, "amd64"),
 			Entry("choose the max arch, if CP node does not shar arch with the workers", []client.Object{
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "cp",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
-					},
+					Name:   "cp",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "s390x"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker1",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker2",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},
 				},
 				&corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:   "worker3",
-						Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
-					},
+					Name:   "worker3",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
 					Status: corev1.NodeStatus{
 						NodeInfo: corev1.NodeSystemInfo{Architecture: "arm64"},
 					},

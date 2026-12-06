@@ -52,20 +52,16 @@ var ( // own resources
 	}
 
 	pod = &corev1.Pod{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Pod",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podName,
-			Namespace: Namespace,
-			OwnerReferences: []metav1.OwnerReference{
-				{
-					APIVersion: "apps/v1",
-					Kind:       "ReplicaSet",
-					Name:       RSName,
-					Controller: new(true),
-				},
+		Kind:       "Pod",
+		APIVersion: "v1",
+		Name:       podName,
+		Namespace:  Namespace,
+		OwnerReferences: []metav1.OwnerReference{
+			{
+				APIVersion: "apps/v1",
+				Kind:       "ReplicaSet",
+				Name:       RSName,
+				Controller: new(true),
 			},
 		},
 	}

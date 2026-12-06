@@ -2,7 +2,6 @@ package networkpolicy
 
 import (
 	networkingv1 "k8s.io/api/networking/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
 )
@@ -23,11 +22,9 @@ func (b *Builder) WithOption(option Option) {
 
 func (b *Builder) Build() *networkingv1.NetworkPolicy {
 	np := &networkingv1.NetworkPolicy{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      b.name,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    hcoutil.GetLabels(hcoutil.HyperConvergedName, b.component),
-		},
+		Name:      b.name,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    hcoutil.GetLabels(hcoutil.HyperConvergedName, b.component),
 	}
 
 	for _, option := range b.options {
