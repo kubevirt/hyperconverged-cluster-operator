@@ -217,6 +217,25 @@ func (h *GenericOperand) createNewCr(req *common.HcoRequest, cr client.Object, r
 		req.Logger.Error(err, "Failed to create object for "+h.crType)
 		return res.Error(err)
 	}
+
+	// Get the created resource and add to RelatedObjects
+	if h.hooks != nil {
+		key := client.ObjectKeyFromObject(cr)
+		found := h.hooks.GetEmptyCr()
+		err = h.Get(req.Ctx, key, found)
+		if err != nil {
+			if !apierrors.IsNotFound(err) {
+				req.Logger.Error(err, "Failed to get newly created object for "+h.crType)
+				return res.Error(err)
+			}
+			req.Logger.Info("Resource created but not yet available for Get", "type", h.crType)
+		} else {
+			if err = h.addCrToTheRelatedObjectList(req, found); err != nil {
+				return res.Error(err)
+			}
+		}
+	}
+
 	return res.SetCreated()
 }
 
