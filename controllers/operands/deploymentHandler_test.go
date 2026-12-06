@@ -279,14 +279,10 @@ var _ = Describe("Deployment Handler", func() {
 func NewExpectedDeployment(_ *hcov1.HyperConverged) *appsv1.Deployment {
 	replicas := int32(1)
 	return &appsv1.Deployment{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Deployment",
-			APIVersion: "apps/v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   "modifiedDeployment",
-			Labels: map[string]string{"key1": "value1"},
-		},
+		Kind:       "Deployment",
+		APIVersion: "apps/v1",
+		Name:       "modifiedDeployment",
+		Labels:     map[string]string{"key1": "value1"},
 		Spec: appsv1.DeploymentSpec{
 			Replicas: &replicas,
 			Selector: &metav1.LabelSelector{

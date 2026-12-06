@@ -53,11 +53,9 @@ func newServiceMonitor(b *virtimport.Bundle) *monitoringv1.ServiceMonitor {
 
 	serverName := serviceHost(b)
 	endpoint.TLSConfig = &monitoringv1.TLSConfig{
-		SafeTLSConfig: monitoringv1.SafeTLSConfig{
-			CA:                 monitoringv1.SecretOrConfigMap{Secret: secretKey(b.MetricsCertSecretName(), caCertKey)},
-			ServerName:         &serverName,
-			InsecureSkipVerify: new(false),
-		},
+		CA:                 monitoringv1.SecretOrConfigMap{Secret: secretKey(b.MetricsCertSecretName(), caCertKey)},
+		ServerName:         &serverName,
+		InsecureSkipVerify: new(false),
 	}
 	if name := tokenSecretName(b); name != "" {
 		endpoint.Authorization = &monitoringv1.SafeAuthorization{Credentials: secretKey(name, tokenSecretKey)}
@@ -78,5 +76,5 @@ func serviceHost(b *virtimport.Bundle) string {
 }
 
 func secretKey(name, key string) *corev1.SecretKeySelector {
-	return &corev1.SecretKeySelector{LocalObjectReference: corev1.LocalObjectReference{Name: name}, Key: key}
+	return &corev1.SecretKeySelector{Name: name, Key: key}
 }

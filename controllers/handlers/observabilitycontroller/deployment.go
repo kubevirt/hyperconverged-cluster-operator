@@ -47,11 +47,9 @@ func NewDeploymentHandler(cli client.Client, scheme *runtime.Scheme) operands.Op
 
 func NewDeploymentWithNameOnly() *appsv1.Deployment {
 	return &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      deploymentName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
-		},
+		Name:      deploymentName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
 	}
 }
 
@@ -184,12 +182,10 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 							},
 						},
 						LivenessProbe: &corev1.Probe{
-							ProbeHandler: corev1.ProbeHandler{
-								HTTPGet: &corev1.HTTPGetAction{
-									Path:   "/healthz",
-									Port:   intstr.FromInt32(8081),
-									Scheme: corev1.URISchemeHTTP,
-								},
+							HTTPGet: &corev1.HTTPGetAction{
+								Path:   "/healthz",
+								Port:   intstr.FromInt32(8081),
+								Scheme: corev1.URISchemeHTTP,
 							},
 							InitialDelaySeconds: 15,
 							TimeoutSeconds:      1,
@@ -198,12 +194,10 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 							FailureThreshold:    3,
 						},
 						ReadinessProbe: &corev1.Probe{
-							ProbeHandler: corev1.ProbeHandler{
-								HTTPGet: &corev1.HTTPGetAction{
-									Path:   "/readyz",
-									Port:   intstr.FromInt32(8081),
-									Scheme: corev1.URISchemeHTTP,
-								},
+							HTTPGet: &corev1.HTTPGetAction{
+								Path:   "/readyz",
+								Port:   intstr.FromInt32(8081),
+								Scheme: corev1.URISchemeHTTP,
 							},
 							InitialDelaySeconds: 5,
 							TimeoutSeconds:      1,
@@ -226,12 +220,10 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 		dep.Spec.Template.Spec.Volumes = []corev1.Volume{
 			{
 				Name: vmstatsCertVolumeName,
-				VolumeSource: corev1.VolumeSource{
-					Secret: &corev1.SecretVolumeSource{
-						SecretName:  vmstatsClientCertSecret,
-						DefaultMode: new(int32(420)),
-						Optional:    new(true),
-					},
+				Secret: &corev1.SecretVolumeSource{
+					SecretName:  vmstatsClientCertSecret,
+					DefaultMode: new(int32(420)),
+					Optional:    new(true),
 				},
 			},
 		}

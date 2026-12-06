@@ -97,21 +97,17 @@ func NewKvUIProxySAHandler(cli client.Client, Scheme *runtime.Scheme) operands.O
 
 func NewKvUIPluginSA() *corev1.ServiceAccount {
 	return &corev1.ServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      kvUIPluginDeploymentName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
-		},
+		Name:      kvUIPluginDeploymentName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
 	}
 }
 
 func NewKvUIProxySA() *corev1.ServiceAccount {
 	return &corev1.ServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      kvUIProxyDeploymentName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIProxy),
-		},
+		Name:      kvUIProxyDeploymentName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIProxy),
 	}
 }
 
@@ -164,20 +160,16 @@ func NewKvUIPluginDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 
 	nginxVolume := corev1.Volume{
 		Name: nginxConfigMapName,
-		VolumeSource: corev1.VolumeSource{
-			ConfigMap: &corev1.ConfigMapVolumeSource{
-				LocalObjectReference: corev1.LocalObjectReference{
-					Name: nginxConfigMapName,
+		ConfigMap: &corev1.ConfigMapVolumeSource{
+			Name:        nginxConfigMapName,
+			DefaultMode: new(int32(420)),
+			Items: []corev1.KeyToPath{
+				{
+					Key:  ngHash.getCMKeyName(hc),
+					Path: nginxConfigFileName,
 				},
-				DefaultMode: new(int32(420)),
-				Items: []corev1.KeyToPath{
-					{
-						Key:  ngHash.getCMKeyName(hc),
-						Path: nginxConfigFileName,
-					},
-				},
-				Optional: new(false),
 			},
+			Optional: new(false),
 		},
 	}
 
@@ -228,11 +220,9 @@ func getKvUIDeployment(hc *hcov1.HyperConverged, deploymentName string, image st
 	affinity := operands.GetPodAntiAffinity(labels[hcoutil.AppLabelComponent], infrastructureHighlyAvailable)
 
 	deployment := &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      deploymentName,
-			Labels:    labels,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      deploymentName,
+		Labels:    labels,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 		Spec: appsv1.DeploymentSpec{
 			Replicas: new(replicas),
 			Selector: &metav1.LabelSelector{
@@ -282,11 +272,9 @@ func getKvUIDeployment(hc *hcov1.HyperConverged, deploymentName string, image st
 					Volumes: []corev1.Volume{
 						{
 							Name: servingCertName,
-							VolumeSource: corev1.VolumeSource{
-								Secret: &corev1.SecretVolumeSource{
-									SecretName:  servingCertName,
-									DefaultMode: new(int32(420)),
-								},
+							Secret: &corev1.SecretVolumeSource{
+								SecretName:  servingCertName,
+								DefaultMode: new(int32(420)),
 							},
 						},
 					},
@@ -333,15 +321,13 @@ func NewKvUIPluginSvc() *corev1.Service {
 	}
 
 	return &corev1.Service{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   kvUIPluginSvcName,
-			Labels: operands.GetLabels(hcoutil.AppComponentUIPlugin),
-			Annotations: map[string]string{
-				"service.beta.openshift.io/serving-cert-secret-name": kvUIPluginServingCertName,
-			},
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Name:   kvUIPluginSvcName,
+		Labels: operands.GetLabels(hcoutil.AppComponentUIPlugin),
+		Annotations: map[string]string{
+			"service.beta.openshift.io/serving-cert-secret-name": kvUIPluginServingCertName,
 		},
-		Spec: spec,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Spec:      spec,
 	}
 }
 
@@ -361,15 +347,13 @@ func NewKvUIProxySvc() *corev1.Service {
 	}
 
 	return &corev1.Service{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   kvUIProxySvcName,
-			Labels: operands.GetLabels(hcoutil.AppComponentUIProxy),
-			Annotations: map[string]string{
-				"service.beta.openshift.io/serving-cert-secret-name": kvUIProxyServingCertName,
-			},
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Name:   kvUIProxySvcName,
+		Labels: operands.GetLabels(hcoutil.AppComponentUIProxy),
+		Annotations: map[string]string{
+			"service.beta.openshift.io/serving-cert-secret-name": kvUIProxyServingCertName,
 		},
-		Spec: spec,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Spec:      spec,
 	}
 }
 
@@ -492,11 +476,9 @@ func NewKVUINginxCM(hc *hcov1.HyperConverged) (*corev1.ConfigMap, error) {
 	}
 
 	return &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      nginxConfigMapName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      nginxConfigMapName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 		Data: map[string]string{
 			ngHash.getCMKeyName(hc): nginxConf,
 		},
@@ -505,12 +487,10 @@ func NewKVUINginxCM(hc *hcov1.HyperConverged) (*corev1.ConfigMap, error) {
 
 func NewKvUIUserSettingsCM() *corev1.ConfigMap {
 	return &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      kvUIUserSettingsCMName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIConfig),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
-		Data: map[string]string{},
+		Name:      kvUIUserSettingsCMName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIConfig),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Data:      map[string]string{},
 	}
 }
 
@@ -529,12 +509,10 @@ func NewKvUIFeaturesCM() *corev1.ConfigMap {
 	data := maps.Clone(UIFeaturesConfig)
 	data[ipStackTypeKey] = ipstacktype.Get()
 	return &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      kvUIFeaturesCMName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIConfig),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
-		Data: data,
+		Name:      kvUIFeaturesCMName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIConfig),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Data:      data,
 	}
 }
 
@@ -542,10 +520,8 @@ func NewKVConsolePlugin() *consolev1.ConsolePlugin {
 	namespace := hcoutil.GetOperatorNamespaceFromEnv()
 
 	return &consolev1.ConsolePlugin{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   kvUIPluginName,
-			Labels: operands.GetLabels(hcoutil.AppComponentUIPlugin),
-		},
+		Name:   kvUIPluginName,
+		Labels: operands.GetLabels(hcoutil.AppComponentUIPlugin),
 		Spec: consolev1.ConsolePluginSpec{
 			DisplayName: "Kubevirt Console Plugin",
 			Backend: consolev1.ConsolePluginBackend{
@@ -603,11 +579,9 @@ func NewKvUIConfigReaderRoleBindingHandler(Client client.Client, Scheme *runtime
 
 func NewKvUIConfigCMReaderRole() *rbacv1.Role {
 	return &rbacv1.Role{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      kvUIConfigReaderRoleName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      kvUIConfigReaderRoleName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 		Rules: []rbacv1.PolicyRule{
 			{
 				APIGroups:     []string{""},
@@ -627,11 +601,9 @@ func NewKvUIConfigCMReaderRole() *rbacv1.Role {
 
 func NewKvUIConfigCMReaderRoleBinding() *rbacv1.RoleBinding {
 	return &rbacv1.RoleBinding{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      kvUIConfigReaderRBName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      kvUIConfigReaderRBName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIPlugin),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: "rbac.authorization.k8s.io",
 			Kind:     "Role",

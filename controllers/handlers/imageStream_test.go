@@ -11,7 +11,6 @@ import (
 	imagev1 "github.com/openshift/api/image/v1"
 	objectreferencesv1 "github.com/openshift/custom-resource-status/objectreferences/v1"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/reference"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -123,11 +122,9 @@ var _ = Describe("imageStream tests", func() {
 			hco.Spec.WorkloadSources.EnableCommonBootImageImport = new(false)
 
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-					UID:       types.UID("0987654321"),
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
+				UID:       types.UID("0987654321"),
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -191,10 +188,8 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should update the ImageStream resource if the docker image was changed", func() {
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -249,10 +244,8 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should update the ImageStream resource if the tag name was changed", func() {
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -309,10 +302,8 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should remove tags if they are not required", func() {
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -379,10 +370,8 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should not update the imageStream if the tag name and the from.name fields are the same", func() {
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -444,10 +433,8 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should not update the imageStream if the it not controlled by HCO (even if the details are not the same)", func() {
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -508,10 +495,8 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should not update the imageStream if nothing has changed", func() {
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -576,10 +561,8 @@ var _ = Describe("imageStream tests", func() {
 			const userLabelValue = "userLabelValue"
 
 			exists := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test-image-stream",
-					Namespace: "test-image-stream-ns",
-				},
+				Name:      "test-image-stream",
+				Namespace: "test-image-stream-ns",
 
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
@@ -817,9 +800,7 @@ var _ = Describe("imageStream tests", func() {
 
 	Context("test compareAndUpgradeImageStream", func() {
 		required := &imagev1.ImageStream{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "testStream",
-			},
+			Name: "testStream",
 			Spec: imagev1.ImageStreamSpec{
 				Tags: []imagev1.TagReference{
 					{
@@ -870,9 +851,7 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should add all tag if missing", func() {
 			found := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "testStream",
-				},
+				Name: "testStream",
 			}
 
 			Expect(hook.compareAndUpgradeImageStream(found)).To(BeTrue())
@@ -882,9 +861,7 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should add missing tags", func() {
 			found := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "testStream",
-				},
+				Name: "testStream",
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
 						{
@@ -918,9 +895,7 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should delete unknown tags", func() {
 			found := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "testStream",
-				},
+				Name: "testStream",
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
 						{
@@ -973,9 +948,7 @@ var _ = Describe("imageStream tests", func() {
 
 		It("should fix tag from and import policy, but leave the rest", func() {
 			found := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "testStream",
-				},
+				Name: "testStream",
 				Spec: imagev1.ImageStreamSpec{
 					Tags: []imagev1.TagReference{
 						{

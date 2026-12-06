@@ -156,9 +156,7 @@ var _ = Describe("test the hyperconvergedPredicate predicate", func() {
 		}),
 		Entry("when modified workload NP is defined in both, but the new is deleted", event.TypedUpdateEvent[*hcov1.HyperConverged]{
 			ObjectNew: &hcov1.HyperConverged{
-				ObjectMeta: metav1.ObjectMeta{
-					DeletionTimestamp: &metav1.Time{Time: time.Now()},
-				},
+				DeletionTimestamp: &metav1.Time{Time: time.Now()},
 				Spec: hcov1.HyperConvergedSpec{
 					Deployment: hcov1.DeploymentConfig{
 						NodePlacements: &hcov1.NodePlacements{
@@ -281,9 +279,7 @@ var _ = Describe("test the hyperconvergedPredicate predicate", func() {
 				},
 			},
 			ObjectOld: &hcov1.HyperConverged{
-				ObjectMeta: metav1.ObjectMeta{
-					DeletionTimestamp: &metav1.Time{Time: time.Now()},
-				},
+				DeletionTimestamp: &metav1.Time{Time: time.Now()},
 				Spec: hcov1.HyperConvergedSpec{
 					Deployment: hcov1.DeploymentConfig{
 						NodePlacements: &hcov1.NodePlacements{

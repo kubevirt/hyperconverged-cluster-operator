@@ -5,7 +5,6 @@ import (
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/tools/reference"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -37,18 +36,17 @@ var _ = Describe("RemoveStaleObjects", func() {
 	}
 
 	newClusterRole := func(name string, labels map[string]string) *rbacv1.ClusterRole {
-		return &rbacv1.ClusterRole{ObjectMeta: metav1.ObjectMeta{Name: name, Labels: labels}}
+		return &rbacv1.ClusterRole{Name: name, Labels: labels}
 	}
 
 	newRole := func(name, namespace string) *rbacv1.Role {
-		return &rbacv1.Role{ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: namespace, Labels: virtImportLabels()}}
+		return &rbacv1.Role{Name: name, Namespace: namespace, Labels: virtImportLabels()}
 	}
 
 	It("should remove virt-import objects that are no longer in the bundle", func() {
 		staleRole := newClusterRole("virt-import-old-role", virtImportLabels())
-		staleSA := &corev1.ServiceAccount{ObjectMeta: metav1.ObjectMeta{
-			Name: "virt-import-old-sa", Namespace: hcoutil.GetOperatorNamespaceFromEnv(), Labels: virtImportLabels(),
-		}}
+		staleSA := &corev1.ServiceAccount{
+			Name: "virt-import-old-sa", Namespace: hcoutil.GetOperatorNamespaceFromEnv(), Labels: virtImportLabels()}
 		cl := commontestutils.InitClient([]client.Object{hco, staleRole, staleSA})
 
 		Expect(RemoveStaleObjects(req, cl)).To(Succeed())
@@ -99,9 +97,8 @@ var _ = Describe("RemoveStaleObjects", func() {
 
 	It("should remove the token Secret on OpenShift", func() {
 		setClusterInfo(clusterinfo.WithIsOpenshift(true))
-		secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{
-			Name: getBundle().Secrets[0].Name, Namespace: hcoutil.GetOperatorNamespaceFromEnv(), Labels: virtImportLabels(),
-		}}
+		secret := &corev1.Secret{
+			Name: getBundle().Secrets[0].Name, Namespace: hcoutil.GetOperatorNamespaceFromEnv(), Labels: virtImportLabels()}
 		cl := commontestutils.InitClient([]client.Object{hco, secret})
 
 		Expect(RemoveStaleObjects(req, cl)).To(Succeed())
@@ -110,9 +107,8 @@ var _ = Describe("RemoveStaleObjects", func() {
 	})
 
 	It("should keep the token Secret on Kubernetes", func() {
-		secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{
-			Name: getBundle().Secrets[0].Name, Namespace: hcoutil.GetOperatorNamespaceFromEnv(), Labels: virtImportLabels(),
-		}}
+		secret := &corev1.Secret{
+			Name: getBundle().Secrets[0].Name, Namespace: hcoutil.GetOperatorNamespaceFromEnv(), Labels: virtImportLabels()}
 		cl := commontestutils.InitClient([]client.Object{hco, secret})
 
 		Expect(RemoveStaleObjects(req, cl)).To(Succeed())

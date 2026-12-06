@@ -68,9 +68,7 @@ func add(mgr manager.Manager, r reconcile.Reconciler) error {
 	}
 
 	if err = c.Watch(source.Kind(mgr.GetCache(), client.Object(&configv1.Ingress{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: ingressName,
-		},
+		Name: ingressName,
 	}),
 		&operatorhandler.InstrumentedEnqueueRequestForObject[client.Object]{},
 		predicate.ResourceVersionChangedPredicate{}),
@@ -86,9 +84,7 @@ func add(mgr manager.Manager, r reconcile.Reconciler) error {
 	}
 
 	if err = c.Watch(source.Kind(mgr.GetCache(), client.Object(&hcov1.HyperConverged{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcov1.HyperConvergedName,
-		},
+		Name: hcov1.HyperConvergedName,
 	}),
 		&operatorhandler.InstrumentedEnqueueRequestForObject[client.Object]{}, createDeleteOnly),
 	); err != nil {

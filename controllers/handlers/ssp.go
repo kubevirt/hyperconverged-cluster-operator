@@ -217,10 +217,8 @@ func NewSSP(hc *hcov1.HyperConverged, useNodeInfoFromStatus bool) (*sspv1beta3.S
 
 func NewSSPWithNameOnly() *sspv1beta3.SSP {
 	return &sspv1beta3.SSP{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "ssp-" + util.HyperConvergedName,
-			Labels:    operands.GetLabels(util.AppComponentSchedule),
-			Namespace: util.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      "ssp-" + util.HyperConvergedName,
+		Labels:    operands.GetLabels(util.AppComponentSchedule),
+		Namespace: util.GetOperatorNamespaceFromEnv(),
 	}
 }

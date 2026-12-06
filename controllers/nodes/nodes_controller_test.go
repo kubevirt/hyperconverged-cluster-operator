@@ -9,8 +9,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -24,10 +22,8 @@ import (
 // Mock TestRequest to simulate Reconcile() being called on an event for a watched resource
 var (
 	request = reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      "nodes-controller",
-			Namespace: commontestutils.Namespace,
-		},
+		Name:      "nodes-controller",
+		Namespace: commontestutils.Namespace,
 	}
 )
 
@@ -140,11 +136,9 @@ var _ = Describe("NodesController", func() {
 		Context("HyperShift Node Labeling", func() {
 			It("Should label worker node with kubevirt control-plane label", func() {
 				workerNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 				}
 
@@ -163,9 +157,7 @@ var _ = Describe("NodesController", func() {
 				}
 
 				nodeRequest := reconcile.Request{
-					NamespacedName: types.NamespacedName{
-						Name: "worker-1",
-					},
+					Name: "worker-1",
 				}
 
 				res, err := r.Reconcile(context.TODO(), nodeRequest)
@@ -182,11 +174,9 @@ var _ = Describe("NodesController", func() {
 
 			It("Should not label control plane node", func() {
 				cpNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "control-plane-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "control-plane-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 				}
 
@@ -205,9 +195,7 @@ var _ = Describe("NodesController", func() {
 				}
 
 				nodeRequest := reconcile.Request{
-					NamespacedName: types.NamespacedName{
-						Name: "control-plane-1",
-					},
+					Name: "control-plane-1",
 				}
 
 				res, err := r.Reconcile(context.TODO(), nodeRequest)
@@ -223,11 +211,9 @@ var _ = Describe("NodesController", func() {
 
 			It("Should skip labeling when shouldLabelNodes is false", func() {
 				workerNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 				}
 
@@ -246,9 +232,7 @@ var _ = Describe("NodesController", func() {
 				}
 
 				nodeRequest := reconcile.Request{
-					NamespacedName: types.NamespacedName{
-						Name: "worker-1",
-					},
+					Name: "worker-1",
 				}
 
 				res, err := r.Reconcile(context.TODO(), nodeRequest)
@@ -278,9 +262,7 @@ var _ = Describe("NodesController", func() {
 				}
 
 				nodeRequest := reconcile.Request{
-					NamespacedName: types.NamespacedName{
-						Name: "non-existent-node",
-					},
+					Name: "non-existent-node",
 				}
 
 				res, err := r.Reconcile(context.TODO(), nodeRequest)
@@ -290,11 +272,9 @@ var _ = Describe("NodesController", func() {
 
 			It("Should not label nodes for HCO events", func() {
 				workerNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 				}
 
@@ -324,27 +304,21 @@ var _ = Describe("NodesController", func() {
 
 			It("Should label all nodes at startup with kubevirt control-plane label", func() {
 				worker1 := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 				}
 				worker2 := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker-2",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker-2",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 				}
 				cpNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "control-plane-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "control-plane-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 				}
 
@@ -382,12 +356,10 @@ var _ = Describe("NodesController", func() {
 			Context("Upgrade scenarios", func() {
 				It("Should replace old kubernetes control-plane label with kubevirt label on upgrade", func() {
 					workerNode := &corev1.Node{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "worker-1",
-							Labels: map[string]string{
-								nodeinfo.LabelNodeRoleWorker:       "",
-								nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
-							},
+						Name: "worker-1",
+						Labels: map[string]string{
+							nodeinfo.LabelNodeRoleWorker:       "",
+							nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
 						},
 					}
 
@@ -406,9 +378,7 @@ var _ = Describe("NodesController", func() {
 					}
 
 					nodeRequest := reconcile.Request{
-						NamespacedName: types.NamespacedName{
-							Name: "worker-1",
-						},
+						Name: "worker-1",
 					}
 
 					res, err := r.Reconcile(context.TODO(), nodeRequest)
@@ -425,21 +395,17 @@ var _ = Describe("NodesController", func() {
 
 				It("Should replace old label on all nodes at startup (upgrade)", func() {
 					worker1 := &corev1.Node{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "worker-1",
-							Labels: map[string]string{
-								nodeinfo.LabelNodeRoleWorker:       "",
-								nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
-							},
+						Name: "worker-1",
+						Labels: map[string]string{
+							nodeinfo.LabelNodeRoleWorker:       "",
+							nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
 						},
 					}
 					worker2 := &corev1.Node{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "worker-2",
-							Labels: map[string]string{
-								nodeinfo.LabelNodeRoleWorker:       "",
-								nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
-							},
+						Name: "worker-2",
+						Labels: map[string]string{
+							nodeinfo.LabelNodeRoleWorker:       "",
+							nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
 						},
 					}
 
@@ -465,11 +431,9 @@ var _ = Describe("NodesController", func() {
 
 				It("Should not remove kubernetes control-plane label if not set by HCO", func() {
 					cpNode := &corev1.Node{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "control-plane-1",
-							Labels: map[string]string{
-								nodeinfo.LabelNodeRoleControlPlane: "",
-							},
+						Name: "control-plane-1",
+						Labels: map[string]string{
+							nodeinfo.LabelNodeRoleControlPlane: "",
 						},
 					}
 
@@ -488,9 +452,7 @@ var _ = Describe("NodesController", func() {
 					}
 
 					nodeRequest := reconcile.Request{
-						NamespacedName: types.NamespacedName{
-							Name: "control-plane-1",
-						},
+						Name: "control-plane-1",
 					}
 
 					res, err := r.Reconcile(context.TODO(), nodeRequest)
@@ -506,12 +468,10 @@ var _ = Describe("NodesController", func() {
 
 				It("Should not patch node already having the new label and no old label", func() {
 					workerNode := &corev1.Node{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "worker-1",
-							Labels: map[string]string{
-								nodeinfo.LabelNodeRoleWorker:               "",
-								nodeinfo.LabelNodeRoleKubevirtControlPlane: hypershiftLabelValue,
-							},
+						Name: "worker-1",
+						Labels: map[string]string{
+							nodeinfo.LabelNodeRoleWorker:               "",
+							nodeinfo.LabelNodeRoleKubevirtControlPlane: hypershiftLabelValue,
 						},
 					}
 
@@ -530,9 +490,7 @@ var _ = Describe("NodesController", func() {
 					}
 
 					nodeRequest := reconcile.Request{
-						NamespacedName: types.NamespacedName{
-							Name: "worker-1",
-						},
+						Name: "worker-1",
 					}
 
 					origNode := &corev1.Node{}
@@ -557,11 +515,9 @@ var _ = Describe("NodesController", func() {
 		Context("isWorkerNode helper", func() {
 			It("Should identify worker node correctly", func() {
 				workerNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker: "",
-						},
+					Name: "worker-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker: "",
 					},
 				}
 				Expect(isWorkerNode(workerNode)).To(BeTrue())
@@ -569,11 +525,9 @@ var _ = Describe("NodesController", func() {
 
 			It("Should not identify control plane node as worker", func() {
 				cpNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "control-plane-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "control-plane-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 				}
 				Expect(isWorkerNode(cpNode)).To(BeFalse())
@@ -581,11 +535,9 @@ var _ = Describe("NodesController", func() {
 
 			It("Should not identify master node as worker", func() {
 				masterNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "master-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleMaster: "",
-						},
+					Name: "master-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleMaster: "",
 					},
 				}
 				Expect(isWorkerNode(masterNode)).To(BeFalse())
@@ -593,12 +545,10 @@ var _ = Describe("NodesController", func() {
 
 			It("Should not identify node with both worker and non-HCO control-plane labels as worker", func() {
 				mixedNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "mixed-1",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker:       "",
-							nodeinfo.LabelNodeRoleControlPlane: "",
-						},
+					Name: "mixed-1",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker:       "",
+						nodeinfo.LabelNodeRoleControlPlane: "",
 					},
 				}
 				Expect(isWorkerNode(mixedNode)).To(BeFalse())
@@ -606,12 +556,10 @@ var _ = Describe("NodesController", func() {
 
 			It("Should identify worker node with HCO-set control-plane label as worker (upgrade path)", func() {
 				upgradedNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "worker-hco-labeled",
-						Labels: map[string]string{
-							nodeinfo.LabelNodeRoleWorker:       "",
-							nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
-						},
+					Name: "worker-hco-labeled",
+					Labels: map[string]string{
+						nodeinfo.LabelNodeRoleWorker:       "",
+						nodeinfo.LabelNodeRoleControlPlane: hypershiftLabelValue,
 					},
 				}
 				Expect(isWorkerNode(upgradedNode)).To(BeTrue())
@@ -619,9 +567,7 @@ var _ = Describe("NodesController", func() {
 
 			It("Should not identify node without labels as worker", func() {
 				unlabeledNode := &corev1.Node{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "unlabeled-1",
-					},
+					Name: "unlabeled-1",
 				}
 				Expect(isWorkerNode(unlabeledNode)).To(BeFalse())
 			})

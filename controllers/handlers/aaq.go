@@ -146,10 +146,8 @@ func NewAAQ(hc *hcov1.HyperConverged) (*aaqv1alpha1.AAQ, error) {
 
 func NewAAQWithNameOnly() *aaqv1alpha1.AAQ {
 	return &aaqv1alpha1.AAQ{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   "aaq-" + hcoutil.HyperConvergedName,
-			Labels: operands.GetLabels(hcoutil.AppComponentQuotaMngt),
-		},
+		Name:   "aaq-" + hcoutil.HyperConvergedName,
+		Labels: operands.GetLabels(hcoutil.AppComponentQuotaMngt),
 	}
 }
 
@@ -157,11 +155,9 @@ func openshift2AAQSecProfile(hcProfile *openshiftconfigv1.TLSSecurityProfile) *a
 	var custom *aaqv1alpha1.CustomTLSProfile
 	if hcProfile.Custom != nil {
 		custom = &aaqv1alpha1.CustomTLSProfile{
-			TLSProfileSpec: aaqv1alpha1.TLSProfileSpec{
-				Ciphers:       hcProfile.Custom.Ciphers,
-				MinTLSVersion: aaqv1alpha1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
-				Groups:        tlsGroupsToStrings(hcProfile.Custom.Groups),
-			},
+			Ciphers:       hcProfile.Custom.Ciphers,
+			MinTLSVersion: aaqv1alpha1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
+			Groups:        tlsGroupsToStrings(hcProfile.Custom.Groups),
 		}
 	}
 

@@ -148,16 +148,12 @@ func (r *SecretReconciler) onlyReconcileLabels(ctx context.Context, cl client.Cl
 
 func newSecret(namespace string, owner metav1.OwnerReference, token string) *corev1.Secret {
 	return &corev1.Secret{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "v1",
-			Kind:       "Secret",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:            secretName,
-			Namespace:       namespace,
-			Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
-			OwnerReferences: []metav1.OwnerReference{owner},
-		},
+		APIVersion:      "v1",
+		Kind:            "Secret",
+		Name:            secretName,
+		Namespace:       namespace,
+		Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
+		OwnerReferences: []metav1.OwnerReference{owner},
 		StringData: map[string]string{
 			"token": token,
 		},

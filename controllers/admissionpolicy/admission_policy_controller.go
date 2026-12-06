@@ -13,7 +13,6 @@ import (
 	admissionv1 "k8s.io/api/admissionregistration/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	k8stypes "k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller"
 	"sigs.k8s.io/controller-runtime/pkg/event"
@@ -34,9 +33,7 @@ var (
 	randomConstSuffix = uuid.New().String()
 
 	startupReq = reconcile.Request{
-		NamespacedName: k8stypes.NamespacedName{
-			Name: "startup-req-" + randomConstSuffix,
-		},
+		Name: "startup-req-" + randomConstSuffix,
 	}
 )
 

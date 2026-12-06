@@ -9,8 +9,6 @@ import (
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -51,9 +49,7 @@ var _ = Describe("ConversionWebhookController", func() {
 			fakeownresources.OLMV0OwnResourcesMock()
 
 			request = reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Name: hcoutil.HyperConvergedCRDName,
-				},
+				Name: hcoutil.HyperConvergedCRDName,
 			}
 
 			DeferCleanup(func() {
@@ -296,10 +292,8 @@ var _ = Describe("ConversionWebhookController", func() {
 				crd.Annotations = nil
 
 				secret := &corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      testSecretName,
-						Namespace: commontestutils.Namespace,
-					},
+					Name:      testSecretName,
+					Namespace: commontestutils.Namespace,
 					Data: map[string][]byte{
 						olmCaBundleKey: []byte("my-secret-content"),
 					},
@@ -355,10 +349,8 @@ var _ = Describe("ConversionWebhookController", func() {
 				crd.Annotations = nil
 
 				secret := &corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      testSecretName,
-						Namespace: commontestutils.Namespace,
-					},
+					Name:      testSecretName,
+					Namespace: commontestutils.Namespace,
 					Data: map[string][]byte{
 						olmCaBundleKey: []byte("my-secret-content"),
 					},
@@ -516,9 +508,7 @@ var _ = Describe("ConversionWebhookController", func() {
 
 func newHyperConvergedCRD() *apiextensionsv1.CustomResourceDefinition {
 	return &apiextensionsv1.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcoutil.HyperConvergedCRDName,
-		},
+		Name: hcoutil.HyperConvergedCRDName,
 		Spec: apiextensionsv1.CustomResourceDefinitionSpec{
 			Group: "hco.kubevirt.io",
 			Names: apiextensionsv1.CustomResourceDefinitionNames{

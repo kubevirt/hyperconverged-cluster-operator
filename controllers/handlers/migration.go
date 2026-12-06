@@ -108,11 +108,9 @@ func NewMigController(hc *hcov1.HyperConverged) (*migrationv1alpha1.MigControlle
 
 func NewMigControllerWithNameOnly() *migrationv1alpha1.MigController {
 	return &migrationv1alpha1.MigController{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "migcontroller-" + hcoutil.HyperConvergedName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentMigration),
-		},
+		Name:      "migcontroller-" + hcoutil.HyperConvergedName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentMigration),
 	}
 }
 
@@ -120,11 +118,9 @@ func openshift2MigrationSecProfile(hcProfile *openshiftconfigv1.TLSSecurityProfi
 	var custom *migrationv1alpha1.CustomTLSProfile
 	if hcProfile.Custom != nil {
 		custom = &migrationv1alpha1.CustomTLSProfile{
-			TLSProfileSpec: migrationv1alpha1.TLSProfileSpec{
-				Ciphers:       hcProfile.Custom.Ciphers,
-				MinTLSVersion: migrationv1alpha1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
-				Groups:        tlsGroupsToStrings(hcProfile.Custom.Groups),
-			},
+			Ciphers:       hcProfile.Custom.Ciphers,
+			MinTLSVersion: migrationv1alpha1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
+			Groups:        tlsGroupsToStrings(hcProfile.Custom.Groups),
 		}
 	}
 
