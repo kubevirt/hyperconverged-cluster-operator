@@ -1,6 +1,7 @@
 package netresinjector
 
 import (
+	"crypto/tls"
 	"os"
 	"path"
 	"strconv"
@@ -14,7 +15,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/operands"
@@ -26,6 +29,7 @@ import (
 var (
 	resourceCPURequest    = resource.MustParse("10m")
 	resourceMemoryRequest = resource.MustParse("50Mi")
+	logger                = logf.Log.WithName("netresinjector")
 )
 
 func NewDeploymentHandler(cli client.Client, scheme *runtime.Scheme) operands.Operand {
@@ -51,8 +55,7 @@ func NewDeploymentWithNameOnly() *appsv1.Deployment {
 func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 	image := os.Getenv(hcoutil.NetworkResourcesInjectorImageEnvV)
 
-	cipherNames, minTLSVersion := tlssecprofile.GetCipherSuitesAndMinTLSVersion(hc.Spec.Security.TLSSecurityProfile)
-	ianaCiphers := crypto.OpenSSLToIANACipherSuites(cipherNames)
+	ianaCiphers, minTLSVersion := secureTLSArgs(hc.Spec.Security.TLSSecurityProfile)
 	groupPreferences := tlssecprofile.GetGroupsInStringFormat(hc.Spec.Security.TLSSecurityProfile)
 
 	var replicas int32
@@ -255,6 +258,51 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 	}
 
 	return dep
+}
+
+// insecureCipherSuites is the set of IANA cipher suite names that Go
+// classifies as insecure (e.g. CBC-SHA256 and 3DES suites, part of the Old
+// TLS profile).
+var insecureCipherSuites = func() sets.Set[string] {
+	insecure := sets.New[string]()
+	for _, suite := range tls.InsecureCipherSuites() {
+		insecure.Insert(suite.Name)
+	}
+	return insecure
+}()
+
+// secureTLSArgs adapts the effective TLS security profile to what the
+// virt-network-resources-injector binary accepts: it fatally rejects cipher
+// suites Go classifies as insecure and minimum TLS versions below 1.2 at
+// startup [1]. Nothing is lost: the only client of this webhook is the
+// kube-apiserver, which negotiates TLS 1.2+ with secure suites only.
+//
+// [1] https://github.com/openshift/sriov-dp-admission-controller/blob/main/pkg/webhook/tlsconfig.go
+func secureTLSArgs(profile *openshiftconfigv1.TLSSecurityProfile) (ianaCiphers []string, minTLSVersion openshiftconfigv1.TLSProtocolVersion) {
+	cipherNames, minTLSVersion := tlssecprofile.GetCipherSuitesAndMinTLSVersion(profile)
+	// An empty version means "let the binary default" (TLS 1.2); only raise
+	// actual sub-1.2 values.
+	if minTLSVersion != "" && minTLSVersion < openshiftconfigv1.VersionTLS12 {
+		logger.Info("clamping minimum TLS version to VersionTLS12; the injector binary rejects lower versions",
+			"requested", minTLSVersion)
+		minTLSVersion = openshiftconfigv1.VersionTLS12
+	}
+
+	ianaCiphers = make([]string, 0, len(cipherNames))
+	var dropped []string
+	for _, cipher := range crypto.OpenSSLToIANACipherSuites(cipherNames) {
+		if insecureCipherSuites.Has(cipher) {
+			dropped = append(dropped, cipher)
+		} else {
+			ianaCiphers = append(ianaCiphers, cipher)
+		}
+	}
+	if len(dropped) > 0 {
+		logger.Info("dropping insecure cipher suites; the injector binary rejects them",
+			"dropped", dropped)
+	}
+
+	return ianaCiphers, minTLSVersion
 }
 
 func cmdArgs(minTLSVersion openshiftconfigv1.TLSProtocolVersion, ianaCiphers []string, groupPreferences string) []string {
