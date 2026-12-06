@@ -221,11 +221,9 @@ var deploymentType = metav1.TypeMeta{
 func getDeploymentOperator(params *manifests.DeploymentOperatorParams) appsv1.Deployment {
 	return appsv1.Deployment{
 		TypeMeta: deploymentType,
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcoutil.HCOOperatorName,
-			Labels: map[string]string{
-				"name": hcoutil.HCOOperatorName,
-			},
+		Name:     hcoutil.HCOOperatorName,
+		Labels: map[string]string{
+			"name": hcoutil.HCOOperatorName,
 		},
 		Spec: manifests.GetDeploymentSpecOperator(params),
 	}
@@ -234,11 +232,9 @@ func getDeploymentOperator(params *manifests.DeploymentOperatorParams) appsv1.De
 func getDeploymentWebhook(params *manifests.DeploymentOperatorParams) appsv1.Deployment {
 	deploy := appsv1.Deployment{
 		TypeMeta: deploymentType,
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcoutil.HCOWebhookName,
-			Labels: map[string]string{
-				"name": hcoutil.HCOWebhookName,
-			},
+		Name:     hcoutil.HCOWebhookName,
+		Labels: map[string]string{
+			"name": hcoutil.HCOWebhookName,
 		},
 		Spec: manifests.GetDeploymentSpecWebhook(params),
 	}
@@ -250,11 +246,9 @@ func getDeploymentWebhook(params *manifests.DeploymentOperatorParams) appsv1.Dep
 func getDeploymentCliDownloads(params *manifests.DeploymentOperatorParams) appsv1.Deployment {
 	return appsv1.Deployment{
 		TypeMeta: deploymentType,
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcoutil.CLIDownloadsName,
-			Labels: map[string]string{
-				"name": hcoutil.CLIDownloadsName,
-			},
+		Name:     hcoutil.CLIDownloadsName,
+		Labels: map[string]string{
+			"name": hcoutil.CLIDownloadsName,
 		},
 		Spec: manifests.GetDeploymentSpecCliDownloads(params),
 	}
@@ -262,13 +256,9 @@ func getDeploymentCliDownloads(params *manifests.DeploymentOperatorParams) appsv
 
 func getServiceWebhook() corev1.Service {
 	return corev1.Service{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "v1",
-			Kind:       "Service",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcoutil.HCOWebhookName + "-service",
-		},
+		APIVersion: "v1",
+		Kind:       "Service",
+		Name:       hcoutil.HCOWebhookName + "-service",
 		Spec: corev1.ServiceSpec{
 			Selector: map[string]string{
 				"name": hcoutil.HCOWebhookName,
@@ -295,15 +285,11 @@ func getServices(csvStruct *csvv1alpha1.ClusterServiceVersion, services []corev1
 
 func createClusterRoleBinding(clusterPermission csvv1alpha1.StrategyDeploymentPermissions) rbacv1.ClusterRoleBinding {
 	return rbacv1.ClusterRoleBinding{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacAPI,
-			Kind:       "ClusterRoleBinding",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: clusterPermission.ServiceAccountName,
-			Labels: map[string]string{
-				"name": clusterPermission.ServiceAccountName,
-			},
+		APIVersion: rbacAPI,
+		Kind:       "ClusterRoleBinding",
+		Name:       clusterPermission.ServiceAccountName,
+		Labels: map[string]string{
+			"name": clusterPermission.ServiceAccountName,
 		},
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: rbacv1.GroupName,
@@ -322,15 +308,11 @@ func createClusterRoleBinding(clusterPermission csvv1alpha1.StrategyDeploymentPe
 
 func createClusterRole(clusterPermission csvv1alpha1.StrategyDeploymentPermissions) rbacv1.ClusterRole {
 	return rbacv1.ClusterRole{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacAPI,
-			Kind:       "ClusterRole",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: clusterPermission.ServiceAccountName,
-			Labels: map[string]string{
-				"name": clusterPermission.ServiceAccountName,
-			},
+		APIVersion: rbacAPI,
+		Kind:       "ClusterRole",
+		Name:       clusterPermission.ServiceAccountName,
+		Labels: map[string]string{
+			"name": clusterPermission.ServiceAccountName,
 		},
 		Rules: clusterPermission.Rules,
 	}
@@ -342,16 +324,12 @@ func createServiceAccountForComponent(clusterPermission csvv1alpha1.StrategyDepl
 
 func getRoleBinding(permission csvv1alpha1.StrategyDeploymentPermissions) rbacv1.RoleBinding {
 	return rbacv1.RoleBinding{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacAPI,
-			Kind:       "RoleBinding",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      permission.ServiceAccountName,
-			Namespace: *operatorNamespace,
-			Labels: map[string]string{
-				"name": permission.ServiceAccountName,
-			},
+		APIVersion: rbacAPI,
+		Kind:       "RoleBinding",
+		Name:       permission.ServiceAccountName,
+		Namespace:  *operatorNamespace,
+		Labels: map[string]string{
+			"name": permission.ServiceAccountName,
 		},
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: rbacv1.GroupName,
@@ -370,15 +348,11 @@ func getRoleBinding(permission csvv1alpha1.StrategyDeploymentPermissions) rbacv1
 
 func getRole(permission csvv1alpha1.StrategyDeploymentPermissions) rbacv1.Role {
 	return rbacv1.Role{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacAPI,
-			Kind:       "Role",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: permission.ServiceAccountName,
-			Labels: map[string]string{
-				"name": permission.ServiceAccountName,
-			},
+		APIVersion: rbacAPI,
+		Kind:       "Role",
+		Name:       permission.ServiceAccountName,
+		Labels: map[string]string{
+			"name": permission.ServiceAccountName,
 		},
 		Rules: permission.Rules,
 	}
@@ -386,31 +360,23 @@ func getRole(permission csvv1alpha1.StrategyDeploymentPermissions) rbacv1.Role {
 
 func getBasicServiceAccount(permission csvv1alpha1.StrategyDeploymentPermissions) corev1.ServiceAccount {
 	return corev1.ServiceAccount{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "v1",
-			Kind:       "ServiceAccount",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      permission.ServiceAccountName,
-			Namespace: *operatorNamespace,
-			Labels: map[string]string{
-				"name": permission.ServiceAccountName,
-			},
+		APIVersion: "v1",
+		Kind:       "ServiceAccount",
+		Name:       permission.ServiceAccountName,
+		Namespace:  *operatorNamespace,
+		Labels: map[string]string{
+			"name": permission.ServiceAccountName,
 		},
 	}
 }
 
 func getBasicDeployment(deploymentSpec csvv1alpha1.StrategyDeploymentSpec) appsv1.Deployment {
 	return appsv1.Deployment{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "apps/v1",
-			Kind:       "Deployment",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: deploymentSpec.Name,
-			Labels: map[string]string{
-				"name": deploymentSpec.Name,
-			},
+		APIVersion: "apps/v1",
+		Kind:       "Deployment",
+		Name:       deploymentSpec.Name,
+		Labels: map[string]string{
+			"name": deploymentSpec.Name,
 		},
 		Spec: deploymentSpec.Spec,
 	}
@@ -418,15 +384,11 @@ func getBasicDeployment(deploymentSpec csvv1alpha1.StrategyDeploymentSpec) appsv
 
 func createService(webhook csvv1alpha1.WebhookDescription, csvStruct *csvv1alpha1.ClusterServiceVersion) corev1.Service {
 	return corev1.Service{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "v1",
-			Kind:       "Service",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: webhook.DeploymentName + "-service",
-			Labels: map[string]string{
-				"name": webhook.DeploymentName,
-			},
+		APIVersion: "v1",
+		Kind:       "Service",
+		Name:       webhook.DeploymentName + "-service",
+		Labels: map[string]string{
+			"name": webhook.DeploymentName,
 		},
 		Spec: corev1.ServiceSpec{
 			Selector: getSelectorOfWebhookDeployment(webhook.DeploymentName, csvStruct.Spec.InstallStrategy.StrategySpec.DeploymentSpecs),
@@ -599,15 +561,11 @@ func overwriteWithStandardLabels(labels map[string]string, version string, compo
 
 func getClusterRoleBinding(namespace string) rbacv1.ClusterRoleBinding {
 	return rbacv1.ClusterRoleBinding{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "ClusterRoleBinding",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcoutil.HCOOperatorName,
-			Labels: map[string]string{
-				"name": hcoutil.HCOOperatorName,
-			},
+		APIVersion: rbacv1.SchemeGroupVersion.String(),
+		Kind:       "ClusterRoleBinding",
+		Name:       hcoutil.HCOOperatorName,
+		Labels: map[string]string{
+			"name": hcoutil.HCOOperatorName,
 		},
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: rbacv1.GroupName,
@@ -626,15 +584,11 @@ func getClusterRoleBinding(namespace string) rbacv1.ClusterRoleBinding {
 
 func getClusterRole() rbacv1.ClusterRole {
 	return rbacv1.ClusterRole{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "ClusterRole",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hcoutil.HCOOperatorName,
-			Labels: map[string]string{
-				"name": hcoutil.HCOOperatorName,
-			},
+		APIVersion: rbacv1.SchemeGroupVersion.String(),
+		Kind:       "ClusterRole",
+		Name:       hcoutil.HCOOperatorName,
+		Labels: map[string]string{
+			"name": hcoutil.HCOOperatorName,
 		},
 		Rules: manifests.GetClusterPermissions(),
 	}
@@ -652,19 +606,17 @@ func injectVolumesForWebHookCerts(deploy *appsv1.Deployment) {
 
 	volume := corev1.Volume{
 		Name: certVolume,
-		VolumeSource: corev1.VolumeSource{
-			Secret: &corev1.SecretVolumeSource{
-				SecretName:  deploy.Name + "-service-cert",
-				DefaultMode: new(int32(420)),
-				Items: []corev1.KeyToPath{
-					{
-						Key:  "tls.crt",
-						Path: hcoutil.WebhookCertName,
-					},
-					{
-						Key:  "tls.key",
-						Path: hcoutil.WebhookKeyName,
-					},
+		Secret: &corev1.SecretVolumeSource{
+			SecretName:  deploy.Name + "-service-cert",
+			DefaultMode: new(int32(420)),
+			Items: []corev1.KeyToPath{
+				{
+					Key:  "tls.crt",
+					Path: hcoutil.WebhookCertName,
+				},
+				{
+					Key:  "tls.key",
+					Path: hcoutil.WebhookKeyName,
 				},
 			},
 		},
@@ -690,16 +642,12 @@ func getCLIDownloadServiceAccount(namespace string) corev1.ServiceAccount {
 
 func createServiceAccount(namespace, name string) corev1.ServiceAccount {
 	return corev1.ServiceAccount{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "v1",
-			Kind:       "ServiceAccount",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-			Labels: map[string]string{
-				"name": name,
-			},
+		APIVersion: "v1",
+		Kind:       "ServiceAccount",
+		Name:       name,
+		Namespace:  namespace,
+		Labels: map[string]string{
+			"name": name,
 		},
 	}
 }
