@@ -155,6 +155,7 @@ const (
 	kvMDevVGPULiveMigration      = "MDevVGPULiveMigration"
 	kvCrossClusterMigrationProxy = "CrossClusterMigrationProxy"
 	kvVMStatsCollector           = "VMStatsCollector"
+	kvSCSIMultiIOThread          = "SCSIMultiIOThread"
 )
 
 var (
@@ -180,6 +181,7 @@ var (
 		kvHostDevicesWithDRA,
 		kvMDevVGPULiveMigration,
 		kvDeclarativeVMState,
+		kvSCSIMultiIOThread,
 	}
 )
 
@@ -466,6 +468,7 @@ func getKVConfig(hc *hcov1.HyperConverged) (*kubevirtcorev1.KubeVirtConfiguratio
 		PermittedHostDevices:               toKvPermittedHostDevices(hc.Spec.Virtualization.PermittedHostDevices),
 		MediatedDevicesConfiguration:       toKvMediatedDevicesConfiguration(hc),
 		PersistentReservationConfiguration: toKvPersistentReservationConfiguration(hc),
+		MultiIOThreadAutoPolicy:            toKvMultiIOThreadAutoPolicy(hc),
 		ObsoleteCPUModels:                  obsoleteCPUs,
 		TLSConfiguration:                   hcTLSSecurityProfileToKv(tlssecprofile.GetTLSSecurityProfile(hc.Spec.Security.TLSSecurityProfile)),
 		APIConfiguration:                   rateLimiter,
@@ -698,6 +701,16 @@ func toKvPersistentReservationConfiguration(hc *hcov1.HyperConverged) *kubevirtc
 
 	return &kubevirtcorev1.PersistentReservationConfiguration{
 		Enabled: enabled,
+	}
+}
+
+func toKvMultiIOThreadAutoPolicy(hc *hcov1.HyperConverged) *kubevirtcorev1.MultiIOThreadAutoPolicy {
+	if !hc.Spec.FeatureGates.IsEnabled("scsiMultiIOThread") {
+		return nil
+	}
+
+	return &kubevirtcorev1.MultiIOThreadAutoPolicy{
+		Enabled: new(true),
 	}
 }
 
