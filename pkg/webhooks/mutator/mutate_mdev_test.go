@@ -9,7 +9,6 @@ import (
 	. "github.com/onsi/gomega"
 	gomegatypes "github.com/onsi/gomega/types"
 	"gomodules.xyz/jsonpatch/v2"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
@@ -33,10 +32,8 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 	BeforeEach(func() {
 		Expect(os.Setenv("OPERATOR_NAMESPACE", HcoValidNamespace)).To(Succeed())
 		cr = &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      util.HyperConvergedName,
-				Namespace: HcoValidNamespace,
-			},
+			Name:      util.HyperConvergedName,
+			Namespace: HcoValidNamespace,
 			Spec: hcov1.HyperConvergedSpec{
 				Virtualization: hcov1.VirtualizationConfig{
 					EvictionStrategy: new(kubevirtcorev1.EvictionStrategyLiveMigrate),

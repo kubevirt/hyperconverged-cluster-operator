@@ -6,7 +6,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
@@ -28,13 +27,11 @@ var _ = Describe("Secret handler", func() {
 
 	newSecret := func() *corev1.Secret {
 		return &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:        "test",
-				Namespace:   commontestutils.Namespace,
-				Labels:      GetLabels(hcoutil.AppComponentDeployment),
-				Annotations: map[string]string{corev1.ServiceAccountNameKey: "test"},
-			},
-			Type: corev1.SecretTypeServiceAccountToken,
+			Name:        "test",
+			Namespace:   commontestutils.Namespace,
+			Labels:      GetLabels(hcoutil.AppComponentDeployment),
+			Annotations: map[string]string{corev1.ServiceAccountNameKey: "test"},
+			Type:        corev1.SecretTypeServiceAccountToken,
 		}
 	}
 

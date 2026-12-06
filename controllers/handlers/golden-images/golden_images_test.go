@@ -1382,9 +1382,7 @@ func makeDICT(num int, CommonTemplate bool) (hcov1.DataImportCronTemplate, hcov1
 	name := fmt.Sprintf("image%d", num)
 
 	dict := hcov1.DataImportCronTemplate{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: name,
-		},
+		Name: name,
 		Spec: &cdiv1beta1.DataImportCronSpec{
 			Schedule: fmt.Sprintf("%d */12 * * *", num),
 			Template: cdiv1beta1.DataVolume{

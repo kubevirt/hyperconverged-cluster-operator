@@ -123,19 +123,17 @@ func GetDeploymentSpecOperator(params *DeploymentOperatorParams) appsv1.Deployme
 				Volumes: []corev1.Volume{
 					{
 						Name: metricsCertVolume,
-						VolumeSource: corev1.VolumeSource{
-							Secret: &corev1.SecretVolumeSource{
-								SecretName:  util.OperatorMetricsSecretName,
-								DefaultMode: new(int32(420)),
-								Items: []corev1.KeyToPath{
-									{
-										Key:  "tls.crt",
-										Path: util.OperatorCertName,
-									},
-									{
-										Key:  "tls.key",
-										Path: util.OperatorKeyName,
-									},
+						Secret: &corev1.SecretVolumeSource{
+							SecretName:  util.OperatorMetricsSecretName,
+							DefaultMode: new(int32(420)),
+							Items: []corev1.KeyToPath{
+								{
+									Key:  "tls.crt",
+									Path: util.OperatorCertName,
+								},
+								{
+									Key:  "tls.key",
+									Path: util.OperatorKeyName,
 								},
 							},
 						},
@@ -162,17 +160,13 @@ func GetOperatorMetricsService() corev1.Service {
 	}
 
 	svc := corev1.Service{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Service",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: util.OperatorMetricServiceName,
-			Labels: map[string]string{
-				util.AppLabel:          util.HCOOperatorName,
-				util.AppLabelPartOf:    util.HyperConvergedCluster,
-				util.AppLabelComponent: string(util.AppComponentMonitoring),
-			},
+		Kind:       "Service",
+		APIVersion: "v1",
+		Name:       util.OperatorMetricServiceName,
+		Labels: map[string]string{
+			util.AppLabel:          util.HCOOperatorName,
+			util.AppLabelPartOf:    util.HyperConvergedCluster,
+			util.AppLabelComponent: string(util.AppComponentMonitoring),
 		},
 		Spec: spec,
 	}
@@ -385,10 +379,8 @@ func GetDeploymentSpecCliDownloads(params *DeploymentOperatorParams) appsv1.Depl
 				Volumes: []corev1.Volume{
 					{
 						Name: "nginx-tmp",
-						VolumeSource: corev1.VolumeSource{
-							EmptyDir: &corev1.EmptyDirVolumeSource{
-								SizeLimit: new(resource.MustParse("256Mi")),
-							},
+						EmptyDir: &corev1.EmptyDirVolumeSource{
+							SizeLimit: new(resource.MustParse("256Mi")),
 						},
 					},
 				},
@@ -409,8 +401,8 @@ func addVirtIOVolume(spec *appsv1.DeploymentSpec, params *DeploymentOperatorPara
 	}
 
 	spec.Template.Spec.Volumes = append(spec.Template.Spec.Volumes, corev1.Volume{
-		Name:         artifactServerMountName,
-		VolumeSource: corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}},
+		Name:     artifactServerMountName,
+		EmptyDir: &corev1.EmptyDirVolumeSource{},
 	})
 	spec.Template.Spec.InitContainers = append(spec.Template.Spec.InitContainers, corev1.Container{
 		Name:            "virtiowin-data-loader",
@@ -524,19 +516,17 @@ func GetDeploymentSpecWebhook(params *DeploymentOperatorParams) appsv1.Deploymen
 				Volumes: []corev1.Volume{
 					{
 						Name: metricsCertVolume,
-						VolumeSource: corev1.VolumeSource{
-							Secret: &corev1.SecretVolumeSource{
-								SecretName:  util.WebhookMetricsSecretName,
-								DefaultMode: new(int32(420)),
-								Items: []corev1.KeyToPath{
-									{
-										Key:  "tls.crt",
-										Path: util.WebhookMetricsCertName,
-									},
-									{
-										Key:  "tls.key",
-										Path: util.WebhookMetricsKeyName,
-									},
+						Secret: &corev1.SecretVolumeSource{
+							SecretName:  util.WebhookMetricsSecretName,
+							DefaultMode: new(int32(420)),
+							Items: []corev1.KeyToPath{
+								{
+									Key:  "tls.crt",
+									Path: util.WebhookMetricsCertName,
+								},
+								{
+									Key:  "tls.key",
+									Path: util.WebhookMetricsKeyName,
 								},
 							},
 						},
@@ -605,17 +595,13 @@ func GetWebhookMetricsService() corev1.Service {
 	}
 
 	svc := corev1.Service{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Service",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: util.WebhookMetricServiceName,
-			Labels: map[string]string{
-				util.AppLabel:          util.HCOWebhookName,
-				util.AppLabelPartOf:    util.HyperConvergedCluster,
-				util.AppLabelComponent: string(util.AppComponentMonitoring),
-			},
+		Kind:       "Service",
+		APIVersion: "v1",
+		Name:       util.WebhookMetricServiceName,
+		Labels: map[string]string{
+			util.AppLabel:          util.HCOWebhookName,
+			util.AppLabelPartOf:    util.HyperConvergedCluster,
+			util.AppLabelComponent: string(util.AppComponentMonitoring),
 		},
 		Spec: spec,
 	}
@@ -933,15 +919,13 @@ func roleWithAllPermissions(apiGroup string, resources []string) rbacv1.PolicyRu
 
 func getReadinessProbe(endpoint string, port int32) *corev1.Probe {
 	return &corev1.Probe{
-		ProbeHandler: corev1.ProbeHandler{
-			HTTPGet: &corev1.HTTPGetAction{
-				Path: endpoint,
-				Port: intstr.IntOrString{
-					Type:   intstr.Int,
-					IntVal: port,
-				},
-				Scheme: corev1.URISchemeHTTP,
+		HTTPGet: &corev1.HTTPGetAction{
+			Path: endpoint,
+			Port: intstr.IntOrString{
+				Type:   intstr.Int,
+				IntVal: port,
 			},
+			Scheme: corev1.URISchemeHTTP,
 		},
 		InitialDelaySeconds: 5,
 		PeriodSeconds:       5,
@@ -951,15 +935,13 @@ func getReadinessProbe(endpoint string, port int32) *corev1.Probe {
 
 func getLivenessProbe(endpoint string, port int32) *corev1.Probe {
 	return &corev1.Probe{
-		ProbeHandler: corev1.ProbeHandler{
-			HTTPGet: &corev1.HTTPGetAction{
-				Path: endpoint,
-				Port: intstr.IntOrString{
-					Type:   intstr.Int,
-					IntVal: port,
-				},
-				Scheme: corev1.URISchemeHTTP,
+		HTTPGet: &corev1.HTTPGetAction{
+			Path: endpoint,
+			Port: intstr.IntOrString{
+				Type:   intstr.Int,
+				IntVal: port,
 			},
+			Scheme: corev1.URISchemeHTTP,
 		},
 		InitialDelaySeconds: 30,
 		PeriodSeconds:       5,

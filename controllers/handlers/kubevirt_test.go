@@ -119,28 +119,20 @@ var _ = Describe("KubeVirt Operand", func() {
 		},
 			Entry("with modified value",
 				&schedulingv1.PriorityClass{
-					TypeMeta: metav1.TypeMeta{
-						APIVersion: "scheduling.k8s.io/v1",
-						Kind:       "PriorityClass",
-					},
-					ObjectMeta: metav1.ObjectMeta{
-						Name: kvPriorityClass,
-						UID:  "origPC",
-					},
+					APIVersion:    "scheduling.k8s.io/v1",
+					Kind:          "PriorityClass",
+					Name:          kvPriorityClass,
+					UID:           "origPC",
 					Value:         1,
 					GlobalDefault: false,
 					Description:   "",
 				}),
 			Entry("with modified global default",
 				&schedulingv1.PriorityClass{
-					TypeMeta: metav1.TypeMeta{
-						APIVersion: "scheduling.k8s.io/v1",
-						Kind:       "PriorityClass",
-					},
-					ObjectMeta: metav1.ObjectMeta{
-						Name: kvPriorityClass,
-						UID:  "origPC",
-					},
+					APIVersion:    "scheduling.k8s.io/v1",
+					Kind:          "PriorityClass",
+					Name:          kvPriorityClass,
+					UID:           "origPC",
 					Value:         1000000000,
 					GlobalDefault: true,
 					Description:   "",
@@ -206,9 +198,7 @@ var _ = Describe("KubeVirt Operand", func() {
 				Expect(res.Err).ToNot(HaveOccurred())
 
 				foundPC := schedulingv1.PriorityClass{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: kvPriorityClass,
-					},
+					Name: kvPriorityClass,
 				}
 
 				Expect(cl.Get(ctx, client.ObjectKeyFromObject(&foundPC), &foundPC)).To(Succeed())
@@ -227,9 +217,7 @@ var _ = Describe("KubeVirt Operand", func() {
 				Expect(res.Err).ToNot(HaveOccurred())
 
 				foundPC := schedulingv1.PriorityClass{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: kvPriorityClass,
-					},
+					Name: kvPriorityClass,
 				}
 
 				Expect(cl.Get(ctx, client.ObjectKeyFromObject(&foundPC), &foundPC)).To(Succeed())
@@ -250,9 +238,7 @@ var _ = Describe("KubeVirt Operand", func() {
 				Expect(res.Err).ToNot(HaveOccurred())
 
 				foundPC := schedulingv1.PriorityClass{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: kvPriorityClass,
-					},
+					Name: kvPriorityClass,
 				}
 
 				Expect(cl.Get(ctx, client.ObjectKeyFromObject(&foundPC), &foundPC)).To(Succeed())
@@ -4871,15 +4857,13 @@ Version: 1.2.3`)
 				&openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							Ciphers: []string{
-								"ECDHE-ECDSA-AES256-GCM-SHA384",
-								"ECDHE-RSA-CHACHA20-POLY1305",
-								"ECDHE-RSA-AES128-SHA256",
-							},
-							MinTLSVersion: openshiftconfigv1.VersionTLS11,
-							Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupX25519, openshiftconfigv1.TLSGroupSecP256r1},
+						Ciphers: []string{
+							"ECDHE-ECDSA-AES256-GCM-SHA384",
+							"ECDHE-RSA-CHACHA20-POLY1305",
+							"ECDHE-RSA-AES128-SHA256",
 						},
+						MinTLSVersion: openshiftconfigv1.VersionTLS11,
+						Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupX25519, openshiftconfigv1.TLSGroupSecP256r1},
 					},
 				},
 				kubevirtcorev1.VersionTLS11,

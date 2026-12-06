@@ -88,10 +88,8 @@ func FuzzV1ToV1beta1RoundTrip(f *testing.F) {
 // randomV1beta1HC creates a HyperConverged v1beta1 CR with randomly populated fields.
 func randomV1beta1HC(r *rand.Rand) *HyperConverged {
 	hc := &HyperConverged{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "kubevirt-hyperconverged",
-			Namespace: "kubevirt-hyperconverged",
-		},
+		Name:      "kubevirt-hyperconverged",
+		Namespace: "kubevirt-hyperconverged",
 		Spec: HyperConvergedSpec{
 			LiveMigrationConfig: hcov1.LiveMigrationConfigurations{
 				ParallelMigrationsPerCluster:       randPtr(r, r.Uint32()),
@@ -261,7 +259,7 @@ func randomV1beta1HC(r *rand.Rand) *HyperConverged {
 
 	if r.IntN(2) == 1 {
 		hc.Spec.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
-			{ObjectMeta: metav1.ObjectMeta{Name: randString(r)}},
+			{Name: randString(r)},
 		}
 	}
 
@@ -309,10 +307,8 @@ var (
 //nolint:gocognit
 func randomV1HC(r *rand.Rand) *hcov1.HyperConverged {
 	hc := &hcov1.HyperConverged{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "kubevirt-hyperconverged",
-			Namespace: "kubevirt-hyperconverged",
-		},
+		Name:      "kubevirt-hyperconverged",
+		Namespace: "kubevirt-hyperconverged",
 		Spec: hcov1.HyperConvergedSpec{
 			Virtualization: hcov1.VirtualizationConfig{
 				LiveMigrationConfig: hcov1.LiveMigrationConfigurations{
@@ -504,7 +500,7 @@ func randomV1HC(r *rand.Rand) *hcov1.HyperConverged {
 
 	if r.IntN(2) == 1 {
 		hc.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
-			{ObjectMeta: metav1.ObjectMeta{Name: randString(r)}},
+			{Name: randString(r)},
 		}
 	}
 

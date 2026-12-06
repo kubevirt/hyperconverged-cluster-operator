@@ -175,10 +175,8 @@ var _ = Describe("Test OwnResources", func() {
 		)
 
 		dep := &appsv1.Deployment{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "hyperconverged-cluster-operator",
-				Namespace: namespace,
-			},
+			Name:      "hyperconverged-cluster-operator",
+			Namespace: namespace,
 		}
 
 		cl := fake.NewClientBuilder().
@@ -286,20 +284,16 @@ var _ = Describe("Test OwnResources", func() {
 
 func createPod() *corev1.Pod {
 	return &corev1.Pod{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Pod",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podName,
-			Namespace: namespace,
-			OwnerReferences: []metav1.OwnerReference{
-				{
-					APIVersion: "apps/v1",
-					Kind:       "ReplicaSet",
-					Name:       rsName,
-					Controller: new(true),
-				},
+		Kind:       "Pod",
+		APIVersion: "v1",
+		Name:       podName,
+		Namespace:  namespace,
+		OwnerReferences: []metav1.OwnerReference{
+			{
+				APIVersion: "apps/v1",
+				Kind:       "ReplicaSet",
+				Name:       rsName,
+				Controller: new(true),
 			},
 		},
 	}
@@ -307,20 +301,16 @@ func createPod() *corev1.Pod {
 
 func createReplicaSet() *appsv1.ReplicaSet {
 	return &appsv1.ReplicaSet{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "ReplicaSet",
-			APIVersion: "apps/v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      rsName,
-			Namespace: namespace,
-			OwnerReferences: []metav1.OwnerReference{
-				{
-					APIVersion: "apps/v1",
-					Kind:       "Deployment",
-					Name:       rsName,
-					Controller: new(true),
-				},
+		Kind:       "ReplicaSet",
+		APIVersion: "apps/v1",
+		Name:       rsName,
+		Namespace:  namespace,
+		OwnerReferences: []metav1.OwnerReference{
+			{
+				APIVersion: "apps/v1",
+				Kind:       "Deployment",
+				Name:       rsName,
+				Controller: new(true),
 			},
 		},
 	}
@@ -328,10 +318,8 @@ func createReplicaSet() *appsv1.ReplicaSet {
 
 func createDeployment(ownerReference *metav1.OwnerReference) *appsv1.Deployment {
 	dep := &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      rsName,
-			Namespace: namespace,
-		},
+		Name:      rsName,
+		Namespace: namespace,
 	}
 
 	if ownerReference != nil {
@@ -343,9 +331,7 @@ func createDeployment(ownerReference *metav1.OwnerReference) *appsv1.Deployment 
 
 func cretateCSV() *csvv1alpha1.ClusterServiceVersion {
 	return &csvv1alpha1.ClusterServiceVersion{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      rsName,
-			Namespace: namespace,
-		},
+		Name:      rsName,
+		Namespace: namespace,
 	}
 }

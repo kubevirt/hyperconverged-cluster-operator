@@ -183,10 +183,8 @@ func NewNetworkAddons(hc *hcov1.HyperConverged) (*networkaddonsv1.NetworkAddonsC
 
 func NewNetworkAddonsWithNameOnly() *networkaddonsv1.NetworkAddonsConfig {
 	return &networkaddonsv1.NetworkAddonsConfig{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   networkaddonsnames.OperatorConfig,
-			Labels: operands.GetLabels(util.AppComponentNetwork),
-		},
+		Name:   networkaddonsnames.OperatorConfig,
+		Labels: operands.GetLabels(util.AppComponentNetwork),
 	}
 }
 

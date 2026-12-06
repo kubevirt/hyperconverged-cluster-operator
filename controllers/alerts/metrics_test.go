@@ -50,9 +50,7 @@ var _ = Describe("alert tests", func() {
 
 		ee.Reset()
 		ns = &corev1.Namespace{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: commontestutils.Namespace,
-			},
+			Name: commontestutils.Namespace,
 		}
 
 		req = commontestutils.NewReq(nil)

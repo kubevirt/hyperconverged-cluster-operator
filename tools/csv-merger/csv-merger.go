@@ -427,11 +427,9 @@ func getCSVBase(params *csvBaseParams) *csvv1alpha1.ClusterServiceVersion {
 				Operations: []admissionregistrationv1.OperationType{
 					admissionregistrationv1.Delete,
 				},
-				Rule: admissionregistrationv1.Rule{
-					APIGroups:   []string{""},
-					APIVersions: []string{"v1"},
-					Resources:   []string{"namespaces"},
-				},
+				APIGroups:   []string{""},
+				APIVersions: []string{"v1"},
+				Resources:   []string{"namespaces"},
 			},
 		},
 		WebhookPath: new(hcoutil.HCONSWebhookPath),
@@ -450,39 +448,35 @@ func getCSVBase(params *csvBaseParams) *csvv1alpha1.ClusterServiceVersion {
 	)
 
 	return &csvv1alpha1.ClusterServiceVersion{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "operators.coreos.com/v1alpha1",
-			Kind:       "ClusterServiceVersion",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      fmt.Sprintf("%v.v%v", params.Name, params.Version.String()),
-			Namespace: params.Namespace,
-			Annotations: map[string]string{
-				"alm-examples":                           string(almExamples),
-				"capabilities":                           "Deep Insights",
-				"certified":                              "false",
-				"categories":                             "OpenShift Optional",
-				"containerImage":                         params.Image,
-				hcoutil.DisableOperandDeletionAnnotation: "true",
-				"createdAt":                              time.Now().Format("2006-01-02 15:04:05"),
-				"description":                            params.MetaDescription,
-				"repository":                             "https://github.com/kubevirt/hyperconverged-cluster-operator",
-				"support":                                "false",
-				"operatorframework.io/suggested-namespace-template": fmt.Sprintf(namespaceTemplate, params.Namespace),
-				"operatorframework.io/initialization-resource":      string(almExamples),
-				"operators.openshift.io/infrastructure-features":    `["disconnected","proxy-aware"]`, // TODO: deprecated, remove once all the tools support "features.operators.openshift.io/*"
-				"features.operators.openshift.io/disconnected":      "true",
-				"features.operators.openshift.io/fips-compliant":    "false",
-				"features.operators.openshift.io/proxy-aware":       "true",
-				"features.operators.openshift.io/cnf":               "false",
-				"features.operators.openshift.io/cni":               "true",
-				"features.operators.openshift.io/csi":               "true",
-				"features.operators.openshift.io/tls-profiles":      "true",
-				"features.operators.openshift.io/token-auth-aws":    "false",
-				"features.operators.openshift.io/token-auth-azure":  "false",
-				"features.operators.openshift.io/token-auth-gcp":    "false",
-				"openshift.io/required-scc":                         "restricted-v2",
-			},
+		APIVersion: "operators.coreos.com/v1alpha1",
+		Kind:       "ClusterServiceVersion",
+		Name:       fmt.Sprintf("%v.v%v", params.Name, params.Version.String()),
+		Namespace:  params.Namespace,
+		Annotations: map[string]string{
+			"alm-examples":                           string(almExamples),
+			"capabilities":                           "Deep Insights",
+			"certified":                              "false",
+			"categories":                             "OpenShift Optional",
+			"containerImage":                         params.Image,
+			hcoutil.DisableOperandDeletionAnnotation: "true",
+			"createdAt":                              time.Now().Format("2006-01-02 15:04:05"),
+			"description":                            params.MetaDescription,
+			"repository":                             "https://github.com/kubevirt/hyperconverged-cluster-operator",
+			"support":                                "false",
+			"operatorframework.io/suggested-namespace-template": fmt.Sprintf(namespaceTemplate, params.Namespace),
+			"operatorframework.io/initialization-resource":      string(almExamples),
+			"operators.openshift.io/infrastructure-features":    `["disconnected","proxy-aware"]`, // TODO: deprecated, remove once all the tools support "features.operators.openshift.io/*"
+			"features.operators.openshift.io/disconnected":      "true",
+			"features.operators.openshift.io/fips-compliant":    "false",
+			"features.operators.openshift.io/proxy-aware":       "true",
+			"features.operators.openshift.io/cnf":               "false",
+			"features.operators.openshift.io/cni":               "true",
+			"features.operators.openshift.io/csi":               "true",
+			"features.operators.openshift.io/tls-profiles":      "true",
+			"features.operators.openshift.io/token-auth-aws":    "false",
+			"features.operators.openshift.io/token-auth-azure":  "false",
+			"features.operators.openshift.io/token-auth-gcp":    "false",
+			"openshift.io/required-scc":                         "restricted-v2",
 		},
 		Spec: csvv1alpha1.ClusterServiceVersionSpec{
 			DisplayName: params.DisplayName,
@@ -678,10 +672,8 @@ func createCommonHCWebhook(whType csvv1alpha1.WebhookAdmissionType, sideEffect a
 		Rules: []admissionregistrationv1.RuleWithOperations{
 			{
 				Operations: ops,
-				Rule: admissionregistrationv1.Rule{
-					APIGroups: []string{hcoutil.APIVersionGroup},
-					Resources: []string{"hyperconvergeds"},
-				},
+				APIGroups:  []string{hcoutil.APIVersionGroup},
+				Resources:  []string{"hyperconvergeds"},
 			},
 		},
 	}

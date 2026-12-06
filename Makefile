@@ -58,7 +58,7 @@ update-virt-import-bundle:
 	./hack/update-virt-import-bundle.sh
 
 lint:
-	GOTOOLCHAIN=go1.26.3 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANDCI_LINT_VERSION}
+	GOTOOLCHAIN=go1.27.4 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANDCI_LINT_VERSION}
 	golangci-lint run
 
 build: build-operator build-csv-merger build-webhook

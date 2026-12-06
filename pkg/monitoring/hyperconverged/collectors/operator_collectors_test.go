@@ -8,7 +8,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
 	"github.com/rhobs/operator-observability-toolkit/pkg/operatormetrics"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	featuregatetypes "github.com/kubevirt/hyperconverged-cluster-operator/api/pkg/featuregates"
@@ -43,18 +42,10 @@ var _ = Describe("HyperConverged Collectors", func() {
 				BeforeEach(func() {
 					hco.Status.DataImportCronTemplates = []hcov1.DataImportCronTemplateStatus{
 						{
-							DataImportCronTemplate: hcov1.DataImportCronTemplate{
-								ObjectMeta: metav1.ObjectMeta{
-									Name: "image1",
-								},
-							},
+							Name: "image1",
 						},
 						{
-							DataImportCronTemplate: hcov1.DataImportCronTemplate{
-								ObjectMeta: metav1.ObjectMeta{
-									Name: "image2",
-								},
-							},
+							Name: "image2",
 						},
 					}
 				})
@@ -123,18 +114,10 @@ var _ = Describe("HyperConverged Collectors", func() {
 				BeforeEach(func() {
 					hco.Status.DataImportCronTemplates = []hcov1.DataImportCronTemplateStatus{
 						{
-							DataImportCronTemplate: hcov1.DataImportCronTemplate{
-								ObjectMeta: metav1.ObjectMeta{
-									Name: "image1",
-								},
-							},
+							Name: "image1",
 						},
 						{
-							DataImportCronTemplate: hcov1.DataImportCronTemplate{
-								ObjectMeta: metav1.ObjectMeta{
-									Name: "image2",
-								},
-							},
+							Name: "image2",
 						},
 					}
 				})

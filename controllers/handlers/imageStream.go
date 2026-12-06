@@ -11,7 +11,6 @@ import (
 	imagev1 "github.com/openshift/api/image/v1"
 	objectreferencesv1 "github.com/openshift/custom-resource-status/objectreferences/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/tools/reference"
 	"k8s.io/utils/ptr"
@@ -148,10 +147,8 @@ func (h isHooks) GetFullCr(_ *hcov1.HyperConverged) (client.Object, error) {
 
 func (h isHooks) GetEmptyCr() client.Object {
 	return &imagev1.ImageStream{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      h.required.Name,
-			Namespace: h.required.Namespace,
-		},
+		Name:      h.required.Name,
+		Namespace: h.required.Namespace,
 	}
 }
 

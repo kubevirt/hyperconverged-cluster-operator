@@ -5,7 +5,6 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	"k8s.io/apimachinery/pkg/types"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 )
@@ -16,10 +15,8 @@ var _ = Describe("Test HcoRequest", func() {
 		req := NewHcoRequest(
 			ctx,
 			reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      "name",
-					Namespace: "namespace",
-				},
+				Name:      "name",
+				Namespace: "namespace",
 			},
 			logf.Log,
 			false,
@@ -42,10 +39,8 @@ var _ = Describe("Test HcoRequest", func() {
 		req := NewHcoRequest(
 			ctx,
 			reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      "name",
-					Namespace: "namespace",
-				},
+				Name:      "name",
+				Namespace: "namespace",
 			},
 			logf.Log,
 			false,

@@ -58,15 +58,15 @@ func LauncherResources() []client.Object {
 
 func newLauncherPolicyWithNameOnly() *admissionv1.MutatingAdmissionPolicy {
 	return &admissionv1.MutatingAdmissionPolicy{
-		TypeMeta:   metav1.TypeMeta{APIVersion: admissionv1.SchemeGroupVersion.String(), Kind: "MutatingAdmissionPolicy"},
-		ObjectMeta: metav1.ObjectMeta{Name: policyName, Labels: operands.GetLabels(hcoutil.AppComponentAIE)},
+		APIVersion: admissionv1.SchemeGroupVersion.String(), Kind: "MutatingAdmissionPolicy",
+		Name: policyName, Labels: operands.GetLabels(hcoutil.AppComponentAIE),
 	}
 }
 
 func newLauncherBindingWithNameOnly() *admissionv1.MutatingAdmissionPolicyBinding {
 	return &admissionv1.MutatingAdmissionPolicyBinding{
-		TypeMeta:   metav1.TypeMeta{APIVersion: admissionv1.SchemeGroupVersion.String(), Kind: "MutatingAdmissionPolicyBinding"},
-		ObjectMeta: metav1.ObjectMeta{Name: bindingName, Labels: operands.GetLabels(hcoutil.AppComponentAIE)},
+		APIVersion: admissionv1.SchemeGroupVersion.String(), Kind: "MutatingAdmissionPolicyBinding",
+		Name: bindingName, Labels: operands.GetLabels(hcoutil.AppComponentAIE),
 	}
 }
 
@@ -98,10 +98,9 @@ func newLauncherPolicy(image string) *admissionv1.MutatingAdmissionPolicy {
 			MatchPolicy:       new(admissionv1.Equivalent),
 			NamespaceSelector: &metav1.LabelSelector{},
 			ObjectSelector:    &metav1.LabelSelector{MatchLabels: map[string]string{kubevirtcorev1.AppLabel: LauncherLabelValue}},
-			ResourceRules: []admissionv1.NamedRuleWithOperations{{RuleWithOperations: admissionv1.RuleWithOperations{
+			ResourceRules: []admissionv1.NamedRuleWithOperations{{
 				Operations: []admissionv1.OperationType{admissionv1.Create},
-				Rule:       admissionv1.Rule{APIGroups: []string{""}, APIVersions: []string{"v1"}, Resources: []string{"pods"}, Scope: new(admissionv1.NamespacedScope)},
-			}}},
+				APIGroups:  []string{""}, APIVersions: []string{"v1"}, Resources: []string{"pods"}, Scope: new(admissionv1.NamespacedScope)}},
 		},
 		MatchConditions: []admissionv1.MatchCondition{
 			{Name: "vmi-owner", Expression: `has(object.metadata.ownerReferences) && object.metadata.ownerReferences.exists(r, r.apiVersion == "kubevirt.io/v1" && r.kind == "VirtualMachineInstance" && has(r.controller) && r.controller)`},

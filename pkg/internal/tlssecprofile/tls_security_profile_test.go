@@ -8,7 +8,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -52,9 +51,7 @@ var _ = Describe("TLS Security Profile", func() {
 				clBuilder := fake.NewClientBuilder().WithScheme(testScheme)
 				if isOnOpenshift {
 					clBuilder.WithRuntimeObjects(&openshiftconfigv1.APIServer{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: APIServerCRName,
-						},
+						Name: APIServerCRName,
 						Spec: openshiftconfigv1.APIServerSpec{
 							TLSSecurityProfile: clusterTLSSecurityProfile,
 						},
@@ -100,11 +97,9 @@ var _ = Describe("TLS Security Profile", func() {
 			&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups:        openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups,
-						MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups:        openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups,
+					MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
 				},
 			},
 		),
@@ -118,11 +113,9 @@ var _ = Describe("TLS Security Profile", func() {
 			&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups:        openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups,
-						MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups:        openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups,
+					MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
 				},
 			},
 		),
@@ -132,45 +125,41 @@ var _ = Describe("TLS Security Profile", func() {
 			&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers: []string{
-							"wrongname1",
-							"TLS_AES_128_GCM_SHA256",
-							"TLS_AES_256_GCM_SHA384",
-							"TLS_CHACHA20_POLY1305_SHA256",
-							"ECDHE-ECDSA-AES128-GCM-SHA256",
-							"ECDHE-RSA-AES128-GCM-SHA256",
-							"ECDHE-ECDSA-AES256-GCM-SHA384",
-							"ECDHE-RSA-AES256-GCM-SHA384",
-							"ECDHE-ECDSA-CHACHA20-POLY1305",
-							"ECDHE-RSA-CHACHA20-POLY1305",
-							"wrongname2",
-							"DHE-RSA-AES128-GCM-SHA256",
-							"DHE-RSA-AES256-GCM-SHA384",
-							"wrongname3",
-						},
-						MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
+					Ciphers: []string{
+						"wrongname1",
+						"TLS_AES_128_GCM_SHA256",
+						"TLS_AES_256_GCM_SHA384",
+						"TLS_CHACHA20_POLY1305_SHA256",
+						"ECDHE-ECDSA-AES128-GCM-SHA256",
+						"ECDHE-RSA-AES128-GCM-SHA256",
+						"ECDHE-ECDSA-AES256-GCM-SHA384",
+						"ECDHE-RSA-AES256-GCM-SHA384",
+						"ECDHE-ECDSA-CHACHA20-POLY1305",
+						"ECDHE-RSA-CHACHA20-POLY1305",
+						"wrongname2",
+						"DHE-RSA-AES128-GCM-SHA256",
+						"DHE-RSA-AES256-GCM-SHA384",
+						"wrongname3",
 					},
+					MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
 				},
 			},
 			nil,
 			&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers: []string{
-							"TLS_AES_128_GCM_SHA256",
-							"TLS_AES_256_GCM_SHA384",
-							"TLS_CHACHA20_POLY1305_SHA256",
-							"ECDHE-ECDSA-AES128-GCM-SHA256",
-							"ECDHE-RSA-AES128-GCM-SHA256",
-							"ECDHE-ECDSA-AES256-GCM-SHA384",
-							"ECDHE-RSA-AES256-GCM-SHA384",
-							"ECDHE-ECDSA-CHACHA20-POLY1305",
-							"ECDHE-RSA-CHACHA20-POLY1305",
-						},
-						MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
+					Ciphers: []string{
+						"TLS_AES_128_GCM_SHA256",
+						"TLS_AES_256_GCM_SHA384",
+						"TLS_CHACHA20_POLY1305_SHA256",
+						"ECDHE-ECDSA-AES128-GCM-SHA256",
+						"ECDHE-RSA-AES128-GCM-SHA256",
+						"ECDHE-ECDSA-AES256-GCM-SHA384",
+						"ECDHE-RSA-AES256-GCM-SHA384",
+						"ECDHE-ECDSA-CHACHA20-POLY1305",
+						"ECDHE-RSA-CHACHA20-POLY1305",
 					},
+					MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
 				},
 			},
 		),
@@ -223,11 +212,9 @@ var _ = Describe("TLS Security Profile", func() {
 			&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups:        openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups,
-						MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups:        openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups,
+					MinTLSVersion: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].MinTLSVersion,
 				},
 			},
 		),
@@ -283,10 +270,8 @@ var _ = Describe("TLS Security Profile", func() {
 			hcoTLSSecurityProfile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       customCiphers,
-						MinTLSVersion: customMinTLSVersion,
-					},
+					Ciphers:       customCiphers,
+					MinTLSVersion: customMinTLSVersion,
 				},
 			}
 
@@ -306,10 +291,8 @@ var _ = Describe("TLS Security Profile", func() {
 			hcoTLSSecurityProfile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       customCiphers,
-						MinTLSVersion: customMinTLSVersion,
-					},
+					Ciphers:       customCiphers,
+					MinTLSVersion: customMinTLSVersion,
 				},
 			}
 
@@ -373,9 +356,7 @@ var _ = Describe("TLS Security Profile", func() {
 
 			BeforeEach(func() {
 				apiServer = &openshiftconfigv1.APIServer{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Spec: openshiftconfigv1.APIServerSpec{},
 				}
 
@@ -492,11 +473,9 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups:        customGroups,
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups:        customGroups,
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -508,10 +487,8 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -523,11 +500,9 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups:        []openshiftconfigv1.TLSGroup{},
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups:        []openshiftconfigv1.TLSGroup{},
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -555,10 +530,8 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -570,11 +543,9 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups:        []openshiftconfigv1.TLSGroup{},
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups:        []openshiftconfigv1.TLSGroup{},
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -586,15 +557,13 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups: []openshiftconfigv1.TLSGroup{
-							openshiftconfigv1.TLSGroupX25519,
-							"InvalidGroup",
-							openshiftconfigv1.TLSGroupSecP256r1,
-						},
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
+					Ciphers: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups: []openshiftconfigv1.TLSGroup{
+						openshiftconfigv1.TLSGroupX25519,
+						"InvalidGroup",
+						openshiftconfigv1.TLSGroupSecP256r1,
 					},
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -619,10 +588,8 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -633,15 +600,13 @@ var _ = Describe("TLS Security Profile", func() {
 			profile := &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						Groups: []openshiftconfigv1.TLSGroup{
-							openshiftconfigv1.TLSGroupX25519,
-							"InvalidGroup",
-							openshiftconfigv1.TLSGroupSecP256r1,
-						},
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
+					Ciphers: openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					Groups: []openshiftconfigv1.TLSGroup{
+						openshiftconfigv1.TLSGroupX25519,
+						"InvalidGroup",
+						openshiftconfigv1.TLSGroupSecP256r1,
 					},
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 
@@ -743,10 +708,8 @@ var _ = Describe("TLS Security Profile", func() {
 			customProfile := openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-					},
+					Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 				},
 			}
 			SetHyperConvergedTLSSecurityProfile(&customProfile)

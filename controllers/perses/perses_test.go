@@ -78,18 +78,14 @@ var _ = Describe("Perses controller", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		startupReq = reconcile.Request{
-			NamespacedName: types.NamespacedName{
-				Name: startupReqType + randomSufix,
-			},
+			Name: startupReqType + randomSufix,
 		}
 	})
 
 	Context("PersesReconciler end-to-end behavior", func() {
 		makeCRD := func(name string) *apiextensionsv1.CustomResourceDefinition {
 			return &apiextensionsv1.CustomResourceDefinition{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: name,
-				},
+				Name: name,
 			}
 		}
 
@@ -153,9 +149,9 @@ var _ = Describe("Perses controller", func() {
 			_, err := r.Reconcile(ctx, startupReq)
 			Expect(err).ToNot(HaveOccurred())
 
-			_, err = r.Reconcile(ctx, reconcile.Request{NamespacedName: types.NamespacedName{Name: "any" + dashboardReqSufix + randomSufix}})
+			_, err = r.Reconcile(ctx, reconcile.Request{Name: "any" + dashboardReqSufix + randomSufix})
 			Expect(err).ToNot(HaveOccurred())
-			_, err = r.Reconcile(ctx, reconcile.Request{NamespacedName: types.NamespacedName{Name: "any" + datasourceReqSufix + randomSufix}})
+			_, err = r.Reconcile(ctx, reconcile.Request{Name: "any" + datasourceReqSufix + randomSufix})
 			Expect(err).ToNot(HaveOccurred())
 
 			Expect(cl.createCount).To(Equal(0))
@@ -187,8 +183,8 @@ var _ = Describe("Perses controller", func() {
 		It("should fix missing ownerRef without spec change (dashboard)", func(ctx context.Context) {
 			ctx = logr.NewContext(ctx, GinkgoLogr)
 			tracker := testing.NewObjectTracker(s, serializer.NewCodecFactory(s).UniversalDecoder())
-			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: "persesdashboards.perses.dev"}})).To(Succeed())
-			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: "persesdatasources.perses.dev"}})).To(Succeed())
+			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{Name: "persesdashboards.perses.dev"})).To(Succeed())
+			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{Name: "persesdatasources.perses.dev"})).To(Succeed())
 			base := fake.NewClientBuilder().WithScheme(s).WithObjectTracker(tracker).Build()
 			cl := &countingClient{Client: base}
 
@@ -199,7 +195,7 @@ var _ = Describe("Perses controller", func() {
 			obj.OwnerReferences = nil
 			Expect(cl.Create(ctx, &obj)).To(Succeed())
 
-			req := reconcile.Request{NamespacedName: types.NamespacedName{Namespace: commontestutils.Namespace, Name: name + dashboardReqSufix + randomSufix}}
+			req := reconcile.Request{Namespace: commontestutils.Namespace, Name: name + dashboardReqSufix + randomSufix}
 			_, err := r.Reconcile(ctx, req)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(cl.updateCount).To(Equal(1))
@@ -208,8 +204,8 @@ var _ = Describe("Perses controller", func() {
 		It("should fix missing labels without spec change (datasource)", func(ctx context.Context) {
 			ctx = logr.NewContext(ctx, GinkgoLogr)
 			tracker := testing.NewObjectTracker(s, serializer.NewCodecFactory(s).UniversalDecoder())
-			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: "persesdashboards.perses.dev"}})).To(Succeed())
-			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: "persesdatasources.perses.dev"}})).To(Succeed())
+			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{Name: "persesdashboards.perses.dev"})).To(Succeed())
+			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{Name: "persesdatasources.perses.dev"})).To(Succeed())
 			base := fake.NewClientBuilder().WithScheme(s).WithObjectTracker(tracker).Build()
 			cl := &countingClient{Client: base}
 
@@ -219,7 +215,7 @@ var _ = Describe("Perses controller", func() {
 			obj.Labels = map[string]string{"foo": "bar"}
 			Expect(cl.Create(ctx, obj)).To(Succeed())
 
-			req := reconcile.Request{NamespacedName: types.NamespacedName{Namespace: commontestutils.Namespace, Name: obj.Name + datasourceReqSufix + randomSufix}}
+			req := reconcile.Request{Namespace: commontestutils.Namespace, Name: obj.Name + datasourceReqSufix + randomSufix}
 			_, err := r.Reconcile(ctx, req)
 			Expect(err).ToNot(HaveOccurred())
 			// labels should be merged; extra preserved; update performed
@@ -257,19 +253,15 @@ metadata:
 		It("sync helpers: no changes returns false", func() {
 			r := &PersesReconciler{owner: metav1.OwnerReference{UID: types.UID("u1")}}
 			foundD := &persesv1alpha1.PersesDashboard{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
-					OwnerReferences: []metav1.OwnerReference{{UID: types.UID("u1")}},
-				},
+				Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
+				OwnerReferences: []metav1.OwnerReference{{UID: types.UID("u1")}},
 			}
 			desiredD := &persesv1alpha1.PersesDashboard{}
 			Expect(r.syncDashboard(foundD, desiredD)).To(BeFalse())
 
 			foundS := &persesv1alpha1.PersesDatasource{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
-					OwnerReferences: []metav1.OwnerReference{{UID: types.UID("u1")}},
-				},
+				Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
+				OwnerReferences: []metav1.OwnerReference{{UID: types.UID("u1")}},
 			}
 			desiredS := &persesv1alpha1.PersesDatasource{}
 			Expect(r.syncDatasource(foundS, desiredS)).To(BeFalse())
@@ -280,7 +272,7 @@ metadata:
 		It("returns error when one dashboard update fails", func(ctx context.Context) {
 			ctx = logr.NewContext(ctx, GinkgoLogr)
 			tracker := testing.NewObjectTracker(s, serializer.NewCodecFactory(s).UniversalDecoder())
-			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{ObjectMeta: metav1.ObjectMeta{Name: "persesdashboards.perses.dev"}})).To(Succeed())
+			Expect(tracker.Add(&apiextensionsv1.CustomResourceDefinition{Name: "persesdashboards.perses.dev"})).To(Succeed())
 			base := fake.NewClientBuilder().WithScheme(s).WithObjectTracker(tracker).Build()
 			// client that fails update to force error aggregation
 			fc := &failingUpdateClient{&countingClient{Client: base}}

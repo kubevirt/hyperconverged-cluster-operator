@@ -179,9 +179,7 @@ var _ = Describe("Network Resources Injector Deployment", func() {
 			hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						MinTLSVersion: openshiftconfigv1.VersionTLS13,
-					},
+					MinTLSVersion: openshiftconfigv1.VersionTLS13,
 				},
 			}
 
@@ -211,10 +209,8 @@ var _ = Describe("Network Resources Injector Deployment", func() {
 				&openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS13,
-							Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP521r1},
-						},
+						MinTLSVersion: openshiftconfigv1.VersionTLS13,
+						Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP521r1},
 					},
 				},
 				"-tls-curve-preferences=25",

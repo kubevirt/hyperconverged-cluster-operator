@@ -113,10 +113,8 @@ func SetupPersesWithManager(ctx context.Context, mgr manager.Manager, nonCachedC
 			handler.TypedEnqueueRequestsFromMapFunc[*persesv1alpha1.PersesDashboard, reconcile.Request](func(ctx context.Context, dashboard *persesv1alpha1.PersesDashboard) []reconcile.Request {
 				return []reconcile.Request{
 					{
-						NamespacedName: types.NamespacedName{
-							Namespace: dashboard.Namespace,
-							Name:      fmt.Sprintf("%s%s%s", dashboard.Name, dashboardReqSufix, randomSufix),
-						},
+						Namespace: dashboard.Namespace,
+						Name:      fmt.Sprintf("%s%s%s", dashboard.Name, dashboardReqSufix, randomSufix),
 					},
 				}
 			}),
@@ -131,10 +129,8 @@ func SetupPersesWithManager(ctx context.Context, mgr manager.Manager, nonCachedC
 			handler.TypedEnqueueRequestsFromMapFunc[*persesv1alpha1.PersesDatasource, reconcile.Request](func(ctx context.Context, datasource *persesv1alpha1.PersesDatasource) []reconcile.Request {
 				return []reconcile.Request{
 					{
-						NamespacedName: types.NamespacedName{
-							Namespace: datasource.Namespace,
-							Name:      fmt.Sprintf("%s%s%s", datasource.Name, datasourceReqSufix, randomSufix),
-						},
+						Namespace: datasource.Namespace,
+						Name:      fmt.Sprintf("%s%s%s", datasource.Name, datasourceReqSufix, randomSufix),
 					},
 				}
 			}),
@@ -148,9 +144,7 @@ func SetupPersesWithManager(ctx context.Context, mgr manager.Manager, nonCachedC
 		source.Channel(r.events, handler.EnqueueRequestsFromMapFunc(func(ctx context.Context, _ client.Object) []reconcile.Request {
 			return []reconcile.Request{
 				{
-					NamespacedName: types.NamespacedName{
-						Name: fmt.Sprintf("%s%s", startupReqType, randomSufix),
-					},
+					Name: fmt.Sprintf("%s%s", startupReqType, randomSufix),
 				},
 			}
 		})),

@@ -1,6 +1,6 @@
 module github.com/kubevirt/hyperconverged-cluster-operator/tools/release-notes
 
-go 1.26.0
+go 1.27.4
 
 require (
 	github.com/Masterminds/semver v1.5.0

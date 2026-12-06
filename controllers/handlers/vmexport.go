@@ -53,14 +53,10 @@ func NewVMExportOpenDefaultPortsBindingHandler(cli client.Client, scheme *runtim
 
 func newVMExportOpenDefaultPortsPolicy() *admissionregistrationv1.MutatingAdmissionPolicy {
 	return &admissionregistrationv1.MutatingAdmissionPolicy{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: admissionregistrationv1.SchemeGroupVersion.String(),
-			Kind:       "MutatingAdmissionPolicy",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   vmExportOpenDefaultPortsPolicyName,
-			Labels: operands.GetLabels(hcoutil.AppComponentDeployment),
-		},
+		APIVersion: admissionregistrationv1.SchemeGroupVersion.String(),
+		Kind:       "MutatingAdmissionPolicy",
+		Name:       vmExportOpenDefaultPortsPolicyName,
+		Labels:     operands.GetLabels(hcoutil.AppComponentDeployment),
 		Spec: admissionregistrationv1.MutatingAdmissionPolicySpec{
 			MatchConstraints: &admissionregistrationv1.MatchResources{
 				MatchPolicy:       new(admissionregistrationv1.Equivalent),
@@ -68,15 +64,11 @@ func newVMExportOpenDefaultPortsPolicy() *admissionregistrationv1.MutatingAdmiss
 				ObjectSelector:    &metav1.LabelSelector{},
 				ResourceRules: []admissionregistrationv1.NamedRuleWithOperations{
 					{
-						RuleWithOperations: admissionregistrationv1.RuleWithOperations{
-							Operations: []admissionregistrationv1.OperationType{admissionregistrationv1.Create},
-							Rule: admissionregistrationv1.Rule{
-								APIGroups:   []string{"export.kubevirt.io"},
-								APIVersions: []string{"v1", "v1beta1"},
-								Resources:   []string{"virtualmachineexports"},
-								Scope:       new(admissionregistrationv1.NamespacedScope),
-							},
-						},
+						Operations:  []admissionregistrationv1.OperationType{admissionregistrationv1.Create},
+						APIGroups:   []string{"export.kubevirt.io"},
+						APIVersions: []string{"v1", "v1beta1"},
+						Resources:   []string{"virtualmachineexports"},
+						Scope:       new(admissionregistrationv1.NamespacedScope),
 					},
 				},
 			},
@@ -102,14 +94,10 @@ func newVMExportOpenDefaultPortsPolicy() *admissionregistrationv1.MutatingAdmiss
 
 func newVMExportOpenDefaultPortsBinding() *admissionregistrationv1.MutatingAdmissionPolicyBinding {
 	return &admissionregistrationv1.MutatingAdmissionPolicyBinding{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: admissionregistrationv1.SchemeGroupVersion.String(),
-			Kind:       "MutatingAdmissionPolicyBinding",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   vmExportOpenDefaultPortsBindingName,
-			Labels: operands.GetLabels(hcoutil.AppComponentDeployment),
-		},
+		APIVersion: admissionregistrationv1.SchemeGroupVersion.String(),
+		Kind:       "MutatingAdmissionPolicyBinding",
+		Name:       vmExportOpenDefaultPortsBindingName,
+		Labels:     operands.GetLabels(hcoutil.AppComponentDeployment),
 		Spec: admissionregistrationv1.MutatingAdmissionPolicyBindingSpec{
 			PolicyName: vmExportOpenDefaultPortsPolicyName,
 			MatchResources: &admissionregistrationv1.MatchResources{

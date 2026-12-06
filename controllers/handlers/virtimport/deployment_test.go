@@ -43,8 +43,8 @@ var _ = Describe("virt-import Deployment", func() {
 				env[i] = corev1.EnvVar{
 					Name: env[i].Name,
 					ValueFrom: &corev1.EnvVarSource{ConfigMapKeyRef: &corev1.ConfigMapKeySelector{
-						LocalObjectReference: corev1.LocalObjectReference{Name: "images"},
-						Key:                  "fetcher",
+						Name: "images",
+						Key:  "fetcher",
 					}},
 				}
 			}
@@ -229,11 +229,10 @@ var _ = Describe("virt-import Deployment", func() {
 		It("should pass the minimum version, ciphers and curves of a custom profile", func() {
 			Expect(args(&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
-				Custom: &openshiftconfigv1.CustomTLSProfile{TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
+				Custom: &openshiftconfigv1.CustomTLSProfile{
 					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 					Ciphers:       []string{"ECDHE-RSA-AES128-GCM-SHA256"},
-					Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupX25519},
-				}},
+					Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupX25519}},
 			})).To(ContainElements(
 				"--tls-min-version=VersionTLS12",
 				"--tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",

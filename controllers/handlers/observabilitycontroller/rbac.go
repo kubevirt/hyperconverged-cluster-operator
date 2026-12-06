@@ -2,7 +2,6 @@ package observabilitycontroller
 
 import (
 	rbacv1 "k8s.io/api/rbac/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -33,14 +32,10 @@ func NewClusterRoleBindingHandler(cli client.Client, scheme *runtime.Scheme) ope
 
 func newClusterRoleWithNameOnly() *rbacv1.ClusterRole {
 	return &rbacv1.ClusterRole{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "ClusterRole",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   clusterRoleName,
-			Labels: operands.GetLabels(hcoutil.AppComponentObservability),
-		},
+		APIVersion: rbacv1.SchemeGroupVersion.String(),
+		Kind:       "ClusterRole",
+		Name:       clusterRoleName,
+		Labels:     operands.GetLabels(hcoutil.AppComponentObservability),
 	}
 }
 
@@ -142,11 +137,9 @@ func NewGuestDeviceDriversRoleBindingHandler(cli client.Client, scheme *runtime.
 
 func newGuestDeviceDriversRoleWithNameOnly() *rbacv1.Role {
 	return &rbacv1.Role{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      guestDeviceDriversRoleName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
-		},
+		Name:      guestDeviceDriversRoleName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
 	}
 }
 
@@ -172,11 +165,9 @@ func newGuestDeviceDriversRole() *rbacv1.Role {
 
 func newGuestDeviceDriversRoleBindingWithNameOnly() *rbacv1.RoleBinding {
 	return &rbacv1.RoleBinding{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      guestDeviceDriversRoleBindingName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
-		},
+		Name:      guestDeviceDriversRoleBindingName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
 	}
 }
 
@@ -199,14 +190,10 @@ func newGuestDeviceDriversRoleBinding() *rbacv1.RoleBinding {
 
 func newClusterRoleBindingWithNameOnly() *rbacv1.ClusterRoleBinding {
 	return &rbacv1.ClusterRoleBinding{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "ClusterRoleBinding",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   clusterRoleBindingName,
-			Labels: operands.GetLabels(hcoutil.AppComponentObservability),
-		},
+		APIVersion: rbacv1.SchemeGroupVersion.String(),
+		Kind:       "ClusterRoleBinding",
+		Name:       clusterRoleBindingName,
+		Labels:     operands.GetLabels(hcoutil.AppComponentObservability),
 	}
 }
 
