@@ -85,17 +85,13 @@ func newRole(owner metav1.OwnerReference, namespace string) *rbacv1.Role {
 	}
 
 	return &rbacv1.Role{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "Role",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:            roleName,
-			Namespace:       namespace,
-			Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
-			OwnerReferences: []metav1.OwnerReference{owner},
-		},
-		Rules: rules,
+		APIVersion:      rbacv1.SchemeGroupVersion.String(),
+		Kind:            "Role",
+		Name:            roleName,
+		Namespace:       namespace,
+		Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
+		OwnerReferences: []metav1.OwnerReference{owner},
+		Rules:           rules,
 	}
 }
 
@@ -164,16 +160,12 @@ func (r *RoleBindingReconciler) UpdateExistingResource(ctx context.Context, cl c
 
 func newRoleBinding(owner metav1.OwnerReference, namespace string, ci hcoutil.ClusterInfo) *rbacv1.RoleBinding {
 	return &rbacv1.RoleBinding{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "RoleBinding",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:            roleName,
-			Namespace:       namespace,
-			Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
-			OwnerReferences: []metav1.OwnerReference{owner},
-		},
+		APIVersion:      rbacv1.SchemeGroupVersion.String(),
+		Kind:            "RoleBinding",
+		Name:            roleName,
+		Namespace:       namespace,
+		Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
+		OwnerReferences: []metav1.OwnerReference{owner},
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: rbacv1.GroupName,
 			Kind:     "Role",

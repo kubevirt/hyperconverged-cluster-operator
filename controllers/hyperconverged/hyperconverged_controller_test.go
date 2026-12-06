@@ -116,10 +116,8 @@ var _ = Describe("HyperconvergedController", func() {
 
 				// Do the reconcile
 				var invalidRequest = reconcile.Request{
-					NamespacedName: types.NamespacedName{
-						Name:      "invalid",
-						Namespace: "invalid",
-					},
+					Name:      "invalid",
+					Namespace: "invalid",
 				}
 				res, err := r.Reconcile(context.TODO(), invalidRequest)
 				Expect(err).ToNot(HaveOccurred())
@@ -269,17 +267,13 @@ var _ = Describe("HyperconvergedController", func() {
 				expected.ssp.Status.Conditions = nil
 
 				pm := &monitoringv1.PrometheusRule{
-					TypeMeta: metav1.TypeMeta{
-						Kind:       monitoringv1.PrometheusRuleKind,
-						APIVersion: "monitoring.coreos.com/v1",
-					},
-					ObjectMeta: metav1.ObjectMeta{
-						Namespace:       namespace,
-						Name:            "kubevirt-hyperconverged-prometheus-rule",
-						UID:             "1234567890",
-						ResourceVersion: "123",
-					},
-					Spec: monitoringv1.PrometheusRuleSpec{},
+					Kind:            monitoringv1.PrometheusRuleKind,
+					APIVersion:      "monitoring.coreos.com/v1",
+					Namespace:       namespace,
+					Name:            "kubevirt-hyperconverged-prometheus-rule",
+					UID:             "1234567890",
+					ResourceVersion: "123",
+					Spec:            monitoringv1.PrometheusRuleSpec{},
 				}
 
 				resources := expected.toArray()
@@ -819,10 +813,8 @@ var _ = Describe("HyperconvergedController", func() {
 				Expect(foundResource.Finalizers).To(Equal([]string{FinalizerName}))
 
 				hco := &hcov1.HyperConverged{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      expected.hco.Name,
-						Namespace: expected.hco.Namespace,
-					},
+					Name:      expected.hco.Name,
+					Namespace: expected.hco.Namespace,
 				}
 
 				// Now, delete HCO
@@ -1020,9 +1012,7 @@ var _ = Describe("HyperconvergedController", func() {
 				}
 
 				apiServer := &openshiftconfigv1.APIServer{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Spec: openshiftconfigv1.APIServerSpec{
 						TLSSecurityProfile: initialTLSSecurityProfile,
 					},
@@ -1185,9 +1175,7 @@ var _ = Describe("HyperconvergedController", func() {
 				}
 
 				apiServer := &openshiftconfigv1.APIServer{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Spec: openshiftconfigv1.APIServerSpec{
 						TLSSecurityProfile: initialTLSSecurityProfile,
 					},
@@ -2677,10 +2665,8 @@ func openshift2CdiSecProfile(hcProfile *openshiftconfigv1.TLSSecurityProfile) *c
 	var custom *cdiv1beta1.CustomTLSProfile
 	if hcProfile.Custom != nil {
 		custom = &cdiv1beta1.CustomTLSProfile{
-			TLSProfileSpec: cdiv1beta1.TLSProfileSpec{
-				Ciphers:       hcProfile.Custom.Ciphers,
-				MinTLSVersion: cdiv1beta1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
-			},
+			Ciphers:       hcProfile.Custom.Ciphers,
+			MinTLSVersion: cdiv1beta1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
 		}
 	}
 

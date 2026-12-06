@@ -102,11 +102,9 @@ func NewFileRestoreOperator(hc *hcov1.HyperConverged) *vmfr.FileRestoreOperator 
 
 func NewFileRestoreOperatorWithNameOnly() *vmfr.FileRestoreOperator {
 	return &vmfr.FileRestoreOperator{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      vmfrCRName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentFileRestore),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      vmfrCRName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentFileRestore),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 	}
 }
 
@@ -114,10 +112,8 @@ func openshift2FileRestoreSecProfile(hcProfile *openshiftconfigv1.TLSSecurityPro
 	var custom *vmfr.CustomTLSProfile
 	if hcProfile.Custom != nil {
 		custom = &vmfr.CustomTLSProfile{
-			TLSProfileSpec: vmfr.TLSProfileSpec{
-				Ciphers:       slices.Clone(hcProfile.Custom.Ciphers),
-				MinTLSVersion: vmfr.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
-			},
+			Ciphers:       slices.Clone(hcProfile.Custom.Ciphers),
+			MinTLSVersion: vmfr.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
 		}
 	}
 

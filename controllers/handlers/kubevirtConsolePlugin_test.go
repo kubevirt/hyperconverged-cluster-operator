@@ -54,13 +54,9 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 
 	Context("Console Plugin CR", func() {
 		var expectedConsoleConfig = &operatorv1.Console{
-			TypeMeta: metav1.TypeMeta{
-				Kind:       "Console",
-				APIVersion: "operator.openshift.io/v1",
-			},
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cluster",
-			},
+			Kind:       "Console",
+			APIVersion: "operator.openshift.io/v1",
+			Name:       "cluster",
 		}
 
 		It("should create plugin CR if not present", func() {
@@ -290,13 +286,9 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 	Context("Console operator", func() {
 		newConsoleWithLogos := func() *operatorv1.Console {
 			console := &operatorv1.Console{
-				TypeMeta: metav1.TypeMeta{
-					Kind:       "Console",
-					APIVersion: "operator.openshift.io/v1",
-				},
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cluster",
-				},
+				Kind:       "Console",
+				APIVersion: "operator.openshift.io/v1",
+				Name:       "cluster",
 				Spec: operatorv1.ConsoleSpec{
 					Plugins: []string{"monitoring-plugin"},
 				},
@@ -802,10 +794,8 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS13,
-							Ciphers:       []string{"TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"},
-						},
+						MinTLSVersion: openshiftconfigv1.VersionTLS13,
+						Ciphers:       []string{"TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"},
 					},
 				}
 				cm, err := NewKVUINginxCM(hco)
@@ -822,13 +812,11 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS12,
-							Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-							Groups: []openshiftconfigv1.TLSGroup{
-								openshiftconfigv1.TLSGroupSecP384r1,
-								openshiftconfigv1.TLSGroupSecP256r1,
-							},
+						MinTLSVersion: openshiftconfigv1.VersionTLS12,
+						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+						Groups: []openshiftconfigv1.TLSGroup{
+							openshiftconfigv1.TLSGroupSecP384r1,
+							openshiftconfigv1.TLSGroupSecP256r1,
 						},
 					},
 				}
@@ -844,14 +832,12 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS12,
-							Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-							Groups: []openshiftconfigv1.TLSGroup{
-								openshiftconfigv1.TLSGroupX25519, // should skip
-								openshiftconfigv1.TLSGroupSecP256r1,
-								openshiftconfigv1.TLSGroupX25519MLKEM768, // should skip
-							},
+						MinTLSVersion: openshiftconfigv1.VersionTLS12,
+						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+						Groups: []openshiftconfigv1.TLSGroup{
+							openshiftconfigv1.TLSGroupX25519, // should skip
+							openshiftconfigv1.TLSGroupSecP256r1,
+							openshiftconfigv1.TLSGroupX25519MLKEM768, // should skip
 						},
 					},
 				}
@@ -884,11 +870,9 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS12,
-							Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-							Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP256r1},
-						},
+						MinTLSVersion: openshiftconfigv1.VersionTLS12,
+						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+						Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP256r1},
 					},
 				}
 
@@ -929,11 +913,9 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS12,
-							Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-							Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP256r1},
-						},
+						MinTLSVersion: openshiftconfigv1.VersionTLS12,
+						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+						Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP256r1},
 					},
 				}
 				ngHash.reset()
@@ -973,11 +955,9 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS12,
-							Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
-							Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP256r1},
-						},
+						MinTLSVersion: openshiftconfigv1.VersionTLS12,
+						Ciphers:       openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Ciphers,
+						Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP256r1},
 					},
 				}
 
@@ -1769,14 +1749,10 @@ func expectedPodAntiAffinity(appComponent hcoutil.AppComponent) *v1.Affinity {
 
 func newExpectedDeployment(_ *hcov1.HyperConverged) *appsv1.Deployment {
 	return &appsv1.Deployment{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Deployment",
-			APIVersion: "apps/v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   "modifiedDeployment",
-			Labels: map[string]string{"key1": "value1"},
-		},
+		Kind:       "Deployment",
+		APIVersion: "apps/v1",
+		Name:       "modifiedDeployment",
+		Labels:     map[string]string{"key1": "value1"},
 		Spec: appsv1.DeploymentSpec{
 			Selector: &metav1.LabelSelector{
 				MatchLabels: map[string]string{"key1": "value1"},

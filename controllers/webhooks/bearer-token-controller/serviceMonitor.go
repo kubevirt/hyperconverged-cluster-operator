@@ -45,16 +45,12 @@ func newServiceMonitor(namespace string, owner metav1.OwnerReference, isCertBase
 	}
 
 	return &monitoringv1.ServiceMonitor{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: monitoringv1.SchemeGroupVersion.String(),
-			Kind:       monitoringv1.ServiceMonitorsKind,
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:            serviceMonitorName,
-			Labels:          getLabels(),
-			Namespace:       namespace,
-			OwnerReferences: []metav1.OwnerReference{owner},
-		},
-		Spec: spec,
+		APIVersion:      monitoringv1.SchemeGroupVersion.String(),
+		Kind:            monitoringv1.ServiceMonitorsKind,
+		Name:            serviceMonitorName,
+		Labels:          getLabels(),
+		Namespace:       namespace,
+		OwnerReferences: []metav1.OwnerReference{owner},
+		Spec:            spec,
 	}
 }

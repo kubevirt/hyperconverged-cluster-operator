@@ -2,7 +2,6 @@ package netresinjector
 
 import (
 	networkingv1 "k8s.io/api/networking/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -22,10 +21,8 @@ func NewNetworkPolicyHandler(cli client.Client, scheme *runtime.Scheme) operands
 		shouldDeploy,
 		func(hc *hcov1.HyperConverged) client.Object {
 			return &networkingv1.NetworkPolicy{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      npName,
-					Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-				},
+				Name:      npName,
+				Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 			}
 		},
 	)

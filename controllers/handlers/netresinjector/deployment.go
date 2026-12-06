@@ -40,11 +40,9 @@ func NewDeploymentHandler(cli client.Client, scheme *runtime.Scheme) operands.Op
 
 func NewDeploymentWithNameOnly() *appsv1.Deployment {
 	return &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      deploymentName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentNetResInjector),
-		},
+		Name:      deploymentName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentNetResInjector),
 	}
 }
 
@@ -186,12 +184,10 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 						},
 						ImagePullPolicy: corev1.PullIfNotPresent,
 						LivenessProbe: &corev1.Probe{
-							ProbeHandler: corev1.ProbeHandler{
-								HTTPGet: &corev1.HTTPGetAction{
-									Path:   "/healthz",
-									Port:   intstr.FromInt32(healthCheckPort),
-									Scheme: corev1.URISchemeHTTP,
-								},
+							HTTPGet: &corev1.HTTPGetAction{
+								Path:   "/healthz",
+								Port:   intstr.FromInt32(healthCheckPort),
+								Scheme: corev1.URISchemeHTTP,
 							},
 							InitialDelaySeconds: 15,
 							TimeoutSeconds:      1,
@@ -200,10 +196,8 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 							FailureThreshold:    3,
 						},
 						ReadinessProbe: &corev1.Probe{
-							ProbeHandler: corev1.ProbeHandler{
-								TCPSocket: &corev1.TCPSocketAction{
-									Port: intstr.FromInt32(serverPort),
-								},
+							TCPSocket: &corev1.TCPSocketAction{
+								Port: intstr.FromInt32(serverPort),
 							},
 							InitialDelaySeconds: 5,
 							TimeoutSeconds:      1,
@@ -242,11 +236,9 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 				Volumes: []corev1.Volume{
 					{
 						Name: "tls",
-						VolumeSource: corev1.VolumeSource{
-							Secret: &corev1.SecretVolumeSource{
-								SecretName:  tlsSecretName,
-								DefaultMode: new(int32(420)),
-							},
+						Secret: &corev1.SecretVolumeSource{
+							SecretName:  tlsSecretName,
+							DefaultMode: new(int32(420)),
 						},
 					},
 				},

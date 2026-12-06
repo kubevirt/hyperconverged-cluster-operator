@@ -18,16 +18,12 @@ func newWHSecretReconciler(namespace string, owner metav1.OwnerReference, refres
 
 func newSecret(namespace string, owner metav1.OwnerReference, token string) *corev1.Secret {
 	return &corev1.Secret{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "v1",
-			Kind:       "Secret",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:            secretName,
-			Namespace:       namespace,
-			Labels:          getLabels(),
-			OwnerReferences: []metav1.OwnerReference{owner},
-		},
+		APIVersion:      "v1",
+		Kind:            "Secret",
+		Name:            secretName,
+		Namespace:       namespace,
+		Labels:          getLabels(),
+		OwnerReferences: []metav1.OwnerReference{owner},
 		StringData: map[string]string{
 			"token": token,
 		},

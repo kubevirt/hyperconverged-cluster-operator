@@ -20,7 +20,6 @@ import (
 	configv1 "github.com/openshift/api/config/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/meta"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -117,10 +116,8 @@ var _ = Describe("IngressClusterController", func() {
 		defer close(ingressEventCh)
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		cl := fake.NewClientBuilder().WithObjects(hc, ingress).WithStatusSubresource(ingress).WithScheme(scheme).Build()
@@ -180,10 +177,8 @@ var _ = Describe("IngressClusterController", func() {
 		defer close(ingressEventCh)
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		cl := fake.NewClientBuilder().WithObjects(hc, ingress).WithStatusSubresource(ingress).WithScheme(scheme).Build()
@@ -256,10 +251,8 @@ var _ = Describe("IngressClusterController", func() {
 		}
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		cl := fake.NewClientBuilder().WithObjects(hc, ingress).WithStatusSubresource(ingress).WithScheme(scheme).Build()
@@ -297,10 +290,8 @@ var _ = Describe("IngressClusterController", func() {
 		defer close(ingressEventCh)
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		const modifiedDomain = configv1.Hostname("my-dl-link.something-else.com")
@@ -346,10 +337,8 @@ var _ = Describe("IngressClusterController", func() {
 		defer close(ingressEventCh)
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		const modifiedDomain = configv1.Hostname("my-dl-link.something-else.com")
@@ -365,11 +354,9 @@ var _ = Describe("IngressClusterController", func() {
 		}
 
 		secret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "my-secret",
-				Namespace: secretNamespace,
-			},
-			Type: corev1.SecretTypeTLS,
+			Name:      "my-secret",
+			Namespace: secretNamespace,
+			Type:      corev1.SecretTypeTLS,
 			Data: map[string][]byte{
 				"tls.crt": cert,
 				"tls.key": key,
@@ -415,10 +402,8 @@ var _ = Describe("IngressClusterController", func() {
 		defer close(ingressEventCh)
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		const modifiedDomain = configv1.Hostname("my-dl-link." + testDomain)
@@ -467,10 +452,8 @@ var _ = Describe("IngressClusterController", func() {
 		defer close(ingressEventCh)
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		const modifiedDomain = configv1.Hostname("my-dl-link." + testDomain)
@@ -486,11 +469,9 @@ var _ = Describe("IngressClusterController", func() {
 		}
 
 		secret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "my-secret",
-				Namespace: secretNamespace,
-			},
-			Type: corev1.SecretTypeOpaque,
+			Name:      "my-secret",
+			Namespace: secretNamespace,
+			Type:      corev1.SecretTypeOpaque,
 			Data: map[string][]byte{
 				"tls.crt": cert,
 				"tls.key": key,
@@ -531,10 +512,8 @@ var _ = Describe("IngressClusterController", func() {
 		defer close(ingressEventCh)
 
 		hc := &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutils.HyperConvergedName,
-				Namespace: testNS,
-			},
+			Name:      hcoutils.HyperConvergedName,
+			Namespace: testNS,
 		}
 
 		const modifiedDomain = configv1.Hostname("my-dl-link." + testDomain)
@@ -550,11 +529,9 @@ var _ = Describe("IngressClusterController", func() {
 		}
 
 		secret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "my-secret",
-				Namespace: secretNamespace,
-			},
-			Type: corev1.SecretTypeTLS,
+			Name:      "my-secret",
+			Namespace: secretNamespace,
+			Type:      corev1.SecretTypeTLS,
 			Data: map[string][]byte{
 				"non-tls-key": []byte("some value"),
 			},
@@ -586,13 +563,9 @@ var _ = Describe("IngressClusterController", func() {
 
 func getIngress() *configv1.Ingress {
 	return &configv1.Ingress{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: configv1.GroupVersion.String(),
-			Kind:       "Ingress",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "cluster",
-		},
+		APIVersion: configv1.GroupVersion.String(),
+		Kind:       "Ingress",
+		Name:       "cluster",
 		Spec: configv1.IngressSpec{
 			Domain: testDomain,
 		},

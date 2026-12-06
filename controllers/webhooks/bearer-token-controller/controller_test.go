@@ -12,8 +12,6 @@ import (
 	monitoringv1 "github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	k8stypes "k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -84,7 +82,7 @@ var _ = Describe("Controller setup and reconcile", func() {
 			Expect(os.Setenv(hcoutil.OperatorNamespaceEnv, commontestutils.Namespace)).To(Succeed())
 
 			resources = []client.Object{
-				&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: commontestutils.Namespace}},
+				&corev1.Namespace{Name: commontestutils.Namespace},
 			}
 
 			DeferCleanup(func() {
@@ -109,7 +107,7 @@ var _ = Describe("Controller setup and reconcile", func() {
 			mgrIntf, err = commontestutils.NewManagerMock(&rest.Config{}, manager.Options{Scheme: commontestutils.GetScheme()}, cl, commontestutils.TestLogger)
 			Expect(err).ToNot(HaveOccurred())
 			r = newReconciler(mgrIntf, ci, commontestutils.NewEventEmitterMock())
-			request = reconcile.Request{NamespacedName: k8stypes.NamespacedName{Name: "irrelevant", Namespace: commontestutils.Namespace}}
+			request = reconcile.Request{Name: "irrelevant", Namespace: commontestutils.Namespace}
 		})
 
 		When("running on plain K8s", func() {

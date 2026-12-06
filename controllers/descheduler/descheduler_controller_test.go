@@ -7,8 +7,6 @@ import (
 	. "github.com/onsi/gomega"
 	gomegatypes "github.com/onsi/gomega/types"
 	deschedulerv1 "github.com/openshift/cluster-kube-descheduler-operator/pkg/apis/descheduler/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
@@ -20,10 +18,8 @@ import (
 // Mock TestRequest to simulate Reconcile() being called on an event for a watched resource
 var (
 	request = reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      hcoutil.DeschedulerCRName,
-			Namespace: hcoutil.DeschedulerNamespace,
-		},
+		Name:      hcoutil.DeschedulerCRName,
+		Namespace: hcoutil.DeschedulerNamespace,
 	}
 )
 
@@ -66,11 +62,9 @@ var _ = Describe("DeschedulerController", func() {
 				Entry("should set the metric to true for the default KubeDescheduler, at it not fit KubeVirt",
 					[]client.Object{
 						&deschedulerv1.KubeDescheduler{
-							ObjectMeta: metav1.ObjectMeta{
-								Name:      hcoutil.DeschedulerCRName,
-								Namespace: hcoutil.DeschedulerNamespace,
-							},
-							Spec: deschedulerv1.KubeDeschedulerSpec{},
+							Name:      hcoutil.DeschedulerCRName,
+							Namespace: hcoutil.DeschedulerNamespace,
+							Spec:      deschedulerv1.KubeDeschedulerSpec{},
 						},
 					},
 					BeTrue(),
@@ -78,10 +72,8 @@ var _ = Describe("DeschedulerController", func() {
 				Entry("should set the metric to true for the KubeDescheduler with unexpected configuration",
 					[]client.Object{
 						&deschedulerv1.KubeDescheduler{
-							ObjectMeta: metav1.ObjectMeta{
-								Name:      hcoutil.DeschedulerCRName,
-								Namespace: hcoutil.DeschedulerNamespace,
-							},
+							Name:      hcoutil.DeschedulerCRName,
+							Namespace: hcoutil.DeschedulerNamespace,
 							Spec: deschedulerv1.KubeDeschedulerSpec{
 								ProfileCustomizations: &deschedulerv1.ProfileCustomizations{
 									DevEnableEvictionsInBackground: true,
@@ -94,10 +86,8 @@ var _ = Describe("DeschedulerController", func() {
 				Entry("should set the metric to false for the KubeDescheduler with a valid configuration - LongLifecycle",
 					[]client.Object{
 						&deschedulerv1.KubeDescheduler{
-							ObjectMeta: metav1.ObjectMeta{
-								Name:      hcoutil.DeschedulerCRName,
-								Namespace: hcoutil.DeschedulerNamespace,
-							},
+							Name:      hcoutil.DeschedulerCRName,
+							Namespace: hcoutil.DeschedulerNamespace,
 							Spec: deschedulerv1.KubeDeschedulerSpec{
 								Profiles: []deschedulerv1.DeschedulerProfile{
 									deschedulerv1.LongLifecycle,
@@ -110,10 +100,8 @@ var _ = Describe("DeschedulerController", func() {
 				Entry("should set the metric to false for the KubeDescheduler with a valid configuration - DevKubeVirtRelieveAndMigrate",
 					[]client.Object{
 						&deschedulerv1.KubeDescheduler{
-							ObjectMeta: metav1.ObjectMeta{
-								Name:      hcoutil.DeschedulerCRName,
-								Namespace: hcoutil.DeschedulerNamespace,
-							},
+							Name:      hcoutil.DeschedulerCRName,
+							Namespace: hcoutil.DeschedulerNamespace,
 							Spec: deschedulerv1.KubeDeschedulerSpec{
 								Profiles: []deschedulerv1.DeschedulerProfile{
 									deschedulerv1.DevKubeVirtRelieveAndMigrate,
@@ -131,10 +119,8 @@ var _ = Describe("DeschedulerController", func() {
 				Entry("should set the metric to false for the KubeDescheduler with a valid configuration - KubeVirtRelieveAndMigrate",
 					[]client.Object{
 						&deschedulerv1.KubeDescheduler{
-							ObjectMeta: metav1.ObjectMeta{
-								Name:      hcoutil.DeschedulerCRName,
-								Namespace: hcoutil.DeschedulerNamespace,
-							},
+							Name:      hcoutil.DeschedulerCRName,
+							Namespace: hcoutil.DeschedulerNamespace,
 							Spec: deschedulerv1.KubeDeschedulerSpec{
 								Profiles: []deschedulerv1.DeschedulerProfile{
 									deschedulerv1.KubeVirtRelieveAndMigrate,

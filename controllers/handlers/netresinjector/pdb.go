@@ -73,15 +73,11 @@ func hasPDBRightFields(found, required *policyv1.PodDisruptionBudget) bool {
 
 func NewPDBWithNameOnly() *policyv1.PodDisruptionBudget {
 	return &policyv1.PodDisruptionBudget{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: policyv1.SchemeGroupVersion.String(),
-			Kind:       "PodDisruptionBudget",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      deploymentName + "-pdb",
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentNetResInjector),
-		},
+		APIVersion: policyv1.SchemeGroupVersion.String(),
+		Kind:       "PodDisruptionBudget",
+		Name:       deploymentName + "-pdb",
+		Namespace:  hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:     operands.GetLabels(hcoutil.AppComponentNetResInjector),
 	}
 }
 

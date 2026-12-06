@@ -2,7 +2,6 @@ package netresinjector
 
 import (
 	rbacv1 "k8s.io/api/rbac/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -33,14 +32,10 @@ func NewClusterRoleBindingHandler(cli client.Client, scheme *runtime.Scheme) ope
 
 func NewClusterRoleWithNameOnly() *rbacv1.ClusterRole {
 	return &rbacv1.ClusterRole{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "ClusterRole",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   clusterRoleName,
-			Labels: operands.GetLabels(hcoutil.AppComponentNetResInjector),
-		},
+		APIVersion: rbacv1.SchemeGroupVersion.String(),
+		Kind:       "ClusterRole",
+		Name:       clusterRoleName,
+		Labels:     operands.GetLabels(hcoutil.AppComponentNetResInjector),
 	}
 }
 
@@ -63,14 +58,10 @@ func newClusterRole() *rbacv1.ClusterRole {
 
 func NewClusterRoleBindingWithNameOnly() *rbacv1.ClusterRoleBinding {
 	return &rbacv1.ClusterRoleBinding{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: rbacv1.SchemeGroupVersion.String(),
-			Kind:       "ClusterRoleBinding",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   clusterRoleName + "-role-binding",
-			Labels: operands.GetLabels(hcoutil.AppComponentNetResInjector),
-		},
+		APIVersion: rbacv1.SchemeGroupVersion.String(),
+		Kind:       "ClusterRoleBinding",
+		Name:       clusterRoleName + "-role-binding",
+		Labels:     operands.GetLabels(hcoutil.AppComponentNetResInjector),
 	}
 }
 

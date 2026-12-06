@@ -185,11 +185,9 @@ func hcoStorage2CDISpec(storage *hcov1.StorageConfig, spec *cdiv1beta1.CDISpec) 
 
 func NewCDIWithNameOnly() *cdiv1beta1.CDI {
 	return &cdiv1beta1.CDI{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:        "cdi-" + util.HyperConvergedName,
-			Labels:      operands.GetLabels(util.AppComponentStorage),
-			Annotations: map[string]string{cdiConfigAuthorityAnnotation: ""},
-		},
+		Name:        "cdi-" + util.HyperConvergedName,
+		Labels:      operands.GetLabels(util.AppComponentStorage),
+		Annotations: map[string]string{cdiConfigAuthorityAnnotation: ""},
 	}
 }
 
@@ -197,11 +195,9 @@ func openshift2CdiSecProfile(hcProfile *openshiftconfigv1.TLSSecurityProfile) *c
 	var custom *cdiv1beta1.CustomTLSProfile
 	if hcProfile.Custom != nil {
 		custom = &cdiv1beta1.CustomTLSProfile{
-			TLSProfileSpec: cdiv1beta1.TLSProfileSpec{
-				Ciphers:       hcProfile.Custom.Ciphers,
-				MinTLSVersion: cdiv1beta1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
-				Groups:        tlsGroupsToStrings(hcProfile.Custom.Groups),
-			},
+			Ciphers:       hcProfile.Custom.Ciphers,
+			MinTLSVersion: cdiv1beta1.TLSProtocolVersion(hcProfile.Custom.MinTLSVersion),
+			Groups:        tlsGroupsToStrings(hcProfile.Custom.Groups),
 		}
 	}
 

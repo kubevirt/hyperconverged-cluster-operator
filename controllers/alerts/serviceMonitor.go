@@ -120,46 +120,34 @@ func NewServiceMonitor(namespace string, owner metav1.OwnerReference, isCertBase
 	}
 
 	return &monitoringv1.ServiceMonitor{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: monitoringv1.SchemeGroupVersion.String(),
-			Kind:       monitoringv1.ServiceMonitorsKind,
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:            serviceMonitorName,
-			Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
-			Namespace:       namespace,
-			OwnerReferences: []metav1.OwnerReference{owner},
-		},
-		Spec: spec,
+		APIVersion:      monitoringv1.SchemeGroupVersion.String(),
+		Kind:            monitoringv1.ServiceMonitorsKind,
+		Name:            serviceMonitorName,
+		Labels:          hcoutil.GetLabels(hcoutil.HyperConvergedName, hcoutil.AppComponentMonitoring),
+		Namespace:       namespace,
+		OwnerReferences: []metav1.OwnerReference{owner},
+		Spec:            spec,
 	}
 }
 
 func CreateEndpoint(httpConfig monitoringv1.HTTPConfigWithTLSFiles) monitoringv1.Endpoint {
 	return monitoringv1.Endpoint{
-		Port:   OperatorPortName,
-		Scheme: new(monitoringv1.Scheme("https")),
-		HTTPConfigWithProxyAndTLSFiles: monitoringv1.HTTPConfigWithProxyAndTLSFiles{
-			HTTPConfigWithTLSFiles: httpConfig,
-		},
+		Port:                   OperatorPortName,
+		Scheme:                 new(monitoringv1.Scheme("https")),
+		HTTPConfigWithTLSFiles: httpConfig,
 	}
 }
 
 func TokenBasedHTTPConfig(bearerTokenSecretName string) monitoringv1.HTTPConfigWithTLSFiles {
 	return monitoringv1.HTTPConfigWithTLSFiles{
-		HTTPConfigWithoutTLS: monitoringv1.HTTPConfigWithoutTLS{
-			Authorization: &monitoringv1.SafeAuthorization{
-				Credentials: &corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{
-						Name: bearerTokenSecretName,
-					},
-					Key: "token",
-				},
+		Authorization: &monitoringv1.SafeAuthorization{
+			Credentials: &corev1.SecretKeySelector{
+				Name: bearerTokenSecretName,
+				Key:  "token",
 			},
 		},
 		TLSConfig: &monitoringv1.TLSConfig{
-			SafeTLSConfig: monitoringv1.SafeTLSConfig{
-				InsecureSkipVerify: new(true),
-			},
+			InsecureSkipVerify: new(true),
 		},
 	}
 }
@@ -169,12 +157,10 @@ func CertBasedHTTPConfig(namespace, serviceName string) monitoringv1.HTTPConfigW
 
 	return monitoringv1.HTTPConfigWithTLSFiles{
 		TLSConfig: &monitoringv1.TLSConfig{
-			SafeTLSConfig: monitoringv1.SafeTLSConfig{
-				CA:                 monitoringv1.SecretOrConfigMap{},
-				Cert:               monitoringv1.SecretOrConfigMap{},
-				InsecureSkipVerify: new(false),
-				ServerName:         &serverName,
-			},
+			CA:                 monitoringv1.SecretOrConfigMap{},
+			Cert:               monitoringv1.SecretOrConfigMap{},
+			InsecureSkipVerify: new(false),
+			ServerName:         &serverName,
 		},
 	}
 }

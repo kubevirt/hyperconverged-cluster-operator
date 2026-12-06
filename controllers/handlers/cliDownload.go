@@ -9,7 +9,6 @@ import (
 	consolev1 "github.com/openshift/api/console/v1"
 	routev1 "github.com/openshift/api/route/v1"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -70,10 +69,8 @@ func NewConsoleCLIDownload() *consolev1.ConsoleCLIDownload {
 	baseURL := "https://" + host
 
 	return &consolev1.ConsoleCLIDownload{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   "virtctl-clidownloads-" + util.HyperConvergedName,
-			Labels: operands.GetLabels(util.AppComponentCompute),
-		},
+		Name:   "virtctl-clidownloads-" + util.HyperConvergedName,
+		Labels: operands.GetLabels(util.AppComponentCompute),
 
 		Spec: consolev1.ConsoleCLIDownloadSpec{
 			Description: descriptionText,
@@ -117,11 +114,9 @@ func NewConsoleCLIDownload() *consolev1.ConsoleCLIDownload {
 // NewCliDownloadsService creates a service object for the CLI downloads
 func NewCliDownloadsService() *corev1.Service {
 	return &corev1.Service{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      downloadhost.CLIDownloadsServiceName,
-			Namespace: util.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(util.AppComponentCompute),
-		},
+		Name:      downloadhost.CLIDownloadsServiceName,
+		Namespace: util.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(util.AppComponentCompute),
 		Spec: corev1.ServiceSpec{
 			Selector: map[string]string{
 				"name": downloadhost.CLIDownloadsServiceName,
@@ -196,11 +191,9 @@ func NewCliDownloadsRoute() *routev1.Route {
 	host := downloadhost.Get()
 
 	route := &routev1.Route{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      downloadhost.CLIDownloadsServiceName,
-			Namespace: util.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(util.AppComponentCompute),
-		},
+		Name:      downloadhost.CLIDownloadsServiceName,
+		Namespace: util.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(util.AppComponentCompute),
 		Spec: routev1.RouteSpec{
 			Host: string(downloadhost.Get().CurrentHost),
 			Port: &routev1.RoutePort{
