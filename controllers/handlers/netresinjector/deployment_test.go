@@ -4,6 +4,7 @@ import (
 	"context"
 	"maps"
 	"os"
+	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -173,6 +174,28 @@ var _ = Describe("Network Resources Injector Deployment", func() {
 			container := dep.Spec.Template.Spec.Containers[0]
 			Expect(container.Args).To(ContainElement("-tls-min-version=VersionTLS12"))
 			Expect(container.Args).ToNot(ContainElement(ContainSubstring("-tls-cipher-suites")))
+		})
+
+		It("should render TLS args the injector binary accepts for the Old profile", func() {
+			hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
+				Type: openshiftconfigv1.TLSProfileOldType,
+				Old:  &openshiftconfigv1.OldTLSProfile{},
+			}
+
+			dep := newDeployment(hco)
+			container := dep.Spec.Template.Spec.Containers[0]
+			Expect(container.Args).To(ContainElement("-tls-min-version=VersionTLS12"))
+			Expect(container.Args).ToNot(ContainElement("-tls-min-version=VersionTLS10"))
+
+			var ciphers string
+			for _, arg := range container.Args {
+				if value, found := strings.CutPrefix(arg, "-tls-cipher-suites="); found {
+					ciphers = value
+				}
+			}
+			Expect(ciphers).ToNot(BeEmpty())
+			Expect(ciphers).ToNot(ContainSubstring("TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256"))
+			Expect(ciphers).ToNot(ContainSubstring("3DES"))
 		})
 
 		It("should not add curve preferences when the profile has no groups", func() {
