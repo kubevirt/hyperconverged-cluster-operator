@@ -1272,10 +1272,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -1288,10 +1286,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 field", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -1318,10 +1314,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -1335,10 +1329,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -1369,10 +1361,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -1389,10 +1379,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG and the v1 Enabled field", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -1679,10 +1667,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -1696,10 +1682,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 field", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -1727,10 +1711,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -1744,10 +1726,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -1779,10 +1759,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -1800,10 +1778,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG and the v1 Enabled field", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -1839,10 +1815,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -1856,10 +1830,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -2052,10 +2024,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -2067,10 +2037,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 field", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -2096,10 +2064,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -2113,10 +2079,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -2146,10 +2110,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -2165,10 +2127,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG and the v1 Enabled field", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -2202,10 +2162,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("just make sure the annotation works", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 					}
 					dst := &hcov1.HyperConverged{}
@@ -2219,10 +2177,8 @@ var _ = Describe("api/v1beta1", func() {
 
 				It("should modify the v1 FG", func() {
 					src := &HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								v1OnlyFieldAnnotation: annotation,
-							},
+						Annotations: map[string]string{
+							v1OnlyFieldAnnotation: annotation,
 						},
 						Spec: HyperConvergedSpec{
 							FeatureGates: HyperConvergedFeatureGates{
@@ -3703,8 +3659,8 @@ var _ = Describe("api/v1beta1", func() {
 			It("should convert DataImportCronTemplates", func() {
 				v1Config := hcov1.WorkloadSourcesConfig{
 					DataImportCronTemplates: []hcov1.DataImportCronTemplate{
-						{ObjectMeta: metav1.ObjectMeta{Name: "template1"}},
-						{ObjectMeta: metav1.ObjectMeta{Name: "template2"}},
+						{Name: "template1"},
+						{Name: "template2"},
 					},
 				}
 
@@ -3756,7 +3712,7 @@ var _ = Describe("api/v1beta1", func() {
 					CommonBootImageNamespace:    new("boot-ns"),
 					EnableCommonBootImageImport: new(false),
 					DataImportCronTemplates: []hcov1.DataImportCronTemplate{
-						{ObjectMeta: metav1.ObjectMeta{Name: "tmpl1"}},
+						{Name: "tmpl1"},
 					},
 					InstancetypeConfig: &kubevirtv1.InstancetypeConfiguration{},
 					CommonInstancetypesDeployment: &kubevirtv1.CommonInstancetypesDeployment{
@@ -3820,8 +3776,8 @@ var _ = Describe("api/v1beta1", func() {
 			It("should convert DataImportCronTemplates", func() {
 				v1beta1Spec := HyperConvergedSpec{
 					DataImportCronTemplates: []hcov1.DataImportCronTemplate{
-						{ObjectMeta: metav1.ObjectMeta{Name: "template1"}},
-						{ObjectMeta: metav1.ObjectMeta{Name: "template2"}},
+						{Name: "template1"},
+						{Name: "template2"},
 					},
 				}
 
@@ -3873,7 +3829,7 @@ var _ = Describe("api/v1beta1", func() {
 					CommonBootImageNamespace:    new("boot-ns"),
 					EnableCommonBootImageImport: new(false),
 					DataImportCronTemplates: []hcov1.DataImportCronTemplate{
-						{ObjectMeta: metav1.ObjectMeta{Name: "tmpl1"}},
+						{Name: "tmpl1"},
 					},
 					InstancetypeConfig: &kubevirtv1.InstancetypeConfiguration{},
 					CommonInstancetypesDeployment: &kubevirtv1.CommonInstancetypesDeployment{
@@ -3901,7 +3857,7 @@ var _ = Describe("api/v1beta1", func() {
 					CommonBootImageNamespace:    new("boot-ns"),
 					EnableCommonBootImageImport: new(true),
 					DataImportCronTemplates: []hcov1.DataImportCronTemplate{
-						{ObjectMeta: metav1.ObjectMeta{Name: "tmpl1"}},
+						{Name: "tmpl1"},
 					},
 					InstancetypeConfig: &kubevirtv1.InstancetypeConfiguration{},
 					CommonInstancetypesDeployment: &kubevirtv1.CommonInstancetypesDeployment{
@@ -3930,7 +3886,7 @@ var _ = Describe("api/v1beta1", func() {
 					CommonBootImageNamespace:    new("boot-ns"),
 					EnableCommonBootImageImport: new(true),
 					DataImportCronTemplates: []hcov1.DataImportCronTemplate{
-						{ObjectMeta: metav1.ObjectMeta{Name: "tmpl1"}},
+						{Name: "tmpl1"},
 					},
 					InstancetypeConfig: &kubevirtv1.InstancetypeConfiguration{},
 					CommonInstancetypesDeployment: &kubevirtv1.CommonInstancetypesDeployment{
@@ -4919,14 +4875,10 @@ func getV1HC() *hcov1.HyperConverged {
 	Expect(hcov1.AddToScheme(defaultScheme)).To(Succeed())
 	Expect(hcov1.RegisterDefaults(defaultScheme)).To(Succeed())
 	defaultHco := &hcov1.HyperConverged{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: hcov1.APIVersion,
-			Kind:       "HyperConverged",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "kubevirt-hyperconverged",
-			Namespace: "kubevirt-hyperconverged",
-		}}
+		APIVersion: hcov1.APIVersion,
+		Kind:       "HyperConverged",
+		Name:       "kubevirt-hyperconverged",
+		Namespace:  "kubevirt-hyperconverged"}
 	defaultScheme.Default(defaultHco)
 	return defaultHco
 }
@@ -4938,14 +4890,10 @@ func getV1Beta1HC() *HyperConverged {
 	Expect(AddToScheme(defaultScheme)).To(Succeed())
 	Expect(RegisterDefaults(defaultScheme)).To(Succeed())
 	defaultHco := &HyperConverged{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: APIVersion,
-			Kind:       "HyperConverged",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "kubevirt-hyperconverged",
-			Namespace: "kubevirt-hyperconverged",
-		}}
+		APIVersion: APIVersion,
+		Kind:       "HyperConverged",
+		Name:       "kubevirt-hyperconverged",
+		Namespace:  "kubevirt-hyperconverged"}
 	defaultScheme.Default(defaultHco)
 	return defaultHco
 }
