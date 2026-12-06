@@ -8,7 +8,6 @@ import (
 	. "github.com/onsi/gomega"
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -46,12 +45,10 @@ var _ = Describe("Test general utilities", func() {
 		const appName = "appName"
 
 		pod := &corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "testPod",
-				Namespace: "test-namespace",
-				Labels: map[string]string{
-					AppLabel: appName,
-				},
+			Name:      "testPod",
+			Namespace: "test-namespace",
+			Labels: map[string]string{
+				AppLabel: appName,
 			},
 		}
 

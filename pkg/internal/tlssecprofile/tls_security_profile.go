@@ -34,11 +34,9 @@ func GetTLSSecurityProfile(fromHC *openshiftconfigv1.TLSSecurityProfile) *opensh
 		logf.Log.WithName("tls-security-profile-logger").Info(`WARNING: The provided TLS Security Profile is  wrong: the type is "Custom", but the custom field is not set`)
 		intermediateProfile := openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType]
 		profile.Custom = &openshiftconfigv1.CustomTLSProfile{
-			TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-				Ciphers:       slices.Clone(intermediateProfile.Ciphers),
-				Groups:        slices.Clone(intermediateProfile.Groups),
-				MinTLSVersion: intermediateProfile.MinTLSVersion,
-			},
+			Ciphers:       slices.Clone(intermediateProfile.Ciphers),
+			Groups:        slices.Clone(intermediateProfile.Groups),
+			MinTLSVersion: intermediateProfile.MinTLSVersion,
 		}
 	}
 
@@ -198,11 +196,9 @@ func validateAPIServerTLSSecurityProfile(apiServerTLSSecurityProfile *openshiftc
 	validatedAPIServerTLSSecurityProfile := &openshiftconfigv1.TLSSecurityProfile{
 		Type: openshiftconfigv1.TLSProfileCustomType,
 		Custom: &openshiftconfigv1.CustomTLSProfile{
-			TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-				Ciphers:       slices.Clone(intermediateProfile.Ciphers),
-				Groups:        slices.Clone(intermediateProfile.Groups),
-				MinTLSVersion: intermediateProfile.MinTLSVersion,
-			},
+			Ciphers:       slices.Clone(intermediateProfile.Ciphers),
+			Groups:        slices.Clone(intermediateProfile.Groups),
+			MinTLSVersion: intermediateProfile.MinTLSVersion,
 		},
 	}
 
@@ -212,11 +208,9 @@ func validateAPIServerTLSSecurityProfile(apiServerTLSSecurityProfile *openshiftc
 	}
 
 	validatedAPIServerTLSSecurityProfile.Custom = &openshiftconfigv1.CustomTLSProfile{
-		TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-			MinTLSVersion: apiServerTLSSecurityProfile.Custom.MinTLSVersion,
-			Ciphers:       filterAndValidateCiphers(apiServerTLSSecurityProfile.Custom.Ciphers, logger),
-			Groups:        filterAndValidateGroups(apiServerTLSSecurityProfile.Custom.Groups, logger),
-		},
+		MinTLSVersion: apiServerTLSSecurityProfile.Custom.MinTLSVersion,
+		Ciphers:       filterAndValidateCiphers(apiServerTLSSecurityProfile.Custom.Ciphers, logger),
+		Groups:        filterAndValidateGroups(apiServerTLSSecurityProfile.Custom.Groups, logger),
 	}
 
 	return validatedAPIServerTLSSecurityProfile

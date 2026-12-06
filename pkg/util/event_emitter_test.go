@@ -31,8 +31,8 @@ var _ = Describe("", func() {
 
 		It("should not update pod if the pod not found", func() {
 			justACmForTest := &corev1.ConfigMap{
-				TypeMeta:   metav1.TypeMeta{Kind: "ConfigMap", APIVersion: "v1"},
-				ObjectMeta: metav1.ObjectMeta{Name: "justACmForTest", Namespace: namespace},
+				Kind: "ConfigMap", APIVersion: "v1",
+				Name: "justACmForTest", Namespace: namespace,
 			}
 
 			ee.Init(nil, nil, recorder)
@@ -75,20 +75,16 @@ var _ = Describe("", func() {
 			}
 
 			pod := &corev1.Pod{
-				TypeMeta: metav1.TypeMeta{
-					Kind:       "Pod",
-					APIVersion: "v1",
-				},
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      podName,
-					Namespace: namespace,
-					OwnerReferences: []metav1.OwnerReference{
-						{
-							APIVersion: "apps/v1",
-							Kind:       "ReplicaSet",
-							Name:       rsName,
-							Controller: new(true),
-						},
+				Kind:       "Pod",
+				APIVersion: "v1",
+				Name:       podName,
+				Namespace:  namespace,
+				OwnerReferences: []metav1.OwnerReference{
+					{
+						APIVersion: "apps/v1",
+						Kind:       "ReplicaSet",
+						Name:       rsName,
+						Controller: new(true),
 					},
 				},
 			}
@@ -108,11 +104,9 @@ var _ = Describe("", func() {
 			}
 
 			hc := &v1beta1.HyperConverged{
-				TypeMeta: metav1.TypeMeta{Kind: "HyperConverged", APIVersion: "v1"},
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      HyperConvergedName,
-					Namespace: namespace,
-				},
+				Kind: "HyperConverged", APIVersion: "v1",
+				Name:      HyperConvergedName,
+				Namespace: namespace,
 			}
 
 			ee.EmitEvent(hc, corev1.EventTypeNormal, "justTesting", "this is a test message")

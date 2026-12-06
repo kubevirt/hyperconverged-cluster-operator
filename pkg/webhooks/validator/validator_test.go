@@ -233,7 +233,7 @@ var _ = Describe("v1 webhooks validator", func() {
 				dryRun = false
 
 				image1 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image1"},
+					Name: "image1",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "1 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -248,7 +248,7 @@ var _ = Describe("v1 webhooks validator", func() {
 				}
 
 				image2 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image2"},
+					Name: "image2",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "2 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -263,7 +263,7 @@ var _ = Describe("v1 webhooks validator", func() {
 				}
 
 				image3 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image3"},
+					Name: "image3",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "3 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -278,7 +278,7 @@ var _ = Describe("v1 webhooks validator", func() {
 				}
 
 				image4 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image4"},
+					Name: "image4",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "4 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -366,10 +366,8 @@ var _ = Describe("v1 webhooks validator", func() {
 			updateTLSSecurityProfile := func(minTLSVersion openshiftconfigv1.TLSProtocolVersion, ciphers []string) admission.Response {
 				cr.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: minTLSVersion,
-							Ciphers:       ciphers,
-						},
+						MinTLSVersion: minTLSVersion,
+						Ciphers:       ciphers,
 					},
 				}
 
@@ -1155,10 +1153,8 @@ var _ = Describe("v1 webhooks validator", func() {
 				},
 				Entry("certConfig.ca.duration is too short",
 					hcov1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: hcov1.HyperConvergedSpec{
 							Security: hcov1.SecurityConfig{
 								CertConfig: hcov1.HyperConvergedCertConfig{
@@ -1177,10 +1173,8 @@ var _ = Describe("v1 webhooks validator", func() {
 					"spec.certConfig.ca.duration: value is too small"),
 				Entry("certConfig.ca.renewBefore is too short",
 					hcov1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: hcov1.HyperConvergedSpec{
 							Security: hcov1.SecurityConfig{
 								CertConfig: hcov1.HyperConvergedCertConfig{
@@ -1199,10 +1193,8 @@ var _ = Describe("v1 webhooks validator", func() {
 					"spec.certConfig.ca.renewBefore: value is too small"),
 				Entry("certConfig.server.duration is too short",
 					hcov1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: hcov1.HyperConvergedSpec{
 							Security: hcov1.SecurityConfig{
 								CertConfig: hcov1.HyperConvergedCertConfig{
@@ -1221,10 +1213,8 @@ var _ = Describe("v1 webhooks validator", func() {
 					"spec.certConfig.server.duration: value is too small"),
 				Entry("certConfig.server.renewBefore is too short",
 					hcov1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: hcov1.HyperConvergedSpec{
 							Security: hcov1.SecurityConfig{
 								CertConfig: hcov1.HyperConvergedCertConfig{
@@ -1243,10 +1233,8 @@ var _ = Describe("v1 webhooks validator", func() {
 					"spec.certConfig.server.renewBefore: value is too small"),
 				Entry("ca: duration is smaller than renewBefore",
 					hcov1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: hcov1.HyperConvergedSpec{
 							Security: hcov1.SecurityConfig{
 								CertConfig: hcov1.HyperConvergedCertConfig{
@@ -1265,10 +1253,8 @@ var _ = Describe("v1 webhooks validator", func() {
 					"spec.certConfig.ca: duration is smaller than renewBefore"),
 				Entry("server: duration is smaller than renewBefore",
 					hcov1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: hcov1.HyperConvergedSpec{
 							Security: hcov1.SecurityConfig{
 								CertConfig: hcov1.HyperConvergedCertConfig{
@@ -1287,10 +1273,8 @@ var _ = Describe("v1 webhooks validator", func() {
 					"spec.certConfig.server: duration is smaller than renewBefore"),
 				Entry("ca.duration is smaller than server.duration",
 					hcov1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: hcov1.HyperConvergedSpec{
 							Security: hcov1.SecurityConfig{
 								CertConfig: hcov1.HyperConvergedCertConfig{
@@ -1328,10 +1312,8 @@ var _ = Describe("v1 webhooks validator", func() {
 
 				newHco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: minTLSVersion,
-							Ciphers:       ciphers,
-						},
+						MinTLSVersion: minTLSVersion,
+						Ciphers:       ciphers,
 					},
 				}
 
@@ -1623,10 +1605,8 @@ var _ = Describe("v1 webhooks validator", func() {
 
 				cr.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 					{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								util.DataImportCronEnabledAnnotation: "a-non-boolean-value",
-							},
+						Annotations: map[string]string{
+							util.DataImportCronEnabledAnnotation: "a-non-boolean-value",
 						},
 					},
 				}
