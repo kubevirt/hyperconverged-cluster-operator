@@ -1891,4 +1891,33 @@ var _ = Describe("Upgrade Mode", func() {
 				hc.Spec.FeatureGates.Disable(containerPathVolumesFG)
 			}, true),
 	)
+
+	const incrementalBackupFG = "incrementalBackup"
+	DescribeTable("modify the incrementalBackup feature gate default", func(modify func(hc *hcov1.HyperConverged), wasChanged bool) {
+		resources := expected.toArray()
+		UpdateVersion(&expected.hco.Status, hcoVersionName, "1.19.5")
+		modify(expected.hco)
+
+		cl := commontestutils.InitClient(resources)
+
+		foundHC, r, requeue := doReconcile(cl, expected.hco, nil)
+		Expect(requeue).To(BeTrue())
+		Expect(foundHC.Spec.FeatureGates.IsEnabled(incrementalBackupFG)).To(BeTrue())
+
+		foundHC, _, requeue = doReconcile(cl, expected.hco, r)
+		Expect(requeue).To(Equal(wasChanged))
+
+		Expect(foundHC.Spec.FeatureGates.IsEnabled(incrementalBackupFG)).To(BeTrue())
+	},
+		Entry("when the FG is not set (default, already enabled), should not change",
+			func(_ *hcov1.HyperConverged) {}, false),
+		Entry("when the FG is explicitly enabled, should not change",
+			func(hc *hcov1.HyperConverged) {
+				hc.Spec.FeatureGates.Enable(incrementalBackupFG)
+			}, false),
+		Entry("when the FG is explicitly disabled, should enable it",
+			func(hc *hcov1.HyperConverged) {
+				hc.Spec.FeatureGates.Disable(incrementalBackupFG)
+			}, true),
+	)
 })

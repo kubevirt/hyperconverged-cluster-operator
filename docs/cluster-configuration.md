@@ -215,23 +215,29 @@ tracking.
 **Graduation Status**: Alpha
 
 ### incrementalBackup Feature Gate
-Add the `incrementalBackup` feature gate in order to enable changed block
-tracking and incremental backups using QEMU capabilities in KubeVirt.
+The `incrementalBackup` feature gate enables full and incremental backups in
+KubeVirt.
 
-Enabling changed block tracking is mandatory for performing storage-agnostic
-backups and incremental backups.
+Backups also require the [utilityVolumes](#utilityvolumes-feature-gate) feature
+gate. Disabling `utilityVolumes` while `incrementalBackup` is enabled is
+rejected.
 
-When enabled, this also enables the `UtilityVolumes` feature gate in the
-KubeVirt CR, which allows utility volumes to be mounted to the VMI
-virt-launcher pod without having a matching disk in the domain. This is
-required to collect the backup output or to store changes performed during
-the backup operation, depending on the backup mode.
+**Default**: `Enabled`
 
-**Note**: This feature is in Developer Preview.
+**Graduation Status**: Beta
 
-**Default**: `Disabled`
+### utilityVolumes Feature Gate
+The `utilityVolumes` feature gate allows KubeVirt to attach volumes to a running
+virtual machine without exposing them to the guest operating system as disks.
 
-**Graduation Status**: Alpha
+**Warning**: The following features depend on `utilityVolumes` to function and
+disabling this feature gate stops them from working:
+- [Backups](#incrementalbackup-feature-gate), both full and incremental.
+- Memory dumps (`virtctl memory-dump`).
+
+**Default**: `Enabled`
+
+**Graduation Status**: Beta
 
 ### declarativeVMState Feature Gate
 Add the `declarativeVMState` feature gate in order to enable the declarative

@@ -78,6 +78,24 @@ func convert_v1beta1_FeatureGates_To_v1(in *HyperConvergedFeatureGates, out *hco
 		}
 	}
 
+	// converting the IncrementalBackup v1beta1 beta feature gate to v1
+	v1Idx = out.Index("incrementalBackup")
+	v1Found = v1Idx >= 0
+	if in.IncrementalBackup == nil {
+		if v1Found {
+			*out = slices.Delete(*out, v1Idx, v1Idx+1)
+		}
+	} else {
+		v1Enabled = v1Found && ((*out)[v1Idx].State == nil || *((*out)[v1Idx].State) == "Enabled")
+		if (!v1Found && !*in.IncrementalBackup) || (v1Found && v1Enabled != *in.IncrementalBackup) {
+			if *in.IncrementalBackup {
+				out.Enable("incrementalBackup")
+			} else {
+				out.Disable("incrementalBackup")
+			}
+		}
+	}
+
 	// converting the AlignCPUs v1beta1 alpha feature gate to v1
 	v1Idx = out.Index("alignCPUs")
 	v1Found = v1Idx >= 0
@@ -110,24 +128,6 @@ func convert_v1beta1_FeatureGates_To_v1(in *HyperConvergedFeatureGates, out *hco
 				out.Enable("downwardMetrics")
 			} else {
 				out.Disable("downwardMetrics")
-			}
-		}
-	}
-
-	// converting the IncrementalBackup v1beta1 alpha feature gate to v1
-	v1Idx = out.Index("incrementalBackup")
-	v1Found = v1Idx >= 0
-	if in.IncrementalBackup == nil {
-		if v1Found {
-			*out = slices.Delete(*out, v1Idx, v1Idx+1)
-		}
-	} else {
-		v1Enabled = v1Found && ((*out)[v1Idx].State == nil || *((*out)[v1Idx].State) == "Enabled")
-		if (!v1Found && *in.IncrementalBackup) || (v1Found && v1Enabled != *in.IncrementalBackup) {
-			if *in.IncrementalBackup {
-				out.Enable("incrementalBackup")
-			} else {
-				out.Disable("incrementalBackup")
 			}
 		}
 	}
@@ -167,14 +167,14 @@ func convert_v1_FeatureGates_To_v1beta1(in hcofg.HyperConvergedFeatureGates, out
 	// converting the declarativeHotplugVolumes v1 beta feature gate to v1beta1
 	out.DeclarativeHotplugVolumes = new(in.IsEnabled("declarativeHotplugVolumes"))
 
+	// converting the incrementalBackup v1 beta feature gate to v1beta1
+	out.IncrementalBackup = new(in.IsEnabled("incrementalBackup"))
+
 	// converting the alignCPUs v1 alpha feature gate to v1beta1
 	out.AlignCPUs = new(in.IsEnabled("alignCPUs"))
 
 	// converting the downwardMetrics v1 alpha feature gate to v1beta1
 	out.DownwardMetrics = new(in.IsEnabled("downwardMetrics"))
-
-	// converting the incrementalBackup v1 alpha feature gate to v1beta1
-	out.IncrementalBackup = new(in.IsEnabled("incrementalBackup"))
 
 	// converting the objectGraph v1 alpha feature gate to v1beta1
 	out.ObjectGraph = new(in.IsEnabled("objectGraph"))

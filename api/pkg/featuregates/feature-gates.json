@@ -20,6 +20,11 @@
     "description": "Publish KubeVirt metrics, alerts, and recording rules. This is enabled by default. Disable this feature gate to stop publishing them. This feature is in Tech Preview."
   },
   {
+    "name": "incrementalBackup",
+    "phase": "beta",
+    "description": "IncrementalBackup enables full and incremental backups in KubeVirt."
+  },
+  {
     "name": "observeVMStat",
     "phase": "beta",
     "description": "Allow collection of detailed per-virtual-machine metrics, such as CPU, memory, network, and storage usage. Enable them in observability allowed metrics config to publish them. This feature is in Tech Preview."
@@ -33,6 +38,11 @@
     "name": "template",
     "phase": "beta",
     "description": "VirtualMachine Templates provide a native, in-cluster VM templating for KubeVirt. They allow you to define reusable VM blueprints with parameterized values that can be processed to create virtual machine. the \"template\" feature gate enables this feature. Note: this feature is in Tech Preview."
+  },
+  {
+    "name": "utilityVolumes",
+    "phase": "beta",
+    "description": "UtilityVolumes enables hot-plugging utility volumes directly into the virt-launcher pod, without a matching disk in the domain. Incremental backups and memory dumps require this feature gate."
   },
   {
     "name": "vsock",
@@ -78,11 +88,6 @@
     "name": "hostDevicesWithDRA",
     "phase": "alpha",
     "description": "HostDevicesWithDRA allows users to attach DRA-provisioned host devices to VMIs through spec.domain.devices.hostDevices. A DRA driver must already be installed and configured to provision the devices. CPU, GPU and network DRA are controlled independently by their respective feature gates. Note: this feature is in Developer Preview."
-  },
-  {
-    "name": "incrementalBackup",
-    "phase": "alpha",
-    "description": "IncrementalBackup enables changed block tracking backups and incremental backups using QEMU capabilities in KubeVirt. When enabled, this also enables the UtilityVolumes feature gate in the KubeVirt CR. Note: This feature is in Developer Preview."
   },
   {
     "name": "mDevVGPULiveMigration",

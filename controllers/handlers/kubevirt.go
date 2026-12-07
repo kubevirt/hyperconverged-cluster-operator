@@ -162,9 +162,11 @@ var (
 	kvExposedBetaFGs = []string{
 		kvContainerPathVolumes,
 		kvDecentralizedLiveMigration,
+		kvIncrementalBackup,
 		kvTemplateFG,
 		kvRebootPolicyFG,
 		kvVSOCKFG,
+		kvUtilityVolumes,
 	}
 
 	// these FGs are disabled by default, but exposed in the HyperConverged CR and may be switched on
@@ -1005,12 +1007,6 @@ func getExposedFGs(featureGates hcofg.HyperConvergedFeatureGates) []string {
 		if featureGates.IsEnabled(alphaFG) {
 			fgs = append(fgs, alphaFG)
 		}
-	}
-
-	// the incrementalBackup FG exposes two KV FGs, and so it can't be part of the loop above
-	if featureGates.IsEnabled("incrementalBackup") {
-		fgs = append(fgs, kvIncrementalBackup)
-		fgs = append(fgs, kvUtilityVolumes)
 	}
 
 	// observeVMStat does more than expose a KubeVirt gate, so the HCO name
