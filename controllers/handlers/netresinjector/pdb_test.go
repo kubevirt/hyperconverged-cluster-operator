@@ -7,12 +7,14 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	policyv1 "k8s.io/api/policy/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/commontestutils"
+	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/nodeinfo"
 	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
 )
 
@@ -26,6 +28,12 @@ var _ = Describe("Network Resources Injector PodDisruptionBudget", func() {
 	BeforeEach(func() {
 		hco = commontestutils.NewHco()
 		req = commontestutils.NewReq(hco)
+
+		origIsInfraHA := nodeinfo.IsInfrastructureHighlyAvailable
+		nodeinfo.IsInfrastructureHighlyAvailable = func() bool { return true }
+		DeferCleanup(func() {
+			nodeinfo.IsInfrastructureHighlyAvailable = origIsInfraHA
+		})
 	})
 
 	Context("newPDB", func() {
@@ -58,6 +66,44 @@ var _ = Describe("Network Resources Injector PodDisruptionBudget", func() {
 			Expect(cl.List(context.Background(), foundPDBs)).To(Succeed())
 			Expect(foundPDBs.Items).To(HaveLen(1))
 			Expect(foundPDBs.Items[0].Name).To(Equal(deploymentName + "-pdb"))
+		})
+	})
+
+	Context("single-node cluster", func() {
+		BeforeEach(func() {
+			nodeinfo.IsInfrastructureHighlyAvailable = func() bool { return false }
+		})
+
+		It("should not create the PDB", func() {
+			cl = commontestutils.InitClient([]client.Object{hco})
+
+			handler := NewPDBHandler(cl, commontestutils.GetScheme())
+			res := handler.Ensure(req)
+
+			Expect(res.Err).ToNot(HaveOccurred())
+			Expect(res.Created).To(BeFalse())
+			Expect(res.Deleted).To(BeFalse())
+
+			foundPDBs := &policyv1.PodDisruptionBudgetList{}
+			Expect(cl.List(context.Background(), foundPDBs)).To(Succeed())
+			Expect(foundPDBs.Items).To(BeEmpty())
+		})
+
+		It("should delete an existing PDB", func() {
+			pdb := newPDB()
+			pdb.Namespace = hco.Namespace
+			cl = commontestutils.InitClient([]client.Object{hco, pdb})
+
+			handler := NewPDBHandler(cl, commontestutils.GetScheme())
+			res := handler.Ensure(req)
+
+			Expect(res.Err).ToNot(HaveOccurred())
+			Expect(res.Deleted).To(BeTrue())
+
+			Expect(cl.Get(
+				context.Background(),
+				client.ObjectKey{Name: deploymentName + "-pdb", Namespace: hco.Namespace}, &policyv1.PodDisruptionBudget{})).
+				To(MatchError(apierrors.IsNotFound, "expected to not be found"))
 		})
 	})
 
