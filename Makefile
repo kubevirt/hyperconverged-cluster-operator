@@ -322,7 +322,7 @@ lint-metrics:
 	./hack/prom_metric_linter.sh --operator-name="kubevirt" --sub-operator-name="hco"
 
 lint-monitoring:
-	go install github.com/kubevirt/monitoring/monitoringlinter/cmd/monitoringlinter@a697c0c
+	go install github.com/kubevirt/monitoring/monitoringlinter/cmd/monitoringlinter@ee6449c
 	monitoringlinter ./api/... ./pkg/... ./controllers/...
 
 go-fix:
