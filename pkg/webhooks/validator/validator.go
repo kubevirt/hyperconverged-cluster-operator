@@ -217,6 +217,10 @@ func (wh *WebhookHandler) validateCreateHyperConverged(hc *hcov1.HyperConverged)
 		return warnings, err
 	}
 	err = validateNVIDIAAIE(hc, nil, wh.aieAvailable)
+	if err != nil {
+		return warnings, err
+	}
+	err = validateIncrementalBackup(hc)
 	return warnings, err
 }
 
@@ -236,6 +240,10 @@ func (wh *WebhookHandler) validateUpdateHyperConverged(hc, oldHC *hcov1.HyperCon
 		return warnings, err
 	}
 	err = validateNVIDIAAIE(hc, oldHC, wh.aieAvailable)
+	if err != nil {
+		return warnings, err
+	}
+	err = validateIncrementalBackup(hc)
 	return warnings, err
 }
 

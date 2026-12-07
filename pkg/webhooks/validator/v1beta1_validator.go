@@ -115,6 +115,10 @@ func (wh *WebhookV1Beta1Handler) ValidateCreate(_ context.Context, logger logr.L
 		return warnings, err
 	}
 
+	if err = validateIncrementalBackup(v1hc); err != nil {
+		return warnings, err
+	}
+
 	if _, err = handlers.NewKubeVirt(v1hc); err != nil {
 		return warnings, err
 	}
@@ -165,6 +169,10 @@ func (wh *WebhookV1Beta1Handler) ValidateUpdate(ctx context.Context, logger logr
 	}
 	err = validateNVIDIAAIE(v1hc, previous, wh.aieAvailable)
 	if err != nil {
+		return warnings, err
+	}
+
+	if err = validateIncrementalBackup(v1hc); err != nil {
 		return warnings, err
 	}
 
