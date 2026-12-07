@@ -24,9 +24,7 @@ var _ = BeforeSuite(func(ctx context.Context) {
 	cli := tests.GetK8sClientSet()
 
 	ns := &v1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: tests.TestNamespace,
-		},
+		Name: tests.TestNamespace,
 	}
 
 	opt := metav1.CreateOptions{}

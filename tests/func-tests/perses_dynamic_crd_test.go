@@ -10,7 +10,6 @@ import (
 	. "github.com/onsi/gomega"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -104,9 +103,7 @@ func applyCRDFromBytes(ctx context.Context, cli client.Client, data []byte) erro
 // deleteCRD deletes the CRD by name, ignoring NotFound errors.
 func deleteCRD(ctx context.Context, cli client.Client, name string) error {
 	crd := &apiextensionsv1.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: name,
-		},
+		Name: name,
 	}
 	if err := cli.Delete(ctx, crd); err != nil && !apierrors.IsNotFound(err) {
 		return err

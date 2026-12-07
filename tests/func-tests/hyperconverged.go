@@ -10,7 +10,6 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -41,10 +40,8 @@ func GetHCO(ctx context.Context, cli client.Client) (*hcov1.HyperConverged, erro
 // GetHCOv1beta1 reads the HCO CR from the APIServer with a DynamicClient
 func GetHCOv1beta1(ctx context.Context, cli client.Client) (*hcov1beta1.HyperConverged, error) {
 	hco := &hcov1beta1.HyperConverged{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      hcoutil.HyperConvergedName,
-			Namespace: InstallNamespace,
-		},
+		Name:      hcoutil.HyperConvergedName,
+		Namespace: InstallNamespace,
 	}
 
 	err := cli.Get(ctx, client.ObjectKeyFromObject(hco), hco)
@@ -269,9 +266,7 @@ func DisableFG(ctx context.Context, cli client.Client, fgName string) error {
 
 func HCOWithNameOnly() *hcov1.HyperConverged {
 	return &hcov1.HyperConverged{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      hcoutil.HyperConvergedName,
-			Namespace: InstallNamespace,
-		},
+		Name:      hcoutil.HyperConvergedName,
+		Namespace: InstallNamespace,
 	}
 }

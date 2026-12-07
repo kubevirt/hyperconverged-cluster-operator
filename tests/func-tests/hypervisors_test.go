@@ -6,7 +6,6 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	kubevirtcorev1 "kubevirt.io/api/core/v1"
@@ -41,10 +40,8 @@ var _ = Describe("Hypervisors configuration", Label("Hypervisors"), func() {
 
 	getKubeVirt := func(ctx context.Context, g Gomega, cli client.Client) *kubevirtcorev1.KubeVirt {
 		kv := &kubevirtcorev1.KubeVirt{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "kubevirt-kubevirt-hyperconverged",
-				Namespace: tests.InstallNamespace,
-			},
+			Name:      "kubevirt-kubevirt-hyperconverged",
+			Namespace: tests.InstallNamespace,
 		}
 		g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(kv), kv)).To(Succeed())
 		return kv

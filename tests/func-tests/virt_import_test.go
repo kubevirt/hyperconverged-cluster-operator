@@ -308,7 +308,7 @@ func nameAndNS(name, namespace string) metav1.ObjectMeta {
 // has to get the finalizer of the controller.
 func newVirtImportCR() *virtimportv1alpha1.VirtualMachineImport {
 	return &virtimportv1alpha1.VirtualMachineImport{
-		ObjectMeta: metav1.ObjectMeta{Name: virtImportImportName, Namespace: tests.InstallNamespace},
+		Name: virtImportImportName, Namespace: tests.InstallNamespace,
 		Spec: virtimportv1alpha1.VirtualMachineImportSpec{
 			Source: virtimportv1alpha1.VirtualMachineImportSource{
 				Registry: &virtimportv1alpha1.VirtualMachineImportRegistrySource{

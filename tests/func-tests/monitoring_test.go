@@ -132,10 +132,8 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 		patch := client.RawPatch(types.JSONPatchType, []byte(jsonPatch))
 
 		kv := &kubevirtcorev1.KubeVirt{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "kubevirt-kubevirt-hyperconverged",
-				Namespace: tests.InstallNamespace,
-			},
+			Name:      "kubevirt-kubevirt-hyperconverged",
+			Namespace: tests.InstallNamespace,
 		}
 
 		Eventually(cli.Patch).
@@ -234,10 +232,8 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 
 		By("Creating a VM with a deprecated machine type")
 		vm := &kubevirtcorev1.VirtualMachine{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "deprecated-vm",
-				Namespace: tests.TestNamespace,
-			},
+			Name:      "deprecated-vm",
+			Namespace: tests.TestNamespace,
 			Spec: kubevirtcorev1.VirtualMachineSpec{
 				RunStrategy: new(kubevirtcorev1.RunStrategyAlways),
 				Template: &kubevirtcorev1.VirtualMachineInstanceTemplateSpec{
@@ -346,10 +342,8 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			patchConfigure := client.RawPatch(types.MergePatchType, []byte(mergePatchConfigure))
 
 			descheduler := &deschedulerv1.KubeDescheduler{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      hcoutil.DeschedulerCRName,
-					Namespace: hcoutil.DeschedulerNamespace,
-				},
+				Name:      hcoutil.DeschedulerCRName,
+				Namespace: hcoutil.DeschedulerNamespace,
 			}
 
 			By("Misconfiguring the descheduler")
@@ -486,10 +480,8 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			kvStatusPatch := []byte(`{"status":{"conditions":[{"type":"Degraded","status":"True","reason":"TestDegradation","message":"Degraded by e2e test","lastTransitionTime":"` + time.Now().UTC().Format(time.RFC3339) + `"}]}}`)
 
 			kv := &kubevirtcorev1.KubeVirt{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "kubevirt-kubevirt-hyperconverged",
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      "kubevirt-kubevirt-hyperconverged",
+				Namespace: tests.InstallNamespace,
 			}
 			Eventually(func(ctx context.Context) error {
 				return cli.Status().Patch(ctx, kv, client.RawPatch(types.MergePatchType, kvStatusPatch))

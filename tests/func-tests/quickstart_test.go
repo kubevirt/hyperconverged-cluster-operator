@@ -7,7 +7,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	consolev1 "github.com/openshift/api/console/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -42,9 +41,7 @@ var _ = Describe("[rfe_id:5882][crit:high][vendor:cnv-qe@redhat.com][level:syste
 		for _, qs := range items {
 			// use a fresh object for each loop. get requests only override non-empty fields
 			cqs := &consolev1.ConsoleQuickStart{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: qs.Name,
-				},
+				Name: qs.Name,
 			}
 
 			Expect(cli.Get(ctx, client.ObjectKeyFromObject(cqs), cqs)).To(Succeed())

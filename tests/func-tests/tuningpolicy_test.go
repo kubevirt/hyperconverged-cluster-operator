@@ -6,7 +6,6 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	kvv1 "kubevirt.io/api/core/v1"
@@ -60,10 +59,8 @@ var _ = Describe("Check that the TuningPolicy annotation is configuring the KV o
 func checkTuningPolicy(ctx context.Context, cli client.Client, expected kvv1.TokenBucketRateLimiter) {
 	Eventually(func(g Gomega, ctx context.Context) {
 		kv := &kvv1.KubeVirt{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "kubevirt-kubevirt-hyperconverged",
-				Namespace: tests.InstallNamespace,
-			},
+			Name:      "kubevirt-kubevirt-hyperconverged",
+			Namespace: tests.InstallNamespace,
 		}
 
 		Expect(cli.Get(ctx, client.ObjectKeyFromObject(kv), kv)).To(Succeed())

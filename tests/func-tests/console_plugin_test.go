@@ -11,7 +11,6 @@ import (
 	consolev1 "github.com/openshift/api/console/v1"
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -54,9 +53,7 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 
 	It("console should reach kubevirt-plugin manifests", func(ctx context.Context) {
 		kubevirtPlugin := &consolev1.ConsolePlugin{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: expectedKubevirtConsolePluginName,
-			},
+			Name: expectedKubevirtConsolePluginName,
 		}
 
 		Expect(cli.Get(ctx, client.ObjectKeyFromObject(kubevirtPlugin), kubevirtPlugin)).To(Succeed())
@@ -110,10 +107,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 
 		Eventually(func(g Gomega, ctx context.Context) {
 			consoleUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIPlugin),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIPlugin),
+				Namespace: tests.InstallNamespace,
 			}
 
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(consoleUIDeployment), consoleUIDeployment)).To(Succeed())
@@ -126,10 +121,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 
 		Eventually(func(g Gomega, ctx context.Context) {
 			proxyUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIProxy),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIProxy),
+				Namespace: tests.InstallNamespace,
 			}
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(proxyUIDeployment), proxyUIDeployment)).To(Succeed())
 			g.Expect(proxyUIDeployment.Spec.Template.Spec.NodeSelector).To(Equal(expectedNodeSelector))
@@ -144,10 +137,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 
 		Eventually(func(g Gomega, ctx context.Context) {
 			consoleUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIPlugin),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIPlugin),
+				Namespace: tests.InstallNamespace,
 			}
 
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(consoleUIDeployment), consoleUIDeployment)).To(Succeed())
@@ -159,10 +150,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 
 		Eventually(func(g Gomega, ctx context.Context) {
 			proxyUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIProxy),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIProxy),
+				Namespace: tests.InstallNamespace,
 			}
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(proxyUIDeployment), proxyUIDeployment)).To(Succeed())
 			g.Expect(proxyUIDeployment.Spec.Template.Spec.NodeSelector).To(BeEmpty())
@@ -175,10 +164,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 	It("console-plugin and apiserver-proxy Deployments should have 2 replicas in Highly Available clusters", Label(tests.HighlyAvailableClusterLabel), func(ctx context.Context) {
 		Eventually(func(g Gomega, ctx context.Context) {
 			consoleUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIPlugin),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIPlugin),
+				Namespace: tests.InstallNamespace,
 			}
 
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(consoleUIDeployment), consoleUIDeployment)).To(Succeed())
@@ -191,10 +178,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 
 		Eventually(func(g Gomega, ctx context.Context) {
 			proxyUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIProxy),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIProxy),
+				Namespace: tests.InstallNamespace,
 			}
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(proxyUIDeployment), proxyUIDeployment)).To(Succeed())
 			g.Expect(proxyUIDeployment.Spec.Replicas).To(HaveValue(Equal(int32(2))))
@@ -207,10 +192,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 	It("console-plugin and apiserver-proxy Deployments should have 1 replica in single node clusters", Label(tests.SingleNodeLabel), func(ctx context.Context) {
 		Eventually(func(g Gomega, ctx context.Context) {
 			consoleUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIPlugin),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIPlugin),
+				Namespace: tests.InstallNamespace,
 			}
 
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(consoleUIDeployment), consoleUIDeployment)).To(Succeed())
@@ -223,10 +206,8 @@ var _ = Describe("kubevirt console plugin", Label(tests.OpenshiftLabel, "console
 
 		Eventually(func(g Gomega, ctx context.Context) {
 			proxyUIDeployment := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      string(hcoutil.AppComponentUIProxy),
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      string(hcoutil.AppComponentUIProxy),
+				Namespace: tests.InstallNamespace,
 			}
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(proxyUIDeployment), proxyUIDeployment)).To(Succeed())
 			g.Expect(proxyUIDeployment.Spec.Replicas).To(HaveValue(Equal(int32(1))))

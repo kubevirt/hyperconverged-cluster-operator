@@ -62,12 +62,10 @@ var _ = Describe("AIE launcher admission policy", Label("AIE"), Serial, func() {
 		}).WithContext(ctx).WithTimeout(time.Minute).WithPolling(time.Second).Should(Succeed())
 
 		pod := &corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "aie-policy-test-", Namespace: tests.InstallNamespace,
-				Labels:          map[string]string{kubevirtcorev1.AppLabel: aie.LauncherLabelValue},
-				Annotations:     map[string]string{"user.example/keep": "yes"},
-				OwnerReferences: []metav1.OwnerReference{{APIVersion: "kubevirt.io/v1", Kind: "VirtualMachineInstance", Name: "aie-policy-test", UID: types.UID("aie-policy-test"), Controller: new(true)}},
-			},
+			GenerateName: "aie-policy-test-", Namespace: tests.InstallNamespace,
+			Labels:          map[string]string{kubevirtcorev1.AppLabel: aie.LauncherLabelValue},
+			Annotations:     map[string]string{"user.example/keep": "yes"},
+			OwnerReferences: []metav1.OwnerReference{{APIVersion: "kubevirt.io/v1", Kind: "VirtualMachineInstance", Name: "aie-policy-test", UID: types.UID("aie-policy-test"), Controller: new(true)}},
 			Spec: corev1.PodSpec{
 				InitContainers: []corev1.Container{
 					{Name: "unrelated-init", Image: "registry.k8s.io/pause:3.10"},

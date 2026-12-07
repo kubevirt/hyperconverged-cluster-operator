@@ -39,9 +39,7 @@ var _ = Describe("Check that all the sub-resources have the required labels", La
 
 		By("removing one of the managed labels and wait for it to be added back")
 		cdi := &cdiv1beta1.CDI{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: cdiName,
-			},
+			Name: cdiName,
 		}
 
 		Expect(cli.Get(ctx, client.ObjectKeyFromObject(cdi), cdi)).To(Succeed())
