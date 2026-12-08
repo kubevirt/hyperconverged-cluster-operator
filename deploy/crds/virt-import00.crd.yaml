@@ -4,7 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.22.0
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   name: virtualmachineimports.import.kubevirt.io
 spec:
   group: import.kubevirt.io
