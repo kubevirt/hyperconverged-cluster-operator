@@ -3,7 +3,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.22.0
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   name: virtualmachineimports.import.kubevirt.io
 spec:
   group: import.kubevirt.io
@@ -299,7 +299,7 @@ automountServiceAccountToken: false
 kind: ServiceAccount
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -312,7 +312,7 @@ automountServiceAccountToken: false
 kind: ServiceAccount
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -324,7 +324,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -368,7 +368,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   name: virt-import-manager-role
 rules:
 - apiGroups:
@@ -476,7 +476,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -500,7 +500,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -516,7 +516,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -548,7 +548,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -579,7 +579,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -606,7 +606,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -626,7 +626,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -645,7 +645,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -664,7 +664,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -683,7 +683,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
     kubernetes.io/service-account.name: virt-import-metrics-reader
   labels:
     app.kubernetes.io/managed-by: kustomize
@@ -697,7 +697,7 @@ apiVersion: v1
 kind: Service
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -720,7 +720,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -737,7 +737,7 @@ spec:
   template:
     metadata:
       annotations:
-        import.kubevirt.io/virt-import-version: v0.1.1
+        import.kubevirt.io/virt-import-version: v0.1.2
         kubectl.kubernetes.io/default-container: manager
         openshift.io/required-scc: restricted-v2
       labels:
@@ -755,6 +755,7 @@ spec:
                 - amd64
                 - arm64
                 - s390x
+                - ppc64le
               - key: kubernetes.io/os
                 operator: In
                 values:
@@ -770,8 +771,8 @@ spec:
         - /manager
         env:
         - name: FETCHER_IMAGE
-          value: quay.io/kubevirt/virt-import-fetcher:v0.1.1
-        image: quay.io/kubevirt/virt-import-controller:v0.1.1
+          value: quay.io/kubevirt/virt-import-fetcher:v0.1.2
+        image: quay.io/kubevirt/virt-import-controller:v0.1.2
         livenessProbe:
           httpGet:
             path: /healthz
@@ -836,7 +837,7 @@ apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -875,7 +876,7 @@ apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -890,7 +891,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import
@@ -912,7 +913,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   annotations:
-    import.kubevirt.io/virt-import-version: v0.1.1
+    import.kubevirt.io/virt-import-version: v0.1.2
   labels:
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/name: virt-import

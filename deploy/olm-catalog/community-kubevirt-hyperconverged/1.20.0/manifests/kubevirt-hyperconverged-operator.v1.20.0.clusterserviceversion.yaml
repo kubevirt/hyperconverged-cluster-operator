@@ -9,7 +9,7 @@ metadata:
     certified: "false"
     console.openshift.io/disable-operand-delete: "true"
     containerImage: quay.io/kubevirt/hyperconverged-cluster-operator:1.20.0-unstable
-    createdAt: "2026-12-06 05:07:23"
+    createdAt: "2026-12-08 05:08:34"
     description: A unified operator deploying and controlling KubeVirt and its supporting
       operators with opinionated defaults
     features.operators.openshift.io/cnf: "false"
@@ -4753,9 +4753,9 @@ spec:
                 - name: OBSERVABILITY_CONTROLLER_IMAGE
                   value: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
                 - name: VIRT_IMPORT_CONTROLLER_IMAGE
-                  value: quay.io/kubevirt/virt-import-controller@sha256:87e2f0738a2c651161707b796d8d05ab567b9db3c414e3c9ab0b6f36517ef325
+                  value: quay.io/kubevirt/virt-import-controller@sha256:94b2022f2fca4296f291170ee00bbd1bd1e6d7f8b2b9a57bef08b18e9041f633
                 - name: VIRT_IMPORT_FETCHER_IMAGE
-                  value: quay.io/kubevirt/virt-import-fetcher@sha256:046cb931dc4402c939e4d4e16946d98851c6717263dc22ee123f8b631410c13b
+                  value: quay.io/kubevirt/virt-import-fetcher@sha256:7de9d0e426fc1c16d9334bf37d4992beed79258adbb52f78be858b859cf98fa6
                 - name: AIE_LAUNCHER_IMAGE
                   value: quay.io/kubevirt/kubevirt-aie/virt-launcher@sha256:877f0661a4572e81d93c320751a4d2332e62163a2bc7467a1e91f9dc1a55a091
                 image: quay.io/kubevirt/hyperconverged-cluster-operator:1.20.0-unstable
@@ -6969,9 +6969,9 @@ spec:
     name: virt-exportserver
   - image: quay.io/kubevirt/virt-handler@sha256:1cc169b352ea09ad25824f633b955b2692a5a284c15e9689bf393992b1c6d199
     name: virt-handler
-  - image: quay.io/kubevirt/virt-import-controller@sha256:87e2f0738a2c651161707b796d8d05ab567b9db3c414e3c9ab0b6f36517ef325
+  - image: quay.io/kubevirt/virt-import-controller@sha256:94b2022f2fca4296f291170ee00bbd1bd1e6d7f8b2b9a57bef08b18e9041f633
     name: virt-import-controller
-  - image: quay.io/kubevirt/virt-import-fetcher@sha256:046cb931dc4402c939e4d4e16946d98851c6717263dc22ee123f8b631410c13b
+  - image: quay.io/kubevirt/virt-import-fetcher@sha256:7de9d0e426fc1c16d9334bf37d4992beed79258adbb52f78be858b859cf98fa6
     name: virt-import-fetcher
   - image: quay.io/kubevirt/virt-launcher@sha256:e8ac130526a7ca76c93127cbe005e0c9d155361dfe3a16eaf8d3bb6fc8d659d1
     name: virt-launcher

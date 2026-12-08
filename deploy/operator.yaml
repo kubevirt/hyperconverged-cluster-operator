@@ -85,9 +85,9 @@ spec:
         - name: OBSERVABILITY_CONTROLLER_IMAGE
           value: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
         - name: VIRT_IMPORT_CONTROLLER_IMAGE
-          value: quay.io/kubevirt/virt-import-controller@sha256:87e2f0738a2c651161707b796d8d05ab567b9db3c414e3c9ab0b6f36517ef325
+          value: quay.io/kubevirt/virt-import-controller@sha256:94b2022f2fca4296f291170ee00bbd1bd1e6d7f8b2b9a57bef08b18e9041f633
         - name: VIRT_IMPORT_FETCHER_IMAGE
-          value: quay.io/kubevirt/virt-import-fetcher@sha256:046cb931dc4402c939e4d4e16946d98851c6717263dc22ee123f8b631410c13b
+          value: quay.io/kubevirt/virt-import-fetcher@sha256:7de9d0e426fc1c16d9334bf37d4992beed79258adbb52f78be858b859cf98fa6
         - name: AIE_LAUNCHER_IMAGE
           value: quay.io/kubevirt/kubevirt-aie/virt-launcher@sha256:877f0661a4572e81d93c320751a4d2332e62163a2bc7467a1e91f9dc1a55a091
         image: quay.io/kubevirt/hyperconverged-cluster-operator:1.20.0-unstable
