@@ -217,6 +217,12 @@ func (h *GenericOperand) createNewCr(req *common.HcoRequest, cr client.Object, r
 		req.Logger.Error(err, "Failed to create object for "+h.crType)
 		return res.Error(err)
 	}
+
+	// Add the newly created resource to RelatedObjects
+	if err = h.addCrToTheRelatedObjectList(req, cr); err != nil {
+		return res.Error(err)
+	}
+
 	return res.SetCreated()
 }
 
