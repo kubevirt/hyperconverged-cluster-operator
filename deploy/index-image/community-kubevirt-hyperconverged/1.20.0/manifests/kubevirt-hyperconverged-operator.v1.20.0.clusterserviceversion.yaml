@@ -4749,7 +4749,7 @@ spec:
                 - name: KV_CONSOLE_PROXY_IMAGE
                   value: quay.io/kubevirt-ui/kubevirt-apiserver-proxy@sha256:34480ff54b63481bcd356cbf41854b84ed37489950a99d3857400c563af9658d
                 - name: NETWORK_RESOURCES_INJECTOR_IMAGE
-                  value: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:737225a33c418899667707a6e79668bb1a64c6b993bf7486074c5b8085d4ab7d
+                  value: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:bdef935eb2f567368898962ac46241a1ab2da1cc3c5e00b8be77efda4a7be912
                 - name: OBSERVABILITY_CONTROLLER_IMAGE
                   value: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
                 - name: VIRT_IMPORT_CONTROLLER_IMAGE
@@ -6945,7 +6945,7 @@ spec:
     name: multus-cni
   - image: ghcr.io/k8snetworkplumbingwg/multus-dynamic-networks-controller@sha256:fa4b6ce3b060050b0db41daeabeb5ff6528375e7b679baa9954f767301f532b9
     name: multus-dynamic-networks-controller
-  - image: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:737225a33c418899667707a6e79668bb1a64c6b993bf7486074c5b8085d4ab7d
+  - image: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:bdef935eb2f567368898962ac46241a1ab2da1cc3c5e00b8be77efda4a7be912
     name: network-resources-injector
   - image: quay.io/openshift/origin-kube-rbac-proxy@sha256:e2def4213ec0657e72eb790ae8a115511d5b8f164a62d3568d2f1bff189917e8
     name: origin-kube-rbac-proxy
