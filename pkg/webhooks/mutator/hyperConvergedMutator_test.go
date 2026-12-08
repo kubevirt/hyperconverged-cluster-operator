@@ -9,7 +9,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"gomodules.xyz/jsonpatch/v2"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -41,10 +40,8 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 	BeforeEach(func() {
 		Expect(os.Setenv("OPERATOR_NAMESPACE", HcoValidNamespace)).To(Succeed())
 		cr = &hcov1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      util.HyperConvergedName,
-				Namespace: HcoValidNamespace,
-			},
+			Name:      util.HyperConvergedName,
+			Namespace: HcoValidNamespace,
 			Spec: hcov1.HyperConvergedSpec{
 				Virtualization: hcov1.VirtualizationConfig{
 					EvictionStrategy: new(kubevirtcorev1.EvictionStrategyLiveMigrate),
@@ -63,10 +60,8 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 		DescribeTable("check dict annotation on create", func(ctx context.Context, annotations map[string]string, expectedPatches []jsonpatch.JsonPatchOperation) {
 			cr.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "dictName",
-						Annotations: annotations,
-					},
+					Name:        "dictName",
+					Annotations: annotations,
 				},
 			}
 
@@ -94,11 +89,9 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 		DescribeTable("check dict spec on create", func(ctx context.Context, spec *cdiv1beta1.DataImportCronSpec, expectedPatches []jsonpatch.JsonPatchOperation) {
 			cr.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "dictName",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
-					},
-					Spec: spec,
+					Name:        "dictName",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
+					Spec:        spec,
 				},
 			}
 			req := admission.Request{AdmissionRequest: newCreateRequest(cr, testCodec)}
@@ -147,52 +140,38 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 		It("should handle multiple DICTs", func(ctx context.Context) {
 			cr.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "no-annotation",
-					},
+					Name: "no-annotation",
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "different-annotation",
-						Annotations: map[string]string{"something/else": "value"},
-					},
+					Name:        "different-annotation",
+					Annotations: map[string]string{"something/else": "value"},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "annotation-true",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
-					},
+					Name:        "annotation-true",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "annotation-true",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
+					Name:        "annotation-true",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "missing-retentionr-policy",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
+					Name:        "missing-retentionr-policy",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						ImportsToKeep: new(int32(1)),
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "missing-import-to-keep",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
+					Name:        "missing-import-to-keep",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						RetentionPolicy: new(cdiv1beta1.DataImportCronRetainNone),
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "missing-retentionr-policy-and-import-to-keep",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
-					Spec: &cdiv1beta1.DataImportCronSpec{},
+					Name:        "missing-retentionr-policy-and-import-to-keep",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
+					Spec:        &cdiv1beta1.DataImportCronSpec{},
 				},
 			}
 
@@ -344,10 +323,8 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 			origCR := cr.DeepCopy()
 			cr.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "dictName",
-						Annotations: annotations,
-					},
+					Name:        "dictName",
+					Annotations: annotations,
 				},
 			}
 
@@ -381,11 +358,9 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 			origCR := cr.DeepCopy()
 			cr.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "dictName",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
-					},
-					Spec: spec,
+					Name:        "dictName",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
+					Spec:        spec,
 				},
 			}
 
@@ -437,9 +412,7 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 
 			cr.Spec.WorkloadSources.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "no-annotation",
-					},
+					Name: "no-annotation",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						// same as the HCO's default values; should not override existing value
 						RetentionPolicy: new(cdiv1beta1.DataImportCronRetainNone),
@@ -447,10 +420,8 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "different-annotation",
-						Annotations: map[string]string{"something/else": "value"},
-					},
+					Name:        "different-annotation",
+					Annotations: map[string]string{"something/else": "value"},
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						// same as the CDI's default values; should not override existing value
 						RetentionPolicy: new(cdiv1beta1.DataImportCronRetainAll),
@@ -458,10 +429,8 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "annotation-true",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
-					},
+					Name:        "annotation-true",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "true"},
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						// same as the HCO's default values; should not override existing value
 						RetentionPolicy: new(cdiv1beta1.DataImportCronRetainNone),
@@ -469,10 +438,8 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "annotation-true",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
+					Name:        "annotation-true",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						// same as the HCO's default values; should not override existing value
 						RetentionPolicy: new(cdiv1beta1.DataImportCronRetainNone),
@@ -480,29 +447,23 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "missing-retentionr-policy",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
+					Name:        "missing-retentionr-policy",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						ImportsToKeep: new(int32(1)),
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "missing-import-to-keep",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
+					Name:        "missing-import-to-keep",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						RetentionPolicy: new(cdiv1beta1.DataImportCronRetainNone),
 					},
 				},
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:        "missing-retentionr-policy-and-import-to-keep",
-						Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
-					},
-					Spec: &cdiv1beta1.DataImportCronSpec{},
+					Name:        "missing-retentionr-policy-and-import-to-keep",
+					Annotations: map[string]string{goldenimages.CDIImmediateBindAnnotation: "false"},
+					Spec:        &cdiv1beta1.DataImportCronSpec{},
 				},
 			}
 

@@ -11,7 +11,6 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	aaqv1alpha1 "kubevirt.io/application-aware-quota/staging/src/kubevirt.io/application-aware-quota-api/pkg/apis/core/v1alpha1"
@@ -83,10 +82,8 @@ var _ = Describe("Test AAQ", Label("AAQ"), Serial, Ordered, func() {
 
 func getAAQ(ctx context.Context, cli client.Client) (*aaqv1alpha1.AAQ, error) {
 	aaq := &aaqv1alpha1.AAQ{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "aaq-" + hcoutil.HyperConvergedName,
-			Namespace: tests.InstallNamespace,
-		},
+		Name:      "aaq-" + hcoutil.HyperConvergedName,
+		Namespace: tests.InstallNamespace,
 	}
 
 	err := cli.Get(ctx, client.ObjectKeyFromObject(aaq), aaq)

@@ -143,13 +143,11 @@ var _ = Describe("Observability Controller Deployment", func() {
 			mockTLSSecProfile(&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						Ciphers:       []string{"TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"},
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-						Groups: []openshiftconfigv1.TLSGroup{
-							openshiftconfigv1.TLSGroupX25519MLKEM768,
-							openshiftconfigv1.TLSGroupSecP384r1,
-						},
+					Ciphers:       []string{"TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"},
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
+					Groups: []openshiftconfigv1.TLSGroup{
+						openshiftconfigv1.TLSGroupX25519MLKEM768,
+						openshiftconfigv1.TLSGroupSecP384r1,
 					},
 				},
 			})
@@ -164,12 +162,10 @@ var _ = Describe("Observability Controller Deployment", func() {
 			mockTLSSecProfile(&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-						Groups: []openshiftconfigv1.TLSGroup{
-							openshiftconfigv1.TLSGroupX25519MLKEM768,
-							openshiftconfigv1.TLSGroupSecP384r1,
-						},
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
+					Groups: []openshiftconfigv1.TLSGroup{
+						openshiftconfigv1.TLSGroupX25519MLKEM768,
+						openshiftconfigv1.TLSGroupSecP384r1,
 					},
 				},
 			})
@@ -185,10 +181,8 @@ var _ = Describe("Observability Controller Deployment", func() {
 			mockTLSSecProfile(&openshiftconfigv1.TLSSecurityProfile{
 				Type: openshiftconfigv1.TLSProfileCustomType,
 				Custom: &openshiftconfigv1.CustomTLSProfile{
-					TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-						MinTLSVersion: openshiftconfigv1.VersionTLS12,
-						Ciphers:       []string{"TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"},
-					},
+					MinTLSVersion: openshiftconfigv1.VersionTLS12,
+					Ciphers:       []string{"TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"},
 				},
 			})
 			args := containerArgs()
@@ -376,12 +370,10 @@ var _ = Describe("Observability Controller Deployment", func() {
 			}))
 			Expect(dep.Spec.Template.Spec.Volumes).To(ConsistOf(corev1.Volume{
 				Name: vmstatsCertVolumeName,
-				VolumeSource: corev1.VolumeSource{
-					Secret: &corev1.SecretVolumeSource{
-						SecretName:  vmstatsClientCertSecret,
-						DefaultMode: new(int32(420)),
-						Optional:    new(true),
-					},
+				Secret: &corev1.SecretVolumeSource{
+					SecretName:  vmstatsClientCertSecret,
+					DefaultMode: new(int32(420)),
+					Optional:    new(true),
 				},
 			}))
 		})

@@ -42,10 +42,8 @@ var (
 var _ = Describe("test ResolveReconcileRequest", func() {
 	It("should return original req and true for request triggered by HC", func() {
 		req := reconcile.Request{
-			NamespacedName: types.NamespacedName{
-				Namespace: commontestutils.Namespace,
-				Name:      hcoutil.HyperConvergedName,
-			},
+			Namespace: commontestutils.Namespace,
+			Name:      hcoutil.HyperConvergedName,
 		}
 		requestAfter, triggeredByHC := reqresolver.ResolveReconcileRequest(GinkgoLogr, req)
 		Expect(requestAfter).To(Equal(req))
@@ -54,10 +52,8 @@ var _ = Describe("test ResolveReconcileRequest", func() {
 
 	It("should return original req and true for request triggered by unknown source", func() {
 		req := reconcile.Request{
-			NamespacedName: types.NamespacedName{
-				Namespace: commontestutils.Namespace,
-				Name:      "unknown",
-			},
+			Namespace: commontestutils.Namespace,
+			Name:      "unknown",
 		}
 		requestAfter, triggeredByHC := reqresolver.ResolveReconcileRequest(GinkgoLogr, req)
 		Expect(requestAfter).To(Equal(req))

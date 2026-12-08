@@ -8,7 +8,6 @@ import (
 
 	log "github.com/go-logr/logr"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -64,11 +63,9 @@ func newGuestDeviceDriversConfigMapHandler(cli client.Client, scheme *runtime.Sc
 
 func newGuestDeviceDriversConfigMapWithNameOnly() *corev1.ConfigMap {
 	return &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      guestDeviceDriversConfigMapName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
-		},
+		Name:      guestDeviceDriversConfigMapName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentObservability),
 	}
 }
 

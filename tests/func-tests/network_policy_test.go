@@ -182,12 +182,10 @@ func getAPIServerProxyPods() []corev1.Pod {
 
 func createClientPod() *corev1.Pod {
 	return &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      clientPodName,
-			Namespace: tests.InstallNamespace,
-			Labels: map[string]string{
-				"run": clientPodName,
-			},
+		Name:      clientPodName,
+		Namespace: tests.InstallNamespace,
+		Labels: map[string]string{
+			"run": clientPodName,
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
@@ -219,12 +217,10 @@ func createClientPod() *corev1.Pod {
 
 func createTestServerPod() *corev1.Pod {
 	return &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      testServerPodName,
-			Namespace: tests.InstallNamespace,
-			Labels: map[string]string{
-				"run": testServerPodName,
-			},
+		Name:      testServerPodName,
+		Namespace: tests.InstallNamespace,
+		Labels: map[string]string{
+			"run": testServerPodName,
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
@@ -293,9 +289,7 @@ func sendReqToConsolePlugin(ctx context.Context, cli client.Client, k8sClientSet
 	GinkgoHelper()
 
 	kubevirtPlugin := &consolev1.ConsolePlugin{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: expectedKubevirtConsolePluginName,
-		},
+		Name: expectedKubevirtConsolePluginName,
 	}
 
 	Expect(cli.Get(ctx, client.ObjectKeyFromObject(kubevirtPlugin), kubevirtPlugin)).To(Succeed())
@@ -326,10 +320,8 @@ func sendReqToTestServer(ctx context.Context, k8sClientSet *kubernetes.Clientset
 
 func createAllowAllIngressNetworkPolicy(component hcoutil.AppComponent) *networkingv1.NetworkPolicy {
 	return &networkingv1.NetworkPolicy{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      allowAllNPPluginName,
-			Namespace: tests.InstallNamespace,
-		},
+		Name:      allowAllNPPluginName,
+		Namespace: tests.InstallNamespace,
 
 		Spec: networkingv1.NetworkPolicySpec{
 			PodSelector: metav1.LabelSelector{
@@ -348,11 +340,9 @@ func createAllowAllIngressNetworkPolicy(component hcoutil.AppComponent) *network
 
 func createAllowAllEgressNetworkPolicy() *networkingv1.NetworkPolicy {
 	return &networkingv1.NetworkPolicy{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      allowAllNPProxyName,
-			Namespace: tests.InstallNamespace,
-			Labels:    operands.GetLabels(hcoutil.AppComponentUIProxy),
-		},
+		Name:      allowAllNPProxyName,
+		Namespace: tests.InstallNamespace,
+		Labels:    operands.GetLabels(hcoutil.AppComponentUIProxy),
 
 		Spec: networkingv1.NetworkPolicySpec{
 			PodSelector: metav1.LabelSelector{
@@ -371,10 +361,8 @@ func createAllowAllEgressNetworkPolicy() *networkingv1.NetworkPolicy {
 
 func createTestServerService() *corev1.Service {
 	return &corev1.Service{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      testServerPodName + "-service",
-			Namespace: tests.InstallNamespace,
-		},
+		Name:      testServerPodName + "-service",
+		Namespace: tests.InstallNamespace,
 		Spec: corev1.ServiceSpec{
 			Ports: []corev1.ServicePort{
 				{

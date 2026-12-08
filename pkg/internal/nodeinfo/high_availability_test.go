@@ -8,7 +8,6 @@ import (
 	. "github.com/onsi/gomega"
 	gomegatypes "github.com/onsi/gomega/types"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -221,11 +220,9 @@ func genNodeList(controlPlanes, masters, workers int) []client.Object {
 
 	for i := range controlPlanes {
 		cpNode := &corev1.Node{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: fmt.Sprintf("control-plane-%d", i),
-				Labels: map[string]string{
-					nodeinfo.LabelNodeRoleControlPlane: "",
-				},
+			Name: fmt.Sprintf("control-plane-%d", i),
+			Labels: map[string]string{
+				nodeinfo.LabelNodeRoleControlPlane: "",
 			},
 		}
 		nodesArray = append(nodesArray, cpNode)
@@ -233,11 +230,9 @@ func genNodeList(controlPlanes, masters, workers int) []client.Object {
 
 	for i := range masters {
 		masterNode := &corev1.Node{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: fmt.Sprintf("master-%d", i),
-				Labels: map[string]string{
-					nodeinfo.LabelNodeRoleMaster: "",
-				},
+			Name: fmt.Sprintf("master-%d", i),
+			Labels: map[string]string{
+				nodeinfo.LabelNodeRoleMaster: "",
 			},
 		}
 		nodesArray = append(nodesArray, masterNode)
@@ -245,11 +240,9 @@ func genNodeList(controlPlanes, masters, workers int) []client.Object {
 
 	for i := range workers {
 		workerNode := &corev1.Node{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: fmt.Sprintf("worker-%d", i),
-				Labels: map[string]string{
-					nodeinfo.LabelNodeRoleWorker: "",
-				},
+			Name: fmt.Sprintf("worker-%d", i),
+			Labels: map[string]string{
+				nodeinfo.LabelNodeRoleWorker: "",
 			},
 		}
 		nodesArray = append(nodesArray, workerNode)
@@ -262,11 +255,9 @@ func genNodeListWithArbiters(controlPlanes, masters, workers int) []client.Objec
 	nodesArray := genNodeList(controlPlanes, masters, workers)
 
 	arbiterNode := &corev1.Node{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "arbiter-0",
-			Labels: map[string]string{
-				nodeinfo.LabelNodeRoleArbiter: "",
-			},
+		Name: "arbiter-0",
+		Labels: map[string]string{
+			nodeinfo.LabelNodeRoleArbiter: "",
 		},
 	}
 	nodesArray = append(nodesArray, arbiterNode)

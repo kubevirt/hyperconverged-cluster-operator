@@ -47,10 +47,8 @@ import (
 // Mock TestRequest to simulate Reconcile() being called on an event for a watched resource
 var (
 	request = reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 )
 
@@ -180,12 +178,10 @@ func getBasicDeployment() *BasicExpected {
 	res := &BasicExpected{}
 
 	hco := &hcov1.HyperConverged{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-			Labels:    map[string]string{hcoutil.AppLabel: name},
-		},
-		Spec: hcov1.HyperConvergedSpec{},
+		Name:      name,
+		Namespace: namespace,
+		Labels:    map[string]string{hcoutil.AppLabel: name},
+		Spec:      hcov1.HyperConvergedSpec{},
 		Status: hcov1.HyperConvergedStatus{
 			Conditions: []metav1.Condition{
 				{
@@ -208,11 +204,9 @@ func getBasicDeployment() *BasicExpected {
 	components.GetOperatorV1CR().Spec.DeepCopyInto(&res.hco.Spec)
 
 	res.namespace = &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: hco.Namespace,
-			Annotations: map[string]string{
-				hcoutil.OpenshiftNodeSelectorAnn: "",
-			},
+		Name: hco.Namespace,
+		Annotations: map[string]string{
+			hcoutil.OpenshiftNodeSelectorAnn: "",
 		},
 	}
 
@@ -319,20 +313,14 @@ func getBasicDeployment() *BasicExpected {
 	res.consolePlugin = expectedConsolePlugin
 
 	expectedConsoleConfig := &operatorv1.Console{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Console",
-			APIVersion: "operator.openshift.io/v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "cluster",
-		},
+		Kind:       "Console",
+		APIVersion: "operator.openshift.io/v1",
+		Name:       "cluster",
 	}
 	res.consoleConfig = expectedConsoleConfig
 
 	hcoCrd := &apiextensionsv1.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "hyperconvergeds.hco.kubevirt.io",
-		},
+		Name: "hyperconvergeds.hco.kubevirt.io",
 	}
 	res.hcoCRD = hcoCrd
 

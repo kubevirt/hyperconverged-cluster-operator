@@ -90,9 +90,7 @@ var _ = Describe("AdmissionPolicyController", func() {
 			}
 
 			req := reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Name: policyName,
-				},
+				Name: policyName,
 			}
 
 			res, err := r.Reconcile(ctx, req)
@@ -119,9 +117,7 @@ var _ = Describe("AdmissionPolicyController", func() {
 			}
 
 			req := reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Name: policyBindingName,
-				},
+				Name: policyBindingName,
 			}
 
 			res, err := r.Reconcile(ctx, req)
@@ -196,9 +192,7 @@ var _ = Describe("AdmissionPolicyController", func() {
 			}
 
 			req := reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Name: policyName,
-				},
+				Name: policyName,
 			}
 
 			res, err := r.Reconcile(ctx, req)
@@ -225,9 +219,7 @@ var _ = Describe("AdmissionPolicyController", func() {
 			}
 
 			req := reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Name: policyBindingName,
-				},
+				Name: policyBindingName,
 			}
 
 			res, err := r.Reconcile(ctx, req)

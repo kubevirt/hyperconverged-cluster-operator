@@ -48,10 +48,8 @@ var _ = Describe("VMFileRestore tests", func() {
 		customTLSSecurityProfile := &openshiftconfigv1.TLSSecurityProfile{
 			Type: openshiftconfigv1.TLSProfileCustomType,
 			Custom: &openshiftconfigv1.CustomTLSProfile{
-				TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-					Ciphers:       []string{"ECDHE-RSA-AES128-GCM-SHA256"},
-					MinTLSVersion: openshiftconfigv1.VersionTLS12,
-				},
+				Ciphers:       []string{"ECDHE-RSA-AES128-GCM-SHA256"},
+				MinTLSVersion: openshiftconfigv1.VersionTLS12,
 			},
 		}
 

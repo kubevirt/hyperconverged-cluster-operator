@@ -6,8 +6,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -59,9 +57,7 @@ var _ = Describe("HyperconvergedController", func() {
 				}
 
 				apiServer := &openshiftconfigv1.APIServer{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Spec: openshiftconfigv1.APIServerSpec{
 						TLSSecurityProfile: initialTLSSecurityProfile,
 					},
@@ -79,9 +75,7 @@ var _ = Describe("HyperconvergedController", func() {
 				}
 
 				request := reconcile.Request{
-					NamespacedName: types.NamespacedName{
-						Name: "cluster",
-					},
+					Name: "cluster",
 				}
 
 				// Reconcile to get all related objects under HCO's status

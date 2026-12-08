@@ -726,12 +726,10 @@ var _ = Describe("Upgrade Mode", func() {
 			UpdateVersion(&expected.hco.Status, hcoVersionName, oldVersion)
 
 			oldQs := &consolev1.ConsoleQuickStart{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: oldQSName,
-					Labels: map[string]string{
-						hcoutil.AppLabel:          expected.hco.Name,
-						hcoutil.AppLabelManagedBy: hcoutil.OperatorName,
-					},
+				Name: oldQSName,
+				Labels: map[string]string{
+					hcoutil.AppLabel:          expected.hco.Name,
+					hcoutil.AppLabelManagedBy: hcoutil.OperatorName,
 				},
 			}
 
@@ -751,9 +749,7 @@ var _ = Describe("Upgrade Mode", func() {
 			checkAvailability(foundResource, metav1.ConditionTrue)
 
 			foundOldQs := &consolev1.ConsoleQuickStart{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "old-quickstart-guide",
-				},
+				Name: "old-quickstart-guide",
 			}
 			Expect(cl.Get(context.Background(), client.ObjectKeyFromObject(oldQs), foundOldQs)).To(HaveOccurred())
 
@@ -767,13 +763,11 @@ var _ = Describe("Upgrade Mode", func() {
 			UpdateVersion(&expected.hco.Status, hcoVersionName, oldVersion)
 
 			oldIs := &imagev1.ImageStream{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      oldISName,
-					Namespace: "some-namespace",
-					Labels: map[string]string{
-						hcoutil.AppLabel:          expected.hco.Name,
-						hcoutil.AppLabelManagedBy: hcoutil.OperatorName,
-					},
+				Name:      oldISName,
+				Namespace: "some-namespace",
+				Labels: map[string]string{
+					hcoutil.AppLabel:          expected.hco.Name,
+					hcoutil.AppLabelManagedBy: hcoutil.OperatorName,
 				},
 			}
 
@@ -793,9 +787,7 @@ var _ = Describe("Upgrade Mode", func() {
 			checkAvailability(foundResource, metav1.ConditionTrue)
 
 			foundOldQs := &consolev1.ConsoleQuickStart{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "old-quickstart-guide",
-				},
+				Name: "old-quickstart-guide",
 			}
 			Expect(cl.Get(context.Background(), client.ObjectKeyFromObject(oldIs), foundOldQs)).To(HaveOccurred())
 
@@ -869,12 +861,10 @@ var _ = Describe("Upgrade Mode", func() {
 
 		BeforeEach(func() {
 			dsToBeRemoved = &appsv1.DaemonSet{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      cniName,
-					Namespace: namespace,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      cniName,
+				Namespace: namespace,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			nadToBeRemoved = &unstructured.Unstructured{
@@ -888,30 +878,24 @@ var _ = Describe("Upgrade Mode", func() {
 				},
 			}
 			saToBeRemoved = &corev1.ServiceAccount{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      cniName,
-					Namespace: namespace,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      cniName,
+				Namespace: namespace,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			sccToBeRemoved = &securityv1.SecurityContextConstraints{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: cniName,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name: cniName,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 
 			dsToNotBeRemoved = &appsv1.DaemonSet{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      cniName,
-					Namespace: "something-else",
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      cniName,
+				Namespace: "something-else",
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			nadToNotBeRemoved = &unstructured.Unstructured{
@@ -925,90 +909,70 @@ var _ = Describe("Upgrade Mode", func() {
 				},
 			}
 			saToNotBeRemoved = &corev1.ServiceAccount{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      cniName,
-					Namespace: "something-else",
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      cniName,
+				Namespace: "something-else",
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			sccToNotBeRemoved = &securityv1.SecurityContextConstraints{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "something-else",
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name: "something-else",
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 
 			iommufdDsToBeRemoved = &appsv1.DaemonSet{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      iommufdName,
-					Namespace: namespace,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      iommufdName,
+				Namespace: namespace,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			iommufdSaToBeRemoved = &corev1.ServiceAccount{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      iommufdName,
-					Namespace: namespace,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      iommufdName,
+				Namespace: namespace,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			iommufdSccToBeRemoved = &securityv1.SecurityContextConstraints{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: iommufdName,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name: iommufdName,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 
 			waspDSToBeRemoved = &appsv1.DaemonSet{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "wasp-agent",
-					Namespace: namespace,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      "wasp-agent",
+				Namespace: namespace,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			waspSCCToBeRemoved = &securityv1.SecurityContextConstraints{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "wasp",
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name: "wasp",
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			waspSAToBeRemoved = &corev1.ServiceAccount{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "wasp",
-					Namespace: namespace,
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name:      "wasp",
+				Namespace: namespace,
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			waspClusterRoleToBeRemoved = &rbacv1.ClusterRole{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "wasp-cluster",
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name: "wasp-cluster",
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 			waspClusterRoleBindingToBeRemoved = &rbacv1.ClusterRoleBinding{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "wasp-cluster",
-					Labels: map[string]string{
-						hcoutil.AppLabel: expected.hco.Name,
-					},
+				Name: "wasp-cluster",
+				Labels: map[string]string{
+					hcoutil.AppLabel: expected.hco.Name,
 				},
 			}
 
@@ -1189,8 +1153,8 @@ var _ = Describe("Upgrade Mode", func() {
 				&rbacv1.ClusterRoleBinding{ObjectMeta: clusterMetadata},
 				&rbacv1.ClusterRole{ObjectMeta: clusterMetadata},
 				&v1.NetworkPolicy{ObjectMeta: metadata},
-				&corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: metadata.Name + "-tls", Namespace: metadata.Namespace}},
-				&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "kubevirt-aie-launcher-config", Namespace: metadata.Namespace}},
+				&corev1.Secret{Name: metadata.Name + "-tls", Namespace: metadata.Namespace},
+				&corev1.ConfigMap{Name: "kubevirt-aie-launcher-config", Namespace: metadata.Namespace},
 			}
 			var refs []corev1.ObjectReference
 			for _, object := range legacy {
@@ -1200,7 +1164,7 @@ var _ = Describe("Upgrade Mode", func() {
 				Expect(objectreferencesv1.SetObjectReference(&expected.hco.Status.RelatedObjects, *ref)).To(Succeed())
 			}
 			apimetav1.SetStatusCondition(&expected.hco.Status.Conditions, metav1.Condition{Type: "KubevirtAieWebhookReady", Status: metav1.ConditionTrue, Reason: "OldDeploymentReady"})
-			keep := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "keep-user-config", Namespace: metadata.Namespace}, Data: map[string]string{"keep": "yes"}}
+			keep := &corev1.ConfigMap{Name: "keep-user-config", Namespace: metadata.Namespace, Data: map[string]string{"keep": "yes"}}
 			cl := commontestutils.InitClient(append(append(resources, legacy...), keep))
 			found, reconciler, _ := doReconcile(cl, expected.hco, nil)
 			found, _, _ = doReconcile(cl, found, reconciler)
@@ -1484,49 +1448,39 @@ var _ = Describe("Upgrade Mode", func() {
 	Context("remove old NetworkPolicies", func() {
 		It("should drop old NetworkPolicies guide", func(ctx context.Context) {
 			upToDateNP1 := &v1.NetworkPolicy{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "up-to-date-1",
-					Namespace: namespace,
-					Labels: map[string]string{
-						npVersionLabel: version.Version,
-					},
+				Name:      "up-to-date-1",
+				Namespace: namespace,
+				Labels: map[string]string{
+					npVersionLabel: version.Version,
 				},
 			}
 
 			upToDateNP2 := &v1.NetworkPolicy{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "up-to-date-2",
-					Namespace: namespace,
-					Labels: map[string]string{
-						npVersionLabel: version.Version,
-					},
+				Name:      "up-to-date-2",
+				Namespace: namespace,
+				Labels: map[string]string{
+					npVersionLabel: version.Version,
 				},
 			}
 
 			nonOLMNP := &v1.NetworkPolicy{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "non-olm-np",
-					Namespace: namespace,
-				},
+				Name:      "non-olm-np",
+				Namespace: namespace,
 			}
 
 			oldNP := &v1.NetworkPolicy{ // only this one should be removed
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "old-should-be-removed",
-					Namespace: namespace,
-					Labels: map[string]string{
-						npVersionLabel: oldVersion,
-					},
+				Name:      "old-should-be-removed",
+				Namespace: namespace,
+				Labels: map[string]string{
+					npVersionLabel: oldVersion,
 				},
 			}
 
 			oldNPOtherNamespace := &v1.NetworkPolicy{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "old-other-ns-should-not-be-removed",
-					Namespace: "other-ns",
-					Labels: map[string]string{
-						npVersionLabel: version.Version,
-					},
+				Name:      "old-other-ns-should-not-be-removed",
+				Namespace: "other-ns",
+				Labels: map[string]string{
+					npVersionLabel: version.Version,
 				},
 			}
 
@@ -1758,22 +1712,16 @@ var _ = Describe("Upgrade Mode", func() {
 
 			resources := []client.Object{hc,
 				&corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      hcoutil.OperatorTokenSecretName,
-						Namespace: namespace,
-					},
+					Name:      hcoutil.OperatorTokenSecretName,
+					Namespace: namespace,
 				},
 				&corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      hcoutil.WebhookTokenSecretName,
-						Namespace: namespace,
-					},
+					Name:      hcoutil.WebhookTokenSecretName,
+					Namespace: namespace,
 				},
 				&corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      nonRelatedSecName,
-						Namespace: namespace,
-					},
+					Name:      nonRelatedSecName,
+					Namespace: namespace,
 				},
 			}
 

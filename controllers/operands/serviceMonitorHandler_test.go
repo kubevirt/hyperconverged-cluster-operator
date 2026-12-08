@@ -28,11 +28,9 @@ var _ = Describe("ServiceMonitor handler", func() {
 
 	newServiceMonitor := func() *monitoringv1.ServiceMonitor {
 		return &monitoringv1.ServiceMonitor{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test",
-				Namespace: commontestutils.Namespace,
-				Labels:    GetLabels(hcoutil.AppComponentDeployment),
-			},
+			Name:      "test",
+			Namespace: commontestutils.Namespace,
+			Labels:    GetLabels(hcoutil.AppComponentDeployment),
 			Spec: monitoringv1.ServiceMonitorSpec{
 				Selector:  metav1.LabelSelector{MatchLabels: map[string]string{"app": "test"}},
 				Endpoints: []monitoringv1.Endpoint{{Port: "http-metrics"}},

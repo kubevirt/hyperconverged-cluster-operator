@@ -426,10 +426,8 @@ func hasRequiredHTTP2Ciphers(ciphers []string) bool {
 // validationResponseFromStatus returns a response for admitting a request with provided Status object.
 func validationResponseFromStatus(status metav1.Status, warnings []string) admission.Response {
 	resp := admission.Response{
-		AdmissionResponse: admissionv1.AdmissionResponse{
-			Allowed: false,
-			Result:  &status,
-		},
+		Allowed: false,
+		Result:  &status,
 	}
 
 	if len(warnings) > 0 {

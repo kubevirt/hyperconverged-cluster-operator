@@ -42,11 +42,9 @@ func getRequiredPolicy(owner *metav1.OwnerReference) *admissionv1.ValidatingAdmi
 	policyOnce.Do(func() {
 		namespace := hcoutil.GetOperatorNamespaceFromEnv()
 		requiredPolicy = &admissionv1.ValidatingAdmissionPolicy{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:            policyName,
-				Labels:          hcoutil.GetLabels(hcov1beta1.HyperConvergedName, hcoutil.AppComponentDeployment),
-				OwnerReferences: []metav1.OwnerReference{*owner},
-			},
+			Name:            policyName,
+			Labels:          hcoutil.GetLabels(hcov1beta1.HyperConvergedName, hcoutil.AppComponentDeployment),
+			OwnerReferences: []metav1.OwnerReference{*owner},
 			Spec: admissionv1.ValidatingAdmissionPolicySpec{
 				FailurePolicy: new(admissionv1.Fail),
 				MatchConstraints: &admissionv1.MatchResources{
@@ -55,15 +53,11 @@ func getRequiredPolicy(owner *metav1.OwnerReference) *admissionv1.ValidatingAdmi
 					ObjectSelector:    &metav1.LabelSelector{},
 					ResourceRules: []admissionv1.NamedRuleWithOperations{
 						{
-							RuleWithOperations: admissionv1.RuleWithOperations{
-								Rule: admissionv1.Rule{
-									APIGroups:   []string{hcov1beta1.APIVersionGroup},
-									APIVersions: []string{hcov1.APIVersionV1, hcov1beta1.APIVersionBeta},
-									Resources:   []string{"hyperconvergeds"},
-									Scope:       new(admissionv1.NamespacedScope),
-								},
-								Operations: []admissionv1.OperationType{admissionv1.Create},
-							},
+							APIGroups:   []string{hcov1beta1.APIVersionGroup},
+							APIVersions: []string{hcov1.APIVersionV1, hcov1beta1.APIVersionBeta},
+							Resources:   []string{"hyperconvergeds"},
+							Scope:       new(admissionv1.NamespacedScope),
+							Operations:  []admissionv1.OperationType{admissionv1.Create},
 						},
 					},
 				},
@@ -83,11 +77,9 @@ func getRequiredPolicy(owner *metav1.OwnerReference) *admissionv1.ValidatingAdmi
 func getRequiredBinding(owner *metav1.OwnerReference) *admissionv1.ValidatingAdmissionPolicyBinding {
 	bindingOnce.Do(func() {
 		requiredBinding = &admissionv1.ValidatingAdmissionPolicyBinding{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:            policyBindingName,
-				Labels:          hcoutil.GetLabels(hcov1beta1.HyperConvergedName, hcoutil.AppComponentDeployment),
-				OwnerReferences: []metav1.OwnerReference{*owner},
-			},
+			Name:            policyBindingName,
+			Labels:          hcoutil.GetLabels(hcov1beta1.HyperConvergedName, hcoutil.AppComponentDeployment),
+			OwnerReferences: []metav1.OwnerReference{*owner},
 			Spec: admissionv1.ValidatingAdmissionPolicyBindingSpec{
 				PolicyName:        policyName,
 				ValidationActions: []admissionv1.ValidationAction{admissionv1.Deny},
@@ -102,9 +94,7 @@ const crdName = "hyperconvergeds.hco.kubevirt.io"
 
 func getCRDRef(ctx context.Context, cl client.Reader) (*metav1.OwnerReference, error) {
 	crd := &apiextensionsv1.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: crdName,
-		},
+		Name: crdName,
 	}
 
 	err := cl.Get(ctx, client.ObjectKeyFromObject(crd), crd)

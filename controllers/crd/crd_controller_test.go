@@ -9,8 +9,6 @@ import (
 
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -22,14 +20,10 @@ import (
 // Mock TestRequest to simulate Reconcile() being called on an event for a watched resource
 var (
 	deschedulerRequest = reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name: hcoutil.DeschedulerCRDName,
-		},
+		Name: hcoutil.DeschedulerCRDName,
 	}
 	otherRequest = reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name: "other",
-		},
+		Name: "other",
 	}
 )
 
@@ -55,17 +49,13 @@ var _ = Describe("CRDController", func() {
 
 			clusterObjects := []client.Object{
 				&openshiftconfigv1.ClusterVersion{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "version",
-					},
+					Name: "version",
 					Spec: openshiftconfigv1.ClusterVersionSpec{
 						ClusterID: "clusterId",
 					},
 				},
 				&openshiftconfigv1.Infrastructure{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Status: openshiftconfigv1.InfrastructureStatus{
 						ControlPlaneTopology:   openshiftconfigv1.HighlyAvailableTopologyMode,
 						InfrastructureTopology: openshiftconfigv1.HighlyAvailableTopologyMode,
@@ -75,25 +65,19 @@ var _ = Describe("CRDController", func() {
 					},
 				},
 				&openshiftconfigv1.Ingress{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Spec: openshiftconfigv1.IngressSpec{
 						Domain: "domain",
 					},
 				},
 				&openshiftconfigv1.DNS{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Spec: openshiftconfigv1.DNSSpec{
 						BaseDomain: commontestutils.BaseDomain,
 					},
 				},
 				&openshiftconfigv1.Network{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Status: openshiftconfigv1.NetworkStatus{
 						ClusterNetwork: []openshiftconfigv1.ClusterNetworkEntry{
 							{
@@ -103,9 +87,7 @@ var _ = Describe("CRDController", func() {
 					},
 				},
 				&openshiftconfigv1.APIServer{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "cluster",
-					},
+					Name: "cluster",
 					Spec: openshiftconfigv1.APIServerSpec{},
 				},
 			}
@@ -127,9 +109,7 @@ var _ = Describe("CRDController", func() {
 				}
 
 				deschedulerCRD := &apiextensionsv1.CustomResourceDefinition{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: hcoutil.DeschedulerCRDName,
-					},
+					Name: hcoutil.DeschedulerCRDName,
 				}
 
 				err := cl.Create(ctx, deschedulerCRD)
@@ -177,9 +157,7 @@ var _ = Describe("CRDController", func() {
 				ctx = logr.NewContext(ctx, GinkgoLogr)
 
 				deschedulerCRD := &apiextensionsv1.CustomResourceDefinition{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: hcoutil.DeschedulerCRDName,
-					},
+					Name: hcoutil.DeschedulerCRDName,
 				}
 				clusterObjects := append(clusterObjects, deschedulerCRD)
 
@@ -212,9 +190,7 @@ var _ = Describe("CRDController", func() {
 				ctx = logr.NewContext(ctx, GinkgoLogr)
 
 				deschedulerCRD := &apiextensionsv1.CustomResourceDefinition{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: hcoutil.DeschedulerCRDName,
-					},
+					Name: hcoutil.DeschedulerCRDName,
 				}
 				clusterObjects := append(clusterObjects, deschedulerCRD)
 

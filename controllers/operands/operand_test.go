@@ -7,7 +7,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/reference"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -108,13 +107,9 @@ var _ = Describe("Test operator.go", func() {
 			hco := commontestutils.NewHco()
 			req := commontestutils.NewReq(hco)
 			found := &cdiv1beta1.CDI{
-				TypeMeta: metav1.TypeMeta{
-					Kind:       "CDI",
-					APIVersion: "cdi.kubevirt.io/v1beta1",
-				},
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "cdi-kubevirt-hyperconverged",
-				},
+				Kind:       "CDI",
+				APIVersion: "cdi.kubevirt.io/v1beta1",
+				Name:       "cdi-kubevirt-hyperconverged",
 			}
 
 			operand := GenericOperand{Scheme: commontestutils.GetScheme()}
@@ -131,14 +126,10 @@ var _ = Describe("Test operator.go", func() {
 			hco := commontestutils.NewHco()
 			req := commontestutils.NewReq(hco)
 			found := &cdiv1beta1.CDI{
-				TypeMeta: metav1.TypeMeta{
-					Kind:       "CDI",
-					APIVersion: "cdi.kubevirt.io/v1beta1",
-				},
-				ObjectMeta: metav1.ObjectMeta{
-					Name:            "cdi-kubevirt-hyperconverged",
-					ResourceVersion: oldVersion,
-				},
+				Kind:            "CDI",
+				APIVersion:      "cdi.kubevirt.io/v1beta1",
+				Name:            "cdi-kubevirt-hyperconverged",
+				ResourceVersion: oldVersion,
 			}
 
 			operand := GenericOperand{Scheme: commontestutils.GetScheme()}
@@ -243,12 +234,8 @@ var _ = Describe("Test operator.go", func() {
 
 func newCDI() *cdiv1beta1.CDI {
 	return &cdiv1beta1.CDI{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "CDI",
-			APIVersion: "cdi.kubevirt.io/v1beta1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "cdi-test",
-		},
+		Kind:       "CDI",
+		APIVersion: "cdi.kubevirt.io/v1beta1",
+		Name:       "cdi-test",
 	}
 }

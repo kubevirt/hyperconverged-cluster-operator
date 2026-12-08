@@ -119,14 +119,10 @@ func mergeAnnotations(required, existing *admissionregistrationv1.MutatingWebhoo
 
 func NewMutatingWebhookConfigurationWithNameOnly() *admissionregistrationv1.MutatingWebhookConfiguration {
 	return &admissionregistrationv1.MutatingWebhookConfiguration{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: admissionregistrationv1.SchemeGroupVersion.String(),
-			Kind:       "MutatingWebhookConfiguration",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   webhookConfigName,
-			Labels: operands.GetLabels(hcoutil.AppComponentNetResInjector),
-		},
+		APIVersion: admissionregistrationv1.SchemeGroupVersion.String(),
+		Kind:       "MutatingWebhookConfiguration",
+		Name:       webhookConfigName,
+		Labels:     operands.GetLabels(hcoutil.AppComponentNetResInjector),
 	}
 }
 
@@ -186,12 +182,10 @@ func newMutatingWebhookConfiguration() *admissionregistrationv1.MutatingWebhookC
 					Operations: []admissionregistrationv1.OperationType{
 						admissionregistrationv1.Create,
 					},
-					Rule: admissionregistrationv1.Rule{
-						APIGroups:   []string{""},
-						APIVersions: []string{"v1"},
-						Resources:   []string{"pods"},
-						Scope:       new(admissionregistrationv1.AllScopes),
-					},
+					APIGroups:   []string{""},
+					APIVersions: []string{"v1"},
+					Resources:   []string{"pods"},
+					Scope:       new(admissionregistrationv1.AllScopes),
 				},
 			},
 		},

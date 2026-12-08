@@ -291,7 +291,7 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 				dryRun = false
 
 				image1 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image1"},
+					Name: "image1",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "1 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -306,7 +306,7 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 				}
 
 				image2 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image2"},
+					Name: "image2",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "2 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -321,7 +321,7 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 				}
 
 				image3 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image3"},
+					Name: "image3",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "3 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -336,7 +336,7 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 				}
 
 				image4 = hcov1.DataImportCronTemplate{
-					ObjectMeta: metav1.ObjectMeta{Name: "image4"},
+					Name: "image4",
 					Spec: &cdiv1beta1.DataImportCronSpec{
 						Schedule: "4 */12 * * *",
 						Template: cdiv1beta1.DataVolume{
@@ -430,10 +430,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 			updateTLSSecurityProfile := func(ctx context.Context, minTLSVersion openshiftconfigv1.TLSProtocolVersion, ciphers []string) ([]string, error) {
 				cr.Spec.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: minTLSVersion,
-							Ciphers:       ciphers,
-						},
+						MinTLSVersion: minTLSVersion,
+						Ciphers:       ciphers,
 					},
 				}
 
@@ -1106,10 +1104,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 		Context("plain-k8s tests", func() {
 			It("should return error in plain-k8s if KV CR is missing", func(ctx context.Context) {
 				oldHC := &v1beta1.HyperConverged{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      hco.Name,
-						Namespace: hco.Namespace,
-					},
+					Name:      hco.Name,
+					Namespace: hco.Namespace,
 				}
 				cli := getFakeClient(oldHC)
 				kv := handlers.NewKubeVirtWithNameOnly()
@@ -1229,10 +1225,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 				},
 				Entry("certConfig.ca.duration is too short",
 					v1beta1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: v1beta1.HyperConvergedSpec{
 							CertConfig: hcov1.HyperConvergedCertConfig{
 								CA: hcov1.CertRotateConfigCA{
@@ -1249,10 +1243,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 					"spec.certConfig.ca.duration: value is too small"),
 				Entry("certConfig.ca.renewBefore is too short",
 					v1beta1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: v1beta1.HyperConvergedSpec{
 							CertConfig: hcov1.HyperConvergedCertConfig{
 								CA: hcov1.CertRotateConfigCA{
@@ -1269,10 +1261,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 					"spec.certConfig.ca.renewBefore: value is too small"),
 				Entry("certConfig.server.duration is too short",
 					v1beta1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: v1beta1.HyperConvergedSpec{
 							CertConfig: hcov1.HyperConvergedCertConfig{
 								CA: hcov1.CertRotateConfigCA{
@@ -1289,10 +1279,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 					"spec.certConfig.server.duration: value is too small"),
 				Entry("certConfig.server.renewBefore is too short",
 					v1beta1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: v1beta1.HyperConvergedSpec{
 							CertConfig: hcov1.HyperConvergedCertConfig{
 								CA: hcov1.CertRotateConfigCA{
@@ -1309,10 +1297,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 					"spec.certConfig.server.renewBefore: value is too small"),
 				Entry("ca: duration is smaller than renewBefore",
 					v1beta1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: v1beta1.HyperConvergedSpec{
 							CertConfig: hcov1.HyperConvergedCertConfig{
 								CA: hcov1.CertRotateConfigCA{
@@ -1329,10 +1315,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 					"spec.certConfig.ca: duration is smaller than renewBefore"),
 				Entry("server: duration is smaller than renewBefore",
 					v1beta1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: v1beta1.HyperConvergedSpec{
 							CertConfig: hcov1.HyperConvergedCertConfig{
 								CA: hcov1.CertRotateConfigCA{
@@ -1349,10 +1333,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 					"spec.certConfig.server: duration is smaller than renewBefore"),
 				Entry("ca.duration is smaller than server.duration",
 					v1beta1.HyperConverged{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      util.HyperConvergedName,
-							Namespace: HcoValidNamespace,
-						},
+						Name:      util.HyperConvergedName,
+						Namespace: HcoValidNamespace,
 						Spec: v1beta1.HyperConvergedSpec{
 							CertConfig: hcov1.HyperConvergedCertConfig{
 								CA: hcov1.CertRotateConfigCA{
@@ -1382,10 +1364,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 
 				newHco.Spec.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: minTLSVersion,
-							Ciphers:       ciphers,
-						},
+						MinTLSVersion: minTLSVersion,
+						Ciphers:       ciphers,
 					},
 				}
 
@@ -1646,10 +1626,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 
 		BeforeEach(func() {
 			hco = &v1beta1.HyperConverged{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      util.HyperConvergedName,
-					Namespace: HcoValidNamespace,
-				},
+				Name:      util.HyperConvergedName,
+				Namespace: HcoValidNamespace,
 			}
 			dryRun = false
 		})
@@ -1896,10 +1874,8 @@ var _ = Describe("v1beta1 webhooks validator", func() {
 
 				cr.Spec.DataImportCronTemplates = []hcov1.DataImportCronTemplate{
 					{
-						ObjectMeta: metav1.ObjectMeta{
-							Annotations: map[string]string{
-								util.DataImportCronEnabledAnnotation: "a-non-boolean-value",
-							},
+						Annotations: map[string]string{
+							util.DataImportCronEnabledAnnotation: "a-non-boolean-value",
 						},
 					},
 				}
@@ -2270,16 +2246,14 @@ func initiateTimeout(_ client.Object) error {
 
 func newRequest(operation admissionv1.Operation, cr runtime.Object, encoder runtime.Encoder, dryrun bool) admission.Request {
 	req := admission.Request{
-		AdmissionRequest: admissionv1.AdmissionRequest{
-			DryRun:    new(dryrun),
-			Operation: operation,
-			Resource: metav1.GroupVersionResource{
-				Group:    v1beta1.SchemeGroupVersion.Group,
-				Version:  v1beta1.SchemeGroupVersion.Version,
-				Resource: "testresource",
-			},
-			UID: "test-uid",
+		DryRun:    new(dryrun),
+		Operation: operation,
+		Resource: metav1.GroupVersionResource{
+			Group:    v1beta1.SchemeGroupVersion.Group,
+			Version:  v1beta1.SchemeGroupVersion.Version,
+			Resource: "testresource",
 		},
+		UID: "test-uid",
 	}
 
 	switch operation {

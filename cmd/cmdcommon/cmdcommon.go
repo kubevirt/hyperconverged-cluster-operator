@@ -13,7 +13,6 @@ import (
 	"github.com/go-logr/logr"
 	"github.com/spf13/pflag"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	apiruntime "k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -182,10 +181,8 @@ func getOperatorNamespaceFromEnv() (string, error) {
 
 func SetHyperConvergedTLSProfile(ctx context.Context, operatorNamespace string, apiClient client.Client) error {
 	hcoCR := &hcov1.HyperConverged{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      hcoutil.HyperConvergedName,
-			Namespace: operatorNamespace,
-		},
+		Name:      hcoutil.HyperConvergedName,
+		Namespace: operatorNamespace,
 	}
 
 	err := apiClient.Get(ctx, client.ObjectKeyFromObject(hcoCR), hcoCR)

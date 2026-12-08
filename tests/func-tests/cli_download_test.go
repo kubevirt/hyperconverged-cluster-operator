@@ -18,7 +18,6 @@ import (
 	consolev1 "github.com/openshift/api/console/v1"
 	v1 "github.com/openshift/api/route/v1"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -45,9 +44,7 @@ var _ = Describe("[rfe_id:5100][crit:medium][vendor:cnv-qe@redhat.com][level:sys
 		By("Checking existence of ConsoleCliDownload")
 
 		ccd := &consolev1.ConsoleCLIDownload{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "virtctl-clidownloads-kubevirt-hyperconverged",
-			},
+			Name: "virtctl-clidownloads-kubevirt-hyperconverged",
 		}
 
 		Expect(cli.Get(ctx, client.ObjectKeyFromObject(ccd), ccd)).To(Succeed())

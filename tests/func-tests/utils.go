@@ -101,9 +101,7 @@ func (c *cacheIsOpenShift) IsOpenShift(ctx context.Context, cli client.Client) (
 	}
 
 	clusterVersion := &openshiftconfigv1.ClusterVersion{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "version",
-		},
+		Name: "version",
 	}
 
 	err = cli.Get(ctx, client.ObjectKeyFromObject(clusterVersion), clusterVersion)

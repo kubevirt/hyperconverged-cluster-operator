@@ -147,10 +147,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the ServiceAccount is created")
 			Eventually(func(ctx context.Context) error {
 				sa := &corev1.ServiceAccount{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      observabilityControllerName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      observabilityControllerName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(sa), sa)
 			}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
@@ -158,9 +156,7 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the ClusterRole is created")
 			Eventually(func(ctx context.Context) error {
 				cr := &rbacv1.ClusterRole{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: observabilityControllerName,
-					},
+					Name: observabilityControllerName,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(cr), cr)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
@@ -168,9 +164,7 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the ClusterRoleBinding is created")
 			Eventually(func(ctx context.Context) error {
 				crb := &rbacv1.ClusterRoleBinding{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: observabilityControllerCRBName,
-					},
+					Name: observabilityControllerCRBName,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(crb), crb)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
@@ -178,10 +172,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the guest device drivers Role is created")
 			Eventually(func(ctx context.Context) error {
 				role := &rbacv1.Role{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      guestDeviceDriversRoleName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      guestDeviceDriversRoleName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(role), role)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
@@ -189,10 +181,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the guest device drivers RoleBinding is created")
 			Eventually(func(ctx context.Context) error {
 				rb := &rbacv1.RoleBinding{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      guestDeviceDriversRoleBindingName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      guestDeviceDriversRoleBindingName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(rb), rb)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
@@ -205,10 +195,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 
 			Eventually(func(ctx context.Context) error {
 				cm := &corev1.ConfigMap{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      expectedCMName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      expectedCMName,
+					Namespace: tests.InstallNamespace,
 				}
 				if err := cli.Get(ctx, client.ObjectKeyFromObject(cm), cm); err != nil {
 					return err
@@ -222,10 +210,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the Deployment is created")
 			Eventually(func(ctx context.Context) error {
 				dep := &appsv1.Deployment{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      observabilityControllerName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      observabilityControllerName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)
 			}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
@@ -240,10 +226,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the Deployment is removed")
 			Eventually(func(ctx context.Context) error {
 				dep := &appsv1.Deployment{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      observabilityControllerName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      observabilityControllerName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)
 			}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(
@@ -253,9 +237,7 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the ClusterRole is removed")
 			Eventually(func(ctx context.Context) error {
 				cr := &rbacv1.ClusterRole{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: observabilityControllerName,
-					},
+					Name: observabilityControllerName,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(cr), cr)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(
@@ -265,10 +247,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the guest device drivers Role is removed")
 			Eventually(func(ctx context.Context) error {
 				role := &rbacv1.Role{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      guestDeviceDriversRoleName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      guestDeviceDriversRoleName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(role), role)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(
@@ -278,10 +258,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the guest device drivers RoleBinding is removed")
 			Eventually(func(ctx context.Context) error {
 				rb := &rbacv1.RoleBinding{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      guestDeviceDriversRoleBindingName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      guestDeviceDriversRoleBindingName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(rb), rb)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(
@@ -291,10 +269,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the ServiceAccount is removed")
 			Eventually(func(ctx context.Context) error {
 				sa := &corev1.ServiceAccount{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      observabilityControllerName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      observabilityControllerName,
+					Namespace: tests.InstallNamespace,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(sa), sa)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(
@@ -304,9 +280,7 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 			By("checking the ClusterRoleBinding is removed")
 			Eventually(func(ctx context.Context) error {
 				crb := &rbacv1.ClusterRoleBinding{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: observabilityControllerCRBName,
-					},
+					Name: observabilityControllerCRBName,
 				}
 				return cli.Get(ctx, client.ObjectKeyFromObject(crb), crb)
 			}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(
@@ -318,10 +292,8 @@ var _ = Describe("Observability Controller Deployment", Label(tests.OpenshiftLab
 				By("checking the guest device drivers reference ConfigMap is removed")
 				Eventually(func(ctx context.Context) error {
 					cm := &corev1.ConfigMap{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      expectedCMName,
-							Namespace: tests.InstallNamespace,
-						},
+						Name:      expectedCMName,
+						Namespace: tests.InstallNamespace,
 					}
 					return cli.Get(ctx, client.ObjectKeyFromObject(cm), cm)
 				}).WithTimeout(time.Minute).WithPolling(time.Second).WithContext(ctx).Should(
@@ -360,10 +332,8 @@ var _ = Describe("Observability Controller Allowlist Configuration", Label(tests
 		By("waiting for the deployment to be created")
 		Eventually(func(ctx context.Context) error {
 			dep := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      observabilityControllerName,
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      observabilityControllerName,
+				Namespace: tests.InstallNamespace,
 			}
 			return cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)
 		}).WithTimeout(2 * time.Minute).WithPolling(time.Second).WithContext(ctx).Should(Succeed())

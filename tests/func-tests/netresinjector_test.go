@@ -40,10 +40,8 @@ var _ = Describe("Test Network Resources Injector", Label("NetResInjector"), Ser
 			By("verifying the deployment exists and is ready")
 			Eventually(func(g Gomega, ctx context.Context) {
 				dep := &appsv1.Deployment{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      netResInjectorDeploymentName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      netResInjectorDeploymentName,
+					Namespace: tests.InstallNamespace,
 				}
 				g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)).To(Succeed())
 				g.Expect(dep.Status.ReadyReplicas).To(Equal(*dep.Spec.Replicas))
@@ -54,10 +52,8 @@ var _ = Describe("Test Network Resources Injector", Label("NetResInjector"), Ser
 
 			By("verifying the deployment has control plane node affinity")
 			dep := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      netResInjectorDeploymentName,
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      netResInjectorDeploymentName,
+				Namespace: tests.InstallNamespace,
 			}
 			Expect(cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)).To(Succeed())
 
@@ -81,10 +77,8 @@ var _ = Describe("Test Network Resources Injector", Label("NetResInjector"), Ser
 
 		DescribeTable("check replicas by cluster type", func(ctx context.Context, expectedReplicas int32) {
 			dep := &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      netResInjectorDeploymentName,
-					Namespace: tests.InstallNamespace,
-				},
+				Name:      netResInjectorDeploymentName,
+				Namespace: tests.InstallNamespace,
 			}
 
 			Expect(cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)).To(Succeed())
@@ -113,10 +107,8 @@ var _ = Describe("Test Network Resources Injector", Label("NetResInjector"), Ser
 			By("verifying the deployment is recreated and ready")
 			Eventually(func(g Gomega, ctx context.Context) {
 				dep := &appsv1.Deployment{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      netResInjectorDeploymentName,
-						Namespace: tests.InstallNamespace,
-					},
+					Name:      netResInjectorDeploymentName,
+					Namespace: tests.InstallNamespace,
 				}
 				g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)).To(Succeed())
 				g.Expect(dep.Status.ReadyReplicas).To(Equal(*dep.Spec.Replicas))
@@ -152,10 +144,8 @@ func validateNetResInjCondition(ctx context.Context, cli client.Client, expected
 
 func getNetResInjectorDeploymentErr(ctx context.Context, cli client.Client) error {
 	dep := &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      netResInjectorDeploymentName,
-			Namespace: tests.InstallNamespace,
-		},
+		Name:      netResInjectorDeploymentName,
+		Namespace: tests.InstallNamespace,
 	}
 	return cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)
 }
@@ -197,10 +187,8 @@ func restoreNetResInjectorToDefault(ctx context.Context, cli client.Client) {
 
 	Eventually(func(g Gomega, ctx context.Context) {
 		dep := &appsv1.Deployment{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      netResInjectorDeploymentName,
-				Namespace: tests.InstallNamespace,
-			},
+			Name:      netResInjectorDeploymentName,
+			Namespace: tests.InstallNamespace,
 		}
 		g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(dep), dep)).To(Succeed())
 		g.Expect(dep.Status.ReadyReplicas).To(Equal(*dep.Spec.Replicas))

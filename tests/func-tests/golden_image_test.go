@@ -182,10 +182,8 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 
 		DescribeTable("check the images that use image streams", func(ctx context.Context, imageName, streamName string) {
 			dic := &cdiv1beta1.DataImportCron{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      imageName,
-					Namespace: imageNamespace,
-				},
+				Name:      imageName,
+				Namespace: imageNamespace,
 			}
 
 			Expect(cli.Get(ctx, client.ObjectKeyFromObject(dic), dic)).To(Succeed())
@@ -212,10 +210,8 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 			DescribeTable("imageStream should be removed", func(ctx context.Context, expectedIS tests.ImageStreamConfig) {
 				Eventually(func(ctx context.Context) error {
 					is := &v1.ImageStream{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      expectedIS.Name,
-							Namespace: imageNamespace,
-						},
+						Name:      expectedIS.Name,
+						Namespace: imageNamespace,
 					}
 
 					return cli.Get(ctx, client.ObjectKeyFromObject(is), is)
@@ -263,10 +259,8 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 			DescribeTable("imageStream should be recovered", func(ctx context.Context, expectedIS tests.ImageStreamConfig) {
 				Eventually(func(g Gomega, ctx context.Context) error {
 					is := v1.ImageStream{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      expectedIS.Name,
-							Namespace: imageNamespace,
-						},
+						Name:      expectedIS.Name,
+						Namespace: imageNamespace,
 					}
 					return cli.Get(ctx, client.ObjectKeyFromObject(&is), &is)
 				}).WithTimeout(5 * time.Second).WithPolling(100 * time.Millisecond).WithContext(ctx).ShouldNot(HaveOccurred())
@@ -962,9 +956,7 @@ func getArchs(ctx context.Context) ([]string, error) {
 
 func getDICT() hcov1.DataImportCronTemplate {
 	return hcov1.DataImportCronTemplate{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "custom",
-		},
+		Name: "custom",
 		Spec: &cdiv1beta1.DataImportCronSpec{
 			RetentionPolicy:   new(cdiv1beta1.DataImportCronRetainNone),
 			GarbageCollect:    new(cdiv1beta1.DataImportCronGarbageCollectOutdated),
@@ -993,10 +985,8 @@ func getDICT() hcov1.DataImportCronTemplate {
 
 func getSSP(ctx context.Context, cli client.Client) *sspv1beta3.SSP {
 	ssp := &sspv1beta3.SSP{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "ssp-kubevirt-hyperconverged",
-			Namespace: tests.InstallNamespace,
-		},
+		Name:      "ssp-kubevirt-hyperconverged",
+		Namespace: tests.InstallNamespace,
 	}
 
 	Expect(cli.Get(ctx, client.ObjectKeyFromObject(ssp), ssp)).To(Succeed())
@@ -1007,10 +997,8 @@ func getImageStream(ctx context.Context, cli client.Client, name, namespace stri
 	GinkgoHelper()
 
 	is := &v1.ImageStream{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	objectKey := client.ObjectKeyFromObject(is)

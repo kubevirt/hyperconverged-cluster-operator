@@ -7,7 +7,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
@@ -119,11 +118,9 @@ var _ = Describe("Guest Device Drivers ConfigMap", func() {
 
 		It("should leave an admin-created ConfigMap of the same name untouched", func() {
 			adminCM := &corev1.ConfigMap{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      guestDeviceDriversConfigMapName,
-					Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-				},
-				Data: map[string]string{guestDeviceDriversConfigMapKey: "admin-provided"},
+				Name:      guestDeviceDriversConfigMapName,
+				Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+				Data:      map[string]string{guestDeviceDriversConfigMapKey: "admin-provided"},
 			}
 			cl = commontestutils.InitClient([]client.Object{hco, adminCM})
 

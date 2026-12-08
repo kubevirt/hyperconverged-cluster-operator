@@ -29,7 +29,6 @@ import (
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -60,10 +59,8 @@ const (
 var (
 	TestLogger  = zap.New(zap.WriteTo(GinkgoWriter), zap.UseDevMode(true)).WithName("controller_hyperconverged")
 	TestRequest = reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      Name,
-			Namespace: Namespace,
-		},
+		Name:      Name,
+		Namespace: Namespace,
 	}
 )
 
@@ -75,9 +72,7 @@ func NewHco() *hcov1.HyperConverged {
 
 func NewHcoNamespace() *corev1.Namespace {
 	return &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: Namespace,
-		},
+		Name: Namespace,
 	}
 }
 

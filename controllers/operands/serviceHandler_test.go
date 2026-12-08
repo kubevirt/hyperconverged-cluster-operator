@@ -6,7 +6,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
@@ -30,12 +29,10 @@ var _ = Describe("Service handler", func() {
 
 	newService := func() *corev1.Service {
 		return &corev1.Service{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:        "test",
-				Namespace:   commontestutils.Namespace,
-				Labels:      GetLabels(hcoutil.AppComponentDeployment),
-				Annotations: map[string]string{servingCertAnnotation: "test-cert"},
-			},
+			Name:        "test",
+			Namespace:   commontestutils.Namespace,
+			Labels:      GetLabels(hcoutil.AppComponentDeployment),
+			Annotations: map[string]string{servingCertAnnotation: "test-cert"},
 			Spec: corev1.ServiceSpec{
 				Selector: map[string]string{"app": "test"},
 				Ports:    []corev1.ServicePort{{Name: "metrics", Port: 8443, Protocol: corev1.ProtocolTCP}},

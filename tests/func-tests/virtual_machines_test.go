@@ -12,7 +12,6 @@ import (
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
-	k8smetav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -57,11 +56,9 @@ var _ = Describe("[rfe_id:273][crit:critical][vendor:cnv-qe@redhat.com][level:sy
 
 	It("should add open-default-ports to VMExports in a primary UDN namespace", Label(tests.OpenshiftLabel, "vmexport"), func(ctx context.Context) {
 		namespace := &corev1.Namespace{
-			ObjectMeta: k8smetav1.ObjectMeta{
-				GenerateName: "hco-test-vmexport-",
-				Labels: map[string]string{
-					primaryUserDefinedNetworkLabel: "true",
-				},
+			GenerateName: "hco-test-vmexport-",
+			Labels: map[string]string{
+				primaryUserDefinedNetworkLabel: "true",
 			},
 		}
 		Expect(cli.Create(ctx, namespace)).To(Succeed())
@@ -103,10 +100,8 @@ func verifyVMICreation(ctx context.Context, cli client.Client) string {
 	vmi.Spec.Domain.Resources.Requests = corev1.ResourceList{corev1.ResourceMemory: resource.MustParse("128Mi")}
 	vmi.Spec.Domain.Devices.Interfaces = []kubevirtcorev1.Interface{
 		{
-			Name: kubevirtcorev1.DefaultPodNetwork().Name,
-			InterfaceBindingMethod: kubevirtcorev1.InterfaceBindingMethod{
-				Masquerade: &kubevirtcorev1.InterfaceMasquerade{},
-			},
+			Name:       kubevirtcorev1.DefaultPodNetwork().Name,
+			Masquerade: &kubevirtcorev1.InterfaceMasquerade{},
 		},
 	}
 	vmi.Spec.Networks = []kubevirtcorev1.Network{*kubevirtcorev1.DefaultPodNetwork()}
@@ -172,9 +167,7 @@ func vmi2JSON(vmi *kubevirtcorev1.VirtualMachineInstance) string {
 
 func createVMIObject(vmiName string) *kubevirtcorev1.VirtualMachineInstance {
 	return &kubevirtcorev1.VirtualMachineInstance{
-		ObjectMeta: k8smetav1.ObjectMeta{
-			Name:      vmiName,
-			Namespace: tests.TestNamespace,
-		},
+		Name:      vmiName,
+		Namespace: tests.TestNamespace,
 	}
 }

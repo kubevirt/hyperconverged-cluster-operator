@@ -10,7 +10,6 @@ import (
 	"github.com/google/go-cmp/cmp"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -38,10 +37,8 @@ var _ = Describe("check v1 <=> v1beta1 API conversion", Label("CONVERSION"), fun
 
 	It("naively read HCO in v1beta1 format", func(ctx context.Context) {
 		hcv1beta1 := &hcov1beta1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutil.HyperConvergedName,
-				Namespace: tests.InstallNamespace,
-			},
+			Name:      hcoutil.HyperConvergedName,
+			Namespace: tests.InstallNamespace,
 		}
 
 		Expect(cli.Get(ctx, hcKey, hcv1beta1)).To(Succeed())
@@ -104,10 +101,8 @@ var _ = Describe("check v1 <=> v1beta1 API conversion", Label("CONVERSION"), fun
 		GinkgoLogr.Info("patching v1beta1 Feature gates", "path", string(patch))
 
 		hcv1beta1 := &hcov1beta1.HyperConverged{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      hcoutil.HyperConvergedName,
-				Namespace: tests.InstallNamespace,
-			},
+			Name:      hcoutil.HyperConvergedName,
+			Namespace: tests.InstallNamespace,
 		}
 
 		Eventually(func(ctx context.Context) error {
@@ -162,7 +157,7 @@ func getCurrentV1Beta1FGStatus(fgs hcov1beta1.HyperConvergedFeatureGates) map[st
 		field := fgType.Field(i) // Type info (name, tags, etc.)
 		value := fgVal.Field(i)  // Actual value
 
-		fgName := strings.Split(field.Tag.Get("json"), ",")[0]
+		fgName, _, _ := strings.Cut(field.Tag.Get("json"), ",")
 		if fgName == "" {
 			continue
 		}

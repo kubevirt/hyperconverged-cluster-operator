@@ -37,10 +37,8 @@ var (
 	randomConstSuffix = uuid.New().String()
 
 	hcoReq = reconcile.Request{
-		NamespacedName: k8stypes.NamespacedName{
-			Name:      "hyperconverged-req-" + randomConstSuffix,
-			Namespace: os.Getenv(hcoutil.OperatorNamespaceEnv),
-		},
+		Name:      "hyperconverged-req-" + randomConstSuffix,
+		Namespace: os.Getenv(hcoutil.OperatorNamespaceEnv),
 	}
 )
 

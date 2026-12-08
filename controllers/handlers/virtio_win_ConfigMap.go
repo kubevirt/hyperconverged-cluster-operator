@@ -7,7 +7,6 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -64,22 +63,18 @@ func NewVirtioWinCm(_ *hcov1.HyperConverged) (*corev1.ConfigMap, error) {
 	}
 
 	return &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      virtioWinCmName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentDeployment),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
-		Data: data,
+		Name:      virtioWinCmName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentDeployment),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Data:      data,
 	}, nil
 }
 
 func NewVirtioWinCmReaderRole() *rbacv1.Role {
 	return &rbacv1.Role{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      virtioWinCmName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentDeployment),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      virtioWinCmName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentDeployment),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 		Rules: []rbacv1.PolicyRule{
 			{
 				APIGroups:     []string{""},
@@ -93,11 +88,9 @@ func NewVirtioWinCmReaderRole() *rbacv1.Role {
 
 func NewVirtioWinCmReaderRoleBinding() *rbacv1.RoleBinding {
 	return &rbacv1.RoleBinding{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      virtioWinCmName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentStorage),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      virtioWinCmName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentStorage),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: "rbac.authorization.k8s.io",
 			Kind:     "Role",

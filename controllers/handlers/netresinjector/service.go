@@ -2,7 +2,6 @@ package netresinjector
 
 import (
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -24,11 +23,9 @@ func NewServiceHandler(cli client.Client, scheme *runtime.Scheme) operands.Opera
 
 func newService() *corev1.Service {
 	svc := &corev1.Service{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      serviceName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-			Labels:    operands.GetLabels(hcoutil.AppComponentNetResInjector),
-		},
+		Name:      serviceName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
+		Labels:    operands.GetLabels(hcoutil.AppComponentNetResInjector),
 		Spec: corev1.ServiceSpec{
 			Ports: []corev1.ServicePort{
 				{

@@ -17,21 +17,15 @@ import (
 
 func newTestVAP() *admissionregistrationv1.ValidatingAdmissionPolicy {
 	return &admissionregistrationv1.ValidatingAdmissionPolicy{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   "test-policy",
-			Labels: GetLabels(hcoutil.AppComponentDeployment),
-		},
+		Name:   "test-policy",
+		Labels: GetLabels(hcoutil.AppComponentDeployment),
 		Spec: admissionregistrationv1.ValidatingAdmissionPolicySpec{
 			MatchConstraints: &admissionregistrationv1.MatchResources{
 				ResourceRules: []admissionregistrationv1.NamedRuleWithOperations{{
-					RuleWithOperations: admissionregistrationv1.RuleWithOperations{
-						Operations: []admissionregistrationv1.OperationType{admissionregistrationv1.Create},
-						Rule: admissionregistrationv1.Rule{
-							APIGroups:   []string{"example.kubevirt.io"},
-							APIVersions: []string{"v1"},
-							Resources:   []string{"tests"},
-						},
-					},
+					Operations:  []admissionregistrationv1.OperationType{admissionregistrationv1.Create},
+					APIGroups:   []string{"example.kubevirt.io"},
+					APIVersions: []string{"v1"},
+					Resources:   []string{"tests"},
 				}},
 			},
 			Validations: []admissionregistrationv1.Validation{
@@ -43,10 +37,8 @@ func newTestVAP() *admissionregistrationv1.ValidatingAdmissionPolicy {
 
 func newTestVAPB() *admissionregistrationv1.ValidatingAdmissionPolicyBinding {
 	return &admissionregistrationv1.ValidatingAdmissionPolicyBinding{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   "test-policy",
-			Labels: GetLabels(hcoutil.AppComponentDeployment),
-		},
+		Name:   "test-policy",
+		Labels: GetLabels(hcoutil.AppComponentDeployment),
 		Spec: admissionregistrationv1.ValidatingAdmissionPolicyBindingSpec{
 			PolicyName:        "test-policy",
 			ValidationActions: []admissionregistrationv1.ValidationAction{admissionregistrationv1.Deny},

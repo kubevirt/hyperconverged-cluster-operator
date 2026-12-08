@@ -2,7 +2,6 @@ package components
 
 import (
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
@@ -40,13 +39,9 @@ func GetOperatorV1beta1CR() *hcov1beta1.HyperConverged {
 	_ = hcov1beta1.AddToScheme(defaultScheme)
 	_ = hcov1beta1.RegisterDefaults(defaultScheme)
 	defaultHco := &hcov1beta1.HyperConverged{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: hcov1beta1.APIVersion,
-			Kind:       util.HyperConvergedKind,
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: crName,
-		}}
+		APIVersion: hcov1beta1.APIVersion,
+		Kind:       util.HyperConvergedKind,
+		Name:       crName}
 	defaultScheme.Default(defaultHco)
 	return defaultHco
 }
@@ -56,13 +51,9 @@ func GetOperatorV1CR() *hcov1.HyperConverged {
 	_ = hcov1.AddToScheme(defaultScheme)
 	_ = hcov1.RegisterDefaults(defaultScheme)
 	defaultHco := &hcov1.HyperConverged{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: hcov1.APIVersion,
-			Kind:       util.HyperConvergedKind,
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: crName,
-		}}
+		APIVersion: hcov1.APIVersion,
+		Kind:       util.HyperConvergedKind,
+		Name:       crName}
 	defaultScheme.Default(defaultHco)
 	return defaultHco
 }

@@ -927,11 +927,9 @@ func getKVSeccompConfig() *kubevirtcorev1.SeccompConfiguration {
 
 func NewKubeVirtWithNameOnly() *kubevirtcorev1.KubeVirt {
 	return &kubevirtcorev1.KubeVirt{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "kubevirt-" + hcoutil.HyperConvergedName,
-			Labels:    operands.GetLabels(hcoutil.AppComponentCompute),
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      "kubevirt-" + hcoutil.HyperConvergedName,
+		Labels:    operands.GetLabels(hcoutil.AppComponentCompute),
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 	}
 }
 
@@ -1131,14 +1129,10 @@ func (kvPriorityClassHooks) UpdateCR(req *common.HcoRequest, Client client.Clien
 
 func NewKubeVirtPriorityClass() *schedulingv1.PriorityClass {
 	return &schedulingv1.PriorityClass{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "scheduling.k8s.io/v1",
-			Kind:       "PriorityClass",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   kvPriorityClass,
-			Labels: operands.GetLabels(hcoutil.AppComponentCompute),
-		},
+		APIVersion: "scheduling.k8s.io/v1",
+		Kind:       "PriorityClass",
+		Name:       kvPriorityClass,
+		Labels:     operands.GetLabels(hcoutil.AppComponentCompute),
 		// 1 billion is the highest value we can set
 		// https://kubernetes.io/docs/concepts/configuration/pod-priority-preemption/#priorityclass
 		Value:         1000000000,

@@ -33,10 +33,8 @@ func NewNetworkPolicyHandler(cli client.Client, scheme *runtime.Scheme) operands
 
 func npNameOnly(_ *hcov1.HyperConverged) client.Object {
 	return &networkingv1.NetworkPolicy{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      npName,
-			Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
-		},
+		Name:      npName,
+		Namespace: hcoutil.GetOperatorNamespaceFromEnv(),
 	}
 }
 

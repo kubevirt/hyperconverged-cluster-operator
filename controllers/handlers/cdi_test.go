@@ -1363,20 +1363,18 @@ var _ = Describe("CDI Operand", func() {
 				hco.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
 					Type: openshiftconfigv1.TLSProfileCustomType,
 					Custom: &openshiftconfigv1.CustomTLSProfile{
-						TLSProfileSpec: openshiftconfigv1.TLSProfileSpec{
-							MinTLSVersion: openshiftconfigv1.VersionTLS13,
-							Ciphers: []string{
-								"TLS_CHACHA20_POLY1305_SHA256",
-								"ECDHE-ECDSA-AES128-GCM-SHA256",
-								"ECDHE-RSA-AES128-GCM-SHA256",
-								"ECDHE-ECDSA-AES256-GCM-SHA384",
-								"ECDHE-RSA-AES256-GCM-SHA384",
-								"ECDHE-ECDSA-CHACHA20-POLY1305",
-							},
-							Groups: []openshiftconfigv1.TLSGroup{
-								openshiftconfigv1.TLSGroupX25519MLKEM768,
-								openshiftconfigv1.TLSGroupSecP256r1,
-							},
+						MinTLSVersion: openshiftconfigv1.VersionTLS13,
+						Ciphers: []string{
+							"TLS_CHACHA20_POLY1305_SHA256",
+							"ECDHE-ECDSA-AES128-GCM-SHA256",
+							"ECDHE-RSA-AES128-GCM-SHA256",
+							"ECDHE-ECDSA-AES256-GCM-SHA384",
+							"ECDHE-RSA-AES256-GCM-SHA384",
+							"ECDHE-ECDSA-CHACHA20-POLY1305",
+						},
+						Groups: []openshiftconfigv1.TLSGroup{
+							openshiftconfigv1.TLSGroupX25519MLKEM768,
+							openshiftconfigv1.TLSGroupSecP256r1,
 						},
 					},
 				}
