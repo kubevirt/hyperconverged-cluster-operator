@@ -291,6 +291,7 @@ the VolumeSnapshots are then taken of the read-only base images.
 External snapshots also require the [utilityVolumes](#utilityvolumes-feature-gate)
 feature gate, which is enabled by default, since the overlays are kept on a
 utility volume attached to the virt-launcher pod.
+Disabling `utilityVolumes` while `externalVMSnapshot` is enabled is rejected.
 
 Enabling the feature gate does not change how snapshots are taken by
 default; `Direct` remains the default mode. To take an external snapshot, set

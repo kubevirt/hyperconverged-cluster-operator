@@ -115,7 +115,7 @@ func (wh *WebhookV1Beta1Handler) ValidateCreate(_ context.Context, logger logr.L
 		return warnings, err
 	}
 
-	if err = validateIncrementalBackup(v1hc); err != nil {
+	if err = validateUtilityVolumesDependents(v1hc); err != nil {
 		return warnings, err
 	}
 
@@ -172,7 +172,7 @@ func (wh *WebhookV1Beta1Handler) ValidateUpdate(ctx context.Context, logger logr
 		return warnings, err
 	}
 
-	if err = validateIncrementalBackup(v1hc); err != nil {
+	if err = validateUtilityVolumesDependents(v1hc); err != nil {
 		return warnings, err
 	}
 
