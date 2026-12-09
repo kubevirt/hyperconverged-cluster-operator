@@ -63,7 +63,7 @@ spec:
         - name: CDI_VERSION
           value: v1.67.0
         - name: NETWORK_ADDONS_VERSION
-          value: v0.104.0-rc-2
+          value: v0.104.0-rc-3
         - name: SSP_VERSION
           value: v0.27.0
         - name: HPPO_VERSION
@@ -376,17 +376,17 @@ spec:
         - name: OVS_CNI_IMAGE
           value: ghcr.io/k8snetworkplumbingwg/ovs-cni-plugin@sha256:e59f7ed19d305e0d99db5eb58be52b49394164f3eea0c6db66e6083df5b7d8f2
         - name: KUBEMACPOOL_IMAGE
-          value: quay.io/kubevirt/kubemacpool@sha256:cf42500a12fbe3445e609ffe90b0467ea834bcdc31d89400bbc759bcf657833c
+          value: quay.io/kubevirt/kubemacpool@sha256:01b025a382e2beae4416c5d769c39693970beb9993ce7327b57a1714ac735b8e
         - name: MACVTAP_CNI_IMAGE
           value: quay.io/kubevirt/macvtap-cni@sha256:aee6d9beb458fa76b0eab34335e2b528ad9eaff74b87be2fd62658ba77cbfa87
         - name: KUBEVIRT_IPAM_CONTROLLER_IMAGE
           value: ghcr.io/kubevirt/ipam-controller@sha256:1f0213ac44b517ec74600934b0b57f57f244d099e679580694675bf98592d704
         - name: OPERATOR_IMAGE
-          value: quay.io/kubevirt/cluster-network-addons-operator@sha256:b0d4518758434f0fb97dd7745b3b93c9a5ad660ada590c5760049a4738e781db
+          value: quay.io/kubevirt/cluster-network-addons-operator@sha256:57bf426a1dab0684a6e88725cedaea88decfaff8fd96dfc950ba78b97b9ebec7
         - name: OPERATOR_NAME
           value: cluster-network-addons-operator
         - name: OPERATOR_VERSION
-          value: v0.104.0-rc-2
+          value: v0.104.0-rc-3
         - name: OPERATOR_NAMESPACE
           valueFrom:
             fieldRef:
@@ -408,7 +408,7 @@ spec:
           value: https://kubevirt.io/monitoring/runbooks/%s
         - name: CNAO_LOG_LEVEL
           value: "0"
-        image: quay.io/kubevirt/cluster-network-addons-operator@sha256:b0d4518758434f0fb97dd7745b3b93c9a5ad660ada590c5760049a4738e781db
+        image: quay.io/kubevirt/cluster-network-addons-operator@sha256:57bf426a1dab0684a6e88725cedaea88decfaff8fd96dfc950ba78b97b9ebec7
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
