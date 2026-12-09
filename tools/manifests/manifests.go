@@ -55,6 +55,7 @@ type DeploymentOperatorParams struct {
 	Amd64MachineType              string
 	Arm64MachineType              string
 	S390xMachineType              string
+	Ppc64leMachineType            string
 	HcoKvIoVersion                string
 	KubevirtVersion               string
 	KvVirtLancherOsVersion        string
@@ -232,6 +233,10 @@ func buildOperatorEnvVars(params *DeploymentOperatorParams) []corev1.EnvVar {
 		{
 			Name:  "S390X_MACHINETYPE",
 			Value: params.S390xMachineType,
+		},
+		{
+			Name:  "PPC64LE_MACHINETYPE",
+			Value: params.Ppc64leMachineType,
 		},
 		{
 			Name:  util.HcoKvIoVersionName,

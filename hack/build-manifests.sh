@@ -71,6 +71,7 @@ CRD_EXT="crd.yaml"
 readonly amd64_machinetype=q35
 readonly arm64_machinetype=virt
 readonly s390x_machinetype=s390-ccw-virtio
+readonly ppc64le_machinetype=pseries
 
 function gen_csv() {
   # Handle arguments
@@ -360,6 +361,7 @@ ${TOOLS}/manifest-templator \
   --amd64-machinetype="${amd64_machinetype}" \
   --arm64-machinetype="${arm64_machinetype}" \
   --s390x-machinetype="${s390x_machinetype}" \
+  --ppc64le-machinetype="${ppc64le_machinetype}" \
   --hco-kv-io-version="${CSV_VERSION}" \
   --kubevirt-version="${KUBEVIRT_VERSION}" \
   --cdi-version="${CDI_VERSION}" \
@@ -423,6 +425,7 @@ ${TOOLS}/csv-merger \
   --amd64-machinetype="${amd64_machinetype}" \
   --arm64-machinetype="${arm64_machinetype}" \
   --s390x-machinetype="${s390x_machinetype}" \
+  --ppc64le-machinetype="${ppc64le_machinetype}" \
   --csv-overrides-file="${csvOverrides}" \
   --enable-unique-version=${ENABLE_UNIQUE} \
   --kubevirt-version="${KUBEVIRT_VERSION}" \

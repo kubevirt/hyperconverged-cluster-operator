@@ -89,6 +89,10 @@ func NewConsoleCLIDownload() *consolev1.ConsoleCLIDownload {
 					Text: "Download virtctl for Linux for IBM Z",
 				},
 				{
+					Href: baseURL + "/ppc64le/linux/virtctl.tar.gz",
+					Text: "Download virtctl for Linux for IBM Power",
+				},
+				{
 					Href: baseURL + "/amd64/mac/virtctl.zip",
 					Text: "Download virtctl for Mac for x86_64",
 				},

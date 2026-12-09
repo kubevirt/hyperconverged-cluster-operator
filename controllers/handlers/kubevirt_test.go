@@ -273,6 +273,7 @@ Version: 1.2.3`)).To(Succeed())
 			Expect(os.Setenv(amd64MachineTypeEnvName, "q35")).To(Succeed())
 			Expect(os.Setenv(arm64MachineTypeEnvName, "virt")).To(Succeed())
 			Expect(os.Setenv(s390xMachineTypeEnvName, "s390-ccw-virtio")).To(Succeed())
+			Expect(os.Setenv(ppc64leMachineTypeEnvName, "pseries")).To(Succeed())
 			Expect(os.Setenv(kvmEmulationEnvName, "false")).To(Succeed())
 
 			resetArchConfig()
@@ -288,6 +289,7 @@ Version: 1.2.3`)).To(Succeed())
 				Expect(os.Unsetenv(amd64MachineTypeEnvName)).To(Succeed())
 				Expect(os.Unsetenv(arm64MachineTypeEnvName)).To(Succeed())
 				Expect(os.Unsetenv(s390xMachineTypeEnvName)).To(Succeed())
+				Expect(os.Unsetenv(ppc64leMachineTypeEnvName)).To(Succeed())
 				Expect(os.Unsetenv(kvmEmulationEnvName)).To(Succeed())
 
 				resetArchConfig()
@@ -338,6 +340,8 @@ Version: 1.2.3`)).To(Succeed())
 			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Amd64.MachineType).To(Equal("q35"))
 			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Arm64.MachineType).To(Equal("virt"))
 			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.S390x.MachineType).To(Equal("s390-ccw-virtio"))
+			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Ppc64le.MachineType).To(Equal("pseries"))                               //nolint SA1019
+			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Ppc64le.EmulatedMachines).To(ConsistOf(DefaultPPC64LEEmulatedMachines)) //nolint SA1019
 
 			Expect(foundResource.Spec.Configuration.SMBIOSConfig).ToNot(BeNil())
 			Expect(foundResource.Spec.Configuration.SMBIOSConfig.Family).To(Equal("smbios family"))
@@ -518,6 +522,7 @@ Version: 1.2.3`)
 			Expect(os.Setenv(amd64MachineTypeEnvName, "q35")).To(Succeed())
 			Expect(os.Setenv(arm64MachineTypeEnvName, "virt")).To(Succeed())
 			Expect(os.Setenv(s390xMachineTypeEnvName, "s390-ccw-virtio")).To(Succeed())
+			Expect(os.Setenv(ppc64leMachineTypeEnvName, "pseries")).To(Succeed())
 
 			resetArchConfig()
 
@@ -535,6 +540,9 @@ Version: 1.2.3`)
 				},
 				S390x: &kubevirtcorev1.ArchSpecificConfiguration{
 					MachineType: "wrong s390x machine type",
+				},
+				Ppc64le: &kubevirtcorev1.ArchSpecificConfiguration{ //nolint SA1019
+					MachineType: "wrong ppc64le machine type",
 				},
 			}
 			existKv.Spec.Configuration.SMBIOSConfig = &kubevirtcorev1.SMBiosConfiguration{
@@ -589,6 +597,8 @@ Version: 1.2.3`)
 			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Amd64.MachineType).To(Equal("q35"))
 			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Arm64.MachineType).To(Equal("virt"))
 			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.S390x.MachineType).To(Equal("s390-ccw-virtio"))
+			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Ppc64le.MachineType).To(Equal("pseries"))                               //nolint SA1019
+			Expect(foundResource.Spec.Configuration.ArchitectureConfiguration.Ppc64le.EmulatedMachines).To(ConsistOf(DefaultPPC64LEEmulatedMachines)) //nolint SA1019
 
 			Expect(foundResource.Spec.Configuration.SMBIOSConfig).ToNot(BeNil())
 			Expect(foundResource.Spec.Configuration.SMBIOSConfig.Family).To(Equal("smbios family"))
@@ -621,6 +631,7 @@ Version: 1.2.3`)
 			Expect(os.Setenv(amd64MachineTypeEnvName, "q35")).To(Succeed())
 			Expect(os.Unsetenv(arm64MachineTypeEnvName)).To(Succeed())
 			Expect(os.Unsetenv(s390xMachineTypeEnvName)).To(Succeed())
+			Expect(os.Unsetenv(ppc64leMachineTypeEnvName)).To(Succeed())
 			resetArchConfig()
 
 			kv, err := NewKubeVirt(hco, commontestutils.Namespace)
@@ -631,6 +642,7 @@ Version: 1.2.3`)
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Amd64.OVMFPath).To(BeEmpty())
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Arm64).To(BeNil())
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.S390x).To(BeNil())
+			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Ppc64le).To(BeNil()) //nolint SA1019
 		})
 
 		It("should not use legacy MACHINETYPE env if empty", func() {
@@ -638,6 +650,7 @@ Version: 1.2.3`)
 			Expect(os.Setenv(amd64MachineTypeEnvName, "q35")).To(Succeed())
 			Expect(os.Unsetenv(arm64MachineTypeEnvName)).To(Succeed())
 			Expect(os.Unsetenv(s390xMachineTypeEnvName)).To(Succeed())
+			Expect(os.Unsetenv(ppc64leMachineTypeEnvName)).To(Succeed())
 			resetArchConfig()
 
 			kv, err := NewKubeVirt(hco, commontestutils.Namespace)
@@ -648,12 +661,14 @@ Version: 1.2.3`)
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Amd64.OVMFPath).To(BeEmpty())
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Arm64).To(BeNil())
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.S390x).To(BeNil())
+			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Ppc64le).To(BeNil()) //nolint SA1019
 		})
 
 		It("should set DefaultArchitecture when default arch is available", func() {
 			Expect(os.Setenv(amd64MachineTypeEnvName, "q35")).To(Succeed())
 			Expect(os.Unsetenv(arm64MachineTypeEnvName)).To(Succeed())
 			Expect(os.Unsetenv(s390xMachineTypeEnvName)).To(Succeed())
+			Expect(os.Unsetenv(ppc64leMachineTypeEnvName)).To(Succeed())
 			commontestutils.DefaultArchitectureMock("amd64")
 			DeferCleanup(commontestutils.ResetNodeInfoMocks)
 			resetArchConfig()
@@ -671,6 +686,7 @@ Version: 1.2.3`)
 			Expect(os.Unsetenv(amd64MachineTypeEnvName)).To(Succeed())
 			Expect(os.Unsetenv(arm64MachineTypeEnvName)).To(Succeed())
 			Expect(os.Unsetenv(s390xMachineTypeEnvName)).To(Succeed())
+			Expect(os.Unsetenv(ppc64leMachineTypeEnvName)).To(Succeed())
 			commontestutils.DefaultArchitectureMock("arm64")
 			DeferCleanup(commontestutils.ResetNodeInfoMocks)
 			resetArchConfig()
@@ -682,6 +698,7 @@ Version: 1.2.3`)
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Amd64).To(BeNil())
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Arm64).To(BeNil())
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.S390x).To(BeNil())
+			Expect(kv.Spec.Configuration.ArchitectureConfiguration.Ppc64le).To(BeNil()) //nolint SA1019
 			Expect(kv.Spec.Configuration.ArchitectureConfiguration.DefaultArchitecture).To(Equal("arm64"))
 		})
 
@@ -690,6 +707,7 @@ Version: 1.2.3`)
 			Expect(os.Unsetenv(amd64MachineTypeEnvName)).To(Succeed())
 			Expect(os.Unsetenv(arm64MachineTypeEnvName)).To(Succeed())
 			Expect(os.Unsetenv(s390xMachineTypeEnvName)).To(Succeed())
+			Expect(os.Unsetenv(ppc64leMachineTypeEnvName)).To(Succeed())
 			commontestutils.DefaultArchitectureMock("")
 			DeferCleanup(commontestutils.ResetNodeInfoMocks)
 			resetArchConfig()

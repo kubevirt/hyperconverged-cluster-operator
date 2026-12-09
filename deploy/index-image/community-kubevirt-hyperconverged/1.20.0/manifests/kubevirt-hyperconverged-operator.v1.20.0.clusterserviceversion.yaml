@@ -4722,6 +4722,8 @@ spec:
                   value: virt
                 - name: S390X_MACHINETYPE
                   value: s390-ccw-virtio
+                - name: PPC64LE_MACHINETYPE
+                  value: pseries
                 - name: HCO_KV_IO_VERSION
                   value: 1.20.0
                 - name: KUBEVIRT_VERSION
