@@ -611,7 +611,6 @@ spec:
       - $__all
       display:
         description: Filter the virtual machine by the namespace.
-        hidden: false
         name: Namespace
       name: namespace
       plugin:
@@ -627,7 +626,6 @@ spec:
       defaultValue: "5"
       display:
         description: Number of top consumers to display
-        hidden: false
         name: Top N
       name: topn
       plugin:

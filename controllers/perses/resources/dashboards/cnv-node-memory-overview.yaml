@@ -1512,7 +1512,6 @@ spec:
       customAllValue: .*
       defaultValue: $__all
       display:
-        hidden: false
         name: Node
       name: node
       plugin:
@@ -1527,7 +1526,6 @@ spec:
       allowMultiple: false
       defaultValue: worker
       display:
-        hidden: false
         name: role
       name: role
       plugin:

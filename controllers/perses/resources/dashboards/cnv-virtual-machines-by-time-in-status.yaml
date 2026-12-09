@@ -910,7 +910,6 @@ spec:
       - $__all
       display:
         description: Filter the virtual machine by the namespace.
-        hidden: false
         name: Namespace
       name: namespace
       plugin:
@@ -928,7 +927,6 @@ spec:
       - $__all
       display:
         description: Filter the virtual machine by the name.
-        hidden: false
         name: VM Name
       name: name
       plugin:
@@ -945,7 +943,6 @@ spec:
       defaultValue: $__all
       display:
         description: Filter virtual machines by status
-        hidden: false
         name: Status
       name: status
       plugin:
@@ -967,7 +964,6 @@ spec:
       display:
         description: Filter the Virtual Machines that are in the specific status for
           more than the selected number of days
-        hidden: false
         name: Days in Status >
       name: days_in_status_gt
       value: "0"
@@ -976,7 +972,6 @@ spec:
       display:
         description: Filter the Virtual Machines that are in the specific status for
           less than the selected number of days
-        hidden: false
         name: Days in Status <
       name: days_in_status_lt
       value: "1000"

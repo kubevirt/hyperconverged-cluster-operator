@@ -468,7 +468,6 @@ spec:
       - $__all
       display:
         description: Filter the virtual machine by the namespace.
-        hidden: false
         name: Namespace
       name: namespace
       plugin:
@@ -486,7 +485,6 @@ spec:
       - $__all
       display:
         description: Filter the virtual machine by the name.
-        hidden: false
         name: VM Name
       name: name
       plugin:
@@ -503,7 +501,6 @@ spec:
       defaultValue: $__all
       display:
         description: Filter virtual machines by status
-        hidden: false
         name: Status
       name: status
       plugin:
