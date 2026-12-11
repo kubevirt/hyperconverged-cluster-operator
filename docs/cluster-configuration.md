@@ -47,8 +47,8 @@ A feature gate may be in the following phases:
 * `GA` (Generally Available): the feature is graduated and is always enabled.
   There is no way to disable it.
 
-* `deprecated`: the feature is no longer supported. There is no way to enable
-  it.
+* `deprecated`: the feature gate will be removed in a future release. It is
+  disabled by default, but can still be enabled until it is removed.
 
 To enable a feature, add a new feature gate object to the `featureGates` list. To disable a feature gate that is enabled
 by default (a beta feature gate), set its `state` field to `Disabled`. The default value of the `state` field is
