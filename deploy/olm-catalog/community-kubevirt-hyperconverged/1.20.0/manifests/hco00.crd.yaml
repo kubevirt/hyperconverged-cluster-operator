@@ -2398,6 +2398,12 @@ spec:
                     Preview.
                     Phase: alpha
 
+                  * migrationStallDetection:
+                    MigrationStallDetection enables KubeVirt to detect stalled pre-copy live
+                    migrations and tune migration convergence. This feature is in Developer
+                    Preview.
+                    Phase: alpha
+
                   * networkDevicesWithDRA:
                     NetworkDevicesWithDRA allows users to create VMIs with DRA provisioned
                     network devices specified in spec.networks with resourceClaim type. This

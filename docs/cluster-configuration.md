@@ -498,6 +498,31 @@ lets the migration complete by pausing the guest for the final transfer.
 
 **Graduation Status**: Alpha
 
+### migrationStallDetection Feature Gate
+
+Enable `migrationStallDetection` to let KubeVirt detect when a pre-copy live
+migration stops converging and use that information to time the switch to the
+target. The gate applies to live migrations across the cluster. For virtual
+machines with a mediated vGPU, migration eligibility is controlled separately
+by the [mDevVGPULiveMigration feature gate](#mdevvgpulivemigration-feature-gate).
+
+```yaml
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  featureGates:
+  - name: migrationStallDetection
+    state: Enabled
+```
+
+To disable the feature, remove the entry or set its `state` to `Disabled`.
+
+**Default**: `Disabled`
+
+**Graduation Status**: Alpha (Developer Preview)
+
 ### enableMultiArchBootImageImport Feature Gate (Deprecated)
 This feature is GA now, and the feature gate is deprecated. It will be removed in a future version.
 
