@@ -289,3 +289,5 @@ func KeysFromSSMap(ssmap map[string]string) gstruct.Keys {
 	}
 	return keys
 }
+
+func (ClusterInfoMock) PlatformType() openshiftconfigv1.PlatformType { return "" }

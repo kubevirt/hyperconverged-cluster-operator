@@ -4,12 +4,14 @@ import (
 	"context"
 
 	"github.com/go-logr/logr"
+	openshiftconfigv1 "github.com/openshift/api/config/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
 )
 
 type ClusterInfoMock struct {
+	platformType        openshiftconfigv1.PlatformType
 	isOpenshift         bool
 	runningLocally      bool
 	isManagedByOLM      bool
@@ -75,4 +77,10 @@ func (ClusterInfoMock) IsDeschedulerCRDDeployed(ctx context.Context, cl client.C
 
 func (ClusterInfoMock) IsSingleStackIPv6() bool {
 	return true
+}
+
+func (c ClusterInfoMock) PlatformType() openshiftconfigv1.PlatformType { return c.platformType }
+
+func WithPlatformType(platform openshiftconfigv1.PlatformType) MockOption {
+	return func(mock *ClusterInfoMock) { mock.platformType = platform }
 }

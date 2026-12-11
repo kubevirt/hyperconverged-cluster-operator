@@ -21,6 +21,7 @@ import (
 type ClusterInfo interface {
 	Init(ctx context.Context, cl client.Client, logger logr.Logger) error
 	IsOpenshift() bool
+	PlatformType() openshiftconfigv1.PlatformType
 	IsRunningLocally() bool
 	IsManagedByOLM() bool
 	IsConsolePluginImageProvided() bool
@@ -32,6 +33,7 @@ type ClusterInfo interface {
 }
 
 type ClusterInfoImp struct {
+	platformType               openshiftconfigv1.PlatformType
 	runningInOpenshift         bool
 	managedByOLM               bool
 	runningLocally             bool
@@ -65,6 +67,7 @@ func (c *ClusterInfoImp) Init(ctx context.Context, cl client.Client, logger logr
 	// We assume that this Operator is managed by OLM when this variable is present.
 	_, c.managedByOLM = os.LookupEnv(OperatorConditionNameEnvVar)
 
+	c.platformType = ""
 	if c.runningInOpenshift {
 		err = c.initOpenshift(ctx, cl)
 	}
@@ -99,8 +102,11 @@ func (c *ClusterInfoImp) initOpenshift(ctx context.Context, cl client.Client) er
 		return err
 	}
 
+	if platform := clusterInfrastructure.Status.PlatformStatus; platform != nil {
+		c.platformType = platform.Type
+	}
 	c.logger.Info("Cluster Infrastructure",
-		"platform", clusterInfrastructure.Status.PlatformStatus.Type,
+		"platform", c.platformType,
 		"controlPlaneTopology", clusterInfrastructure.Status.ControlPlaneTopology,
 		"infrastructureTopology", clusterInfrastructure.Status.InfrastructureTopology,
 	)
@@ -237,3 +243,5 @@ func (c *ClusterInfoImp) queryCluster(ctx context.Context, cl client.Client) err
 	}
 	return nil
 }
+
+func (c *ClusterInfoImp) PlatformType() openshiftconfigv1.PlatformType { return c.platformType }

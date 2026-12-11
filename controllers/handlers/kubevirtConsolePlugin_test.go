@@ -32,6 +32,7 @@ import (
 	sdkapi "kubevirt.io/controller-lifecycle-operator-sdk/api"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
+	fg "github.com/kubevirt/hyperconverged-cluster-operator/api/v1/featuregates"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/commontestutils"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/operands"
@@ -39,6 +40,7 @@ import (
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/ownresources"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/tlssecprofile"
 	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
+	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/util/fake/clusterinfo"
 )
 
 var _ = Describe("Kubevirt Console Plugin", func() {
@@ -738,6 +740,33 @@ var _ = Describe("Kubevirt Console Plugin", func() {
 				Entry("UI features config", hcoutil.AppComponentUIConfig, NewKvUIFeaturesCM, NewKvUIFeaturesCMHandler, []string{ipStackTypeKey, hcoVersionKey}),
 			)
 
+			It("omits the cloud identity provider on non-AWS clusters", func(ctx SpecContext) {
+				previous := hcoutil.GetClusterInfo
+				DeferCleanup(func() { hcoutil.GetClusterInfo = previous })
+				hcoutil.GetClusterInfo = clusterinfo.NewGetClusterInfo(clusterinfo.WithIsOpenshift(true), clusterinfo.WithPlatformType(openshiftconfigv1.AzurePlatformType))
+				cl := commontestutils.InitClient([]client.Object{hco})
+				handler := NewKvUIFeaturesCMHandler(cl, commontestutils.GetScheme())
+				Expect(handler.Ensure(req).Err).NotTo(HaveOccurred())
+				cm := NewKvUIFeaturesCM()
+				Expect(cl.Get(ctx, client.ObjectKeyFromObject(cm), cm)).To(Succeed())
+				Expect(cm.Data).NotTo(HaveKey(cloudIdentityProviderKey))
+			})
+			It("updates cloud identity availability when ContainerPathVolumes is disabled", func(ctx SpecContext) {
+				previous := hcoutil.GetClusterInfo
+				DeferCleanup(func() { hcoutil.GetClusterInfo = previous })
+				hcoutil.GetClusterInfo = clusterinfo.NewGetClusterInfo(clusterinfo.WithIsOpenshift(true), clusterinfo.WithPlatformType(openshiftconfigv1.AWSPlatformType))
+				cl := commontestutils.InitClient([]client.Object{hco})
+				handler := NewKvUIFeaturesCMHandler(cl, commontestutils.GetScheme())
+				cm := NewKvUIFeaturesCM()
+				Expect(handler.Ensure(req).Err).NotTo(HaveOccurred())
+				Expect(cl.Get(ctx, client.ObjectKeyFromObject(cm), cm)).To(Succeed())
+				Expect(cm.Data).To(HaveKeyWithValue(cloudIdentityProviderKey, "aws"))
+				hco.Spec.FeatureGates = fg.HyperConvergedFeatureGates{{Name: kvContainerPathVolumes, State: new(fg.Disabled)}}
+				handler.Reset()
+				Expect(handler.Ensure(req).Err).NotTo(HaveOccurred())
+				Expect(cl.Get(ctx, client.ObjectKeyFromObject(cm), cm)).To(Succeed())
+				Expect(cm.Data).To(HaveKeyWithValue(cloudIdentityProviderKey, ""))
+			})
 			It("should include hcoVersion in UI features ConfigMap", func() {
 				cm := NewKvUIFeaturesCM()
 				Expect(cm.Data).To(HaveKeyWithValue("hcoVersion", ownresources.Version()))
