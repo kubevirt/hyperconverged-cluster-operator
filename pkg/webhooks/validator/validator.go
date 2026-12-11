@@ -220,7 +220,7 @@ func (wh *WebhookHandler) validateCreateHyperConverged(hc *hcov1.HyperConverged)
 	if err != nil {
 		return warnings, err
 	}
-	err = validateIncrementalBackup(hc)
+	err = validateUtilityVolumesDependents(hc)
 	return warnings, err
 }
 
@@ -243,7 +243,7 @@ func (wh *WebhookHandler) validateUpdateHyperConverged(hc, oldHC *hcov1.HyperCon
 	if err != nil {
 		return warnings, err
 	}
-	err = validateIncrementalBackup(hc)
+	err = validateUtilityVolumesDependents(hc)
 	return warnings, err
 }
 

@@ -155,6 +155,7 @@ const (
 	kvMDevVGPULiveMigration      = "MDevVGPULiveMigration"
 	kvCrossClusterMigrationProxy = "CrossClusterMigrationProxy"
 	kvVMStatsCollector           = "VMStatsCollector"
+	kvExternalVMSnapshot         = "ExternalVMSnapshot"
 )
 
 var (
@@ -182,6 +183,7 @@ var (
 		kvHostDevicesWithDRA,
 		kvMDevVGPULiveMigration,
 		kvDeclarativeVMState,
+		kvExternalVMSnapshot,
 	}
 )
 
