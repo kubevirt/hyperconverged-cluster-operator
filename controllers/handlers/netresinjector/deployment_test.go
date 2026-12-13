@@ -2,6 +2,7 @@ package netresinjector
 
 import (
 	"context"
+	"fmt"
 	"maps"
 	"os"
 
@@ -172,6 +173,34 @@ var _ = Describe("Network Resources Injector Deployment", func() {
 			container := dep.Spec.Template.Spec.Containers[0]
 			Expect(container.Args).To(ContainElement("-tls-min-version=VersionTLS12"))
 			Expect(container.Args).ToNot(ContainElement(ContainSubstring("-tls-cipher-suites")))
+		})
+
+		DescribeTable("filter minTLSVersion", func(req, expected openshiftconfigv1.TLSProtocolVersion) {
+			mockTLSSecProfile(nil, req)
+			dep := newDeployment(hco)
+			container := dep.Spec.Template.Spec.Containers[0]
+			Expect(container.Args).To(ContainElement(fmt.Sprintf("-tls-min-version=%s", expected)))
+		},
+			Entry("if required 1.0, should set to 1.2", openshiftconfigv1.VersionTLS10, openshiftconfigv1.VersionTLS12),
+			Entry("if required 1.1, should set to 1.2", openshiftconfigv1.VersionTLS11, openshiftconfigv1.VersionTLS12),
+			Entry("if required 1.2, should set to 1.2", openshiftconfigv1.VersionTLS12, openshiftconfigv1.VersionTLS12),
+			Entry("if required 1.3, should set to 1.3", openshiftconfigv1.VersionTLS13, openshiftconfigv1.VersionTLS13),
+		)
+
+		It("should filter out insecure ciphers", func() {
+
+			ciphers := []string{
+				"DES-CBC3-SHA",           // unsafe
+				"TLS_AES_128_GCM_SHA256", // safe
+				"TLS_AES_256_GCM_SHA384", // safe
+				"AES128-SHA256",          // unsafe
+				"ECDHE-RSA-AES256-SHA",   // safe
+			}
+
+			mockTLSSecProfile(ciphers, openshiftconfigv1.VersionTLS12)
+			dep := newDeployment(hco)
+			container := dep.Spec.Template.Spec.Containers[0]
+			Expect(container.Args).To(ContainElement("-tls-cipher-suites=TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA"))
 		})
 	})
 
