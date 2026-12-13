@@ -1,6 +1,7 @@
 package netresinjector
 
 import (
+	"crypto/tls"
 	"fmt"
 	"os"
 	"strings"
@@ -14,7 +15,9 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
@@ -27,6 +30,7 @@ import (
 var (
 	resourceCPURequest    = resource.MustParse("10m")
 	resourceMemoryRequest = resource.MustParse("50Mi")
+	netInjectLogger       = logf.Log.WithName("netresinjector")
 )
 
 func NewDeploymentHandler(cli client.Client, scheme *runtime.Scheme) operands.Operand {
@@ -314,11 +318,48 @@ func tlsArgs(minTLSVersion openshiftconfigv1.TLSProtocolVersion, ianaCiphers []s
 	}
 
 	if minTLSVersion != "" {
-		args = append(args, "-tls-min-version="+string(minTLSVersion))
+		// net inject rejects version < 1.2
+		tlsVersion := max(minTLSVersion, openshiftconfigv1.VersionTLS12)
+		if tlsVersion != minTLSVersion {
+			netInjectLogger.Info("clamping minimum TLS version to VersionTLS12; the injector binary rejects lower versions",
+				"requested", minTLSVersion)
+		}
+		args = append(args, "-tls-min-version="+string(tlsVersion))
 	}
+
 	if minTLSVersion < openshiftconfigv1.VersionTLS13 && len(ianaCiphers) > 0 {
-		args = append(args, "-tls-cipher-suites="+strings.Join(ianaCiphers, ","))
+		ciphers := filterSafeTLSCiphers(ianaCiphers)
+		args = append(args, "-tls-cipher-suites="+strings.Join(ciphers, ","))
 	}
 
 	return args
 }
+
+func filterSafeTLSCiphers(origCiphers []string) []string {
+	safeCiphers := make([]string, 0, len(origCiphers))
+	var dropped []string
+
+	for _, cipher := range origCiphers {
+		if insecureCipherSuites.Has(cipher) {
+			dropped = append(dropped, cipher)
+		} else {
+			safeCiphers = append(safeCiphers, cipher)
+		}
+	}
+
+	if len(dropped) > 0 {
+		netInjectLogger.Info("dropping insecure cipher suites; the injector binary rejects them",
+			"dropped", dropped)
+	}
+
+	return safeCiphers
+}
+
+var insecureCipherSuites = func() sets.Set[string] {
+	insecure := sets.New[string]()
+	for _, suite := range tls.InsecureCipherSuites() {
+		insecure.Insert(suite.Name)
+	}
+
+	return insecure
+}()
