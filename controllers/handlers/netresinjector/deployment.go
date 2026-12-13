@@ -199,8 +199,10 @@ func newDeployment(hc *hcov1.HyperConverged) *appsv1.Deployment {
 							FailureThreshold:    3,
 						},
 						ReadinessProbe: &corev1.Probe{
-							TCPSocket: &corev1.TCPSocketAction{
-								Port: intstr.FromInt32(serverPort),
+							HTTPGet: &corev1.HTTPGetAction{
+								Path:   "/readyz",
+								Port:   intstr.FromInt32(healthCheckPort),
+								Scheme: corev1.URISchemeHTTP,
 							},
 							InitialDelaySeconds: 5,
 							TimeoutSeconds:      1,
