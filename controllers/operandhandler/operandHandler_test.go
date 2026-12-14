@@ -11,6 +11,7 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	configv1 "github.com/openshift/api/config/v1"
 	consolev1 "github.com/openshift/api/console/v1"
 	imagev1 "github.com/openshift/api/image/v1"
 	objectreferencesv1 "github.com/openshift/custom-resource-status/objectreferences/v1"
@@ -35,6 +36,7 @@ import (
 	observabilitycontroller "github.com/kubevirt/hyperconverged-cluster-operator/controllers/handlers/observabilitycontroller"
 	fakeownresources "github.com/kubevirt/hyperconverged-cluster-operator/pkg/ownresources/fake"
 	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
+	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/util/fake/clusterinfo"
 )
 
 func TestOperandHandler(t *testing.T) {
@@ -76,6 +78,22 @@ var _ = Describe("Test operandHandler", func() {
 			hcoNamespace = commontestutils.NewHcoNamespace()
 
 		})
+
+		DescribeTable("deploys the cloud identity policy only on AWS", func(platform configv1.PlatformType, want bool) {
+			ci := clusterinfo.New(clusterinfo.WithIsOpenshift(true), clusterinfo.WithPlatformType(platform))
+			hc := commontestutils.NewHco()
+			cli := commontestutils.InitClient([]client.Object{hcoNamespace, hc, commontestutils.GetCSV()})
+			handler := NewOperandHandler(cli, commontestutils.GetScheme(), ci, commontestutils.NewEventEmitterMock())
+			handler.FirstUseInitiation(commontestutils.GetScheme(), ci, hc, dirtest.New())
+			req := commontestutils.NewReq(hc)
+			Expect(handler.Ensure(req)).To(Succeed())
+			err := cli.Get(req.Ctx, client.ObjectKey{Name: "hco-cloud-identity"}, &admissionregistrationv1.MutatingAdmissionPolicy{})
+			if want {
+				Expect(err).NotTo(HaveOccurred())
+			} else {
+				Expect(apierrors.IsNotFound(err)).To(BeTrue())
+			}
+		}, Entry("AWS", configv1.AWSPlatformType, true), Entry("Azure", configv1.AzurePlatformType, false))
 
 		It("removes enabled AIE policies during normal uninstall", func() {
 			original, present := os.LookupEnv(hcoutil.AIELauncherImageEnvV)
