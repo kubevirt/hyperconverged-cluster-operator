@@ -2528,6 +2528,9 @@ Version: 1.2.3`)
 				})
 
 				It("should not include PasstBinding when passt annotation is true", func() {
+					if !slices.Contains(kvfeaturegates.GetBetaFeatureGates(), kvPasstBinding) {
+						Skip("PasstBinding is not a Beta feature gate in the tested KubeVirt version")
+					}
 					hco.Annotations = map[string]string{deployPasstNetworkBindingAnn: "true"}
 					mandatoryKvFeatureGates = getMandatoryKvFeatureGates(false)
 					fgs := getKvFeatureGateList(hco)
@@ -2536,6 +2539,9 @@ Version: 1.2.3`)
 				})
 
 				It("should include PasstBinding when passt annotation is absent", func() {
+					if !slices.Contains(kvfeaturegates.GetBetaFeatureGates(), kvPasstBinding) {
+						Skip("PasstBinding is not a Beta feature gate in the tested KubeVirt version")
+					}
 					mandatoryKvFeatureGates = getMandatoryKvFeatureGates(false)
 					fgs := getKvFeatureGateList(hco)
 					disabled := getKvDisabledFeatureGateList(fgs)
