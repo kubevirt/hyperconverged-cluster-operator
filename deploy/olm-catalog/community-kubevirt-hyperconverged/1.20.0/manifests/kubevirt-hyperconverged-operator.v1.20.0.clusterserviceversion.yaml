@@ -9,7 +9,7 @@ metadata:
     certified: "false"
     console.openshift.io/disable-operand-delete: "true"
     containerImage: quay.io/kubevirt/hyperconverged-cluster-operator:1.20.0-unstable
-    createdAt: "2026-12-11 05:09:35"
+    createdAt: "2026-12-12 05:07:55"
     description: A unified operator deploying and controlling KubeVirt and its supporting
       operators with opinionated defaults
     features.operators.openshift.io/cnf: "false"
@@ -5182,9 +5182,9 @@ spec:
                 - name: VIRT_SYNCHRONIZATIONCONTROLLER_IMAGE
                   value: quay.io/kubevirt/virt-synchronization-controller@sha256:db90aa35f2e056c1a39b7da7e42562dfa56e0661d3d131cf45460f9d32c33ed9
                 - name: VIRT_TEMPLATE_APISERVER_IMAGE
-                  value: quay.io/kubevirt/virt-template-apiserver@sha256:eaf118b2c1645c197f351c4aa0b56e49ace5c438530803b3ebcf390dc7b43731
+                  value: quay.io/kubevirt/virt-template-apiserver@sha256:07b8e687626892e457fcc94b87c5902491111dc0a404f93e49a8470683904a13
                 - name: VIRT_TEMPLATE_CONTROLLER_IMAGE
-                  value: quay.io/kubevirt/virt-template-controller@sha256:5313fe9a7364881a8afd9ac3afb764fa7d009e098f4180417ed3708c5bdf2efc
+                  value: quay.io/kubevirt/virt-template-controller@sha256:bc4133849491c5f162ff957100df17009b9cb3543cb92e0b355207525f12dd29
                 - name: GS_IMAGE
                   value: quay.io/kubevirt/libguestfs-tools@sha256:5bf4732489e420a0a82e689e5ee7a81f55b432b1073279bef9618211ff5a4842
                 - name: PR_HELPER_IMAGE
@@ -6983,9 +6983,9 @@ spec:
     name: virt-platform-autopilot
   - image: quay.io/kubevirt/virt-synchronization-controller@sha256:db90aa35f2e056c1a39b7da7e42562dfa56e0661d3d131cf45460f9d32c33ed9
     name: virt-synchronization-controller
-  - image: quay.io/kubevirt/virt-template-apiserver@sha256:eaf118b2c1645c197f351c4aa0b56e49ace5c438530803b3ebcf390dc7b43731
+  - image: quay.io/kubevirt/virt-template-apiserver@sha256:07b8e687626892e457fcc94b87c5902491111dc0a404f93e49a8470683904a13
     name: virt-template-apiserver
-  - image: quay.io/kubevirt/virt-template-controller@sha256:5313fe9a7364881a8afd9ac3afb764fa7d009e098f4180417ed3708c5bdf2efc
+  - image: quay.io/kubevirt/virt-template-controller@sha256:bc4133849491c5f162ff957100df17009b9cb3543cb92e0b355207525f12dd29
     name: virt-template-controller
   - image: quay.io/kubevirt/virtio-container-disk@sha256:5a5ba4aca319c670c803c47475a1350bdea7db7613f0602cf3cfd58fe3e53870
     name: virtio-container-disk
