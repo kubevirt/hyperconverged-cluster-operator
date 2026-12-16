@@ -240,6 +240,31 @@ disabling this feature gate stops them from working:
 
 **Graduation Status**: Beta
 
+### offlineIncrementalBackup Feature Gate
+Add the `offlineIncrementalBackup` feature gate in order to allow incremental
+backups of stopped virtual machines with changed block tracking (CBT) enabled.
+
+```yaml
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  featureGates:
+  - name: offlineIncrementalBackup
+```
+
+In order for offline backups to work, the virtual machine needs to have been
+started at least once with changed block tracking enabled.
+
+Offline backups also require the [incrementalBackup](#incrementalbackup-feature-gate)
+feature gate, which is enabled by default. Disabling `incrementalBackup` while
+`offlineIncrementalBackup` is enabled is rejected.
+
+**Default**: `Disabled`
+
+**Graduation Status**: Alpha
+
 ### declarativeVMState Feature Gate
 Add the `declarativeVMState` feature gate in order to enable the declarative
 `spec.template.spec.virtualMachineState` API field in virtual machines.

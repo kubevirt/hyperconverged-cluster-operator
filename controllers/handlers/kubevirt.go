@@ -137,6 +137,7 @@ const (
 	kvUtilityVolumes             = "UtilityVolumes"
 	kvIncrementalBackup          = "IncrementalBackup"
 	kvDeclarativeVMState         = "DeclarativeVMState"
+	kvOfflineIncrementalBackup   = "OfflineIncrementalBackup"
 	kvPasstBinding               = "PasstBinding"
 	kvConfigurableHypervisor     = "ConfigurableHypervisor"
 	kvOptOutRoleAggregation      = "OptOutRoleAggregation"
@@ -185,6 +186,7 @@ var (
 		kvMDevVGPULiveMigration,
 		kvDeclarativeVMState,
 		kvExternalVMSnapshot,
+		kvOfflineIncrementalBackup,
 	}
 )
 

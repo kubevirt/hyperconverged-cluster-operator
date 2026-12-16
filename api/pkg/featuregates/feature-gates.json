@@ -115,6 +115,11 @@
     "description": "ObjectGraph enables the ObjectGraph VM and VMI subresource in KubeVirt. This subresource returns a structured list of k8s objects that are related to the specified VM or VMI, enabling better dependency tracking. Note: This feature is in Developer Preview."
   },
   {
+    "name": "offlineIncrementalBackup",
+    "phase": "alpha",
+    "description": "Allow incremental backups of stopped virtual machines with changed block tracking (CBT) enabled. Requires the incrementalBackup feature gate."
+  },
+  {
     "name": "workloadEncryptionSEV",
     "phase": "alpha",
     "description": "Enable AMD SEV and SEV-SNP workload encryption for confidential VMs. Note: this feature is in Developer Preview."

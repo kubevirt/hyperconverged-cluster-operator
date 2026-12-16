@@ -2,7 +2,6 @@ package validator
 
 import (
 	"context"
-	"fmt"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -21,7 +20,7 @@ var _ = Describe("utilityVolumes dependents admission", func() {
 	for _, apiVersion := range []string{"v1", "v1beta1"} {
 		for _, operation := range []admissionv1.Operation{admissionv1.Create, admissionv1.Update} {
 			Context(apiVersion+" "+string(operation), func() {
-				DescribeTable("requires utilityVolumes when a feature gate that depends on it is enabled", func(ctx context.Context, gates hcofg.HyperConvergedFeatureGates, expectedFG string) {
+				DescribeTable("requires the feature gates that an enabled feature gate depends on", func(ctx context.Context, gates hcofg.HyperConvergedFeatureGates, expectedErr string) {
 					requested := commontestutils.NewHco()
 					previous := requested.DeepCopy()
 					requested.Annotations = map[string]string{"test.example/update": "true"}
@@ -49,19 +48,19 @@ var _ = Describe("utilityVolumes dependents admission", func() {
 					}
 
 					response := handler.Handle(ctx, req)
-					Expect(response.Allowed).To(Equal(expectedFG == ""), "%+v", response.Result)
-					if expectedFG != "" {
-						Expect(response.Result.Message).To(ContainSubstring(fmt.Sprintf("the %s feature gate requires the utilityVolumes feature gate", expectedFG)))
+					Expect(response.Allowed).To(Equal(expectedErr == ""), "%+v", response.Result)
+					if expectedErr != "" {
+						Expect(response.Result.Message).To(ContainSubstring(expectedErr))
 					}
 				},
 					Entry("allows the defaults", nil, ""),
 					Entry("rejects disabling utilityVolumes alone", hcofg.HyperConvergedFeatureGates{
 						{Name: "utilityVolumes", State: new(hcofg.Disabled)},
-					}, "incrementalBackup"),
+					}, "the incrementalBackup feature gate requires the utilityVolumes feature gate"),
 					Entry("rejects explicitly enabling incrementalBackup without utilityVolumes", hcofg.HyperConvergedFeatureGates{
 						{Name: "utilityVolumes", State: new(hcofg.Disabled)},
 						{Name: "incrementalBackup", State: new(hcofg.Enabled)},
-					}, "incrementalBackup"),
+					}, "the incrementalBackup feature gate requires the utilityVolumes feature gate"),
 					Entry("allows disabling both utilityVolumes and incrementalBackup", hcofg.HyperConvergedFeatureGates{
 						{Name: "utilityVolumes", State: new(hcofg.Disabled)},
 						{Name: "incrementalBackup", State: new(hcofg.Disabled)},
@@ -76,11 +75,22 @@ var _ = Describe("utilityVolumes dependents admission", func() {
 						{Name: "utilityVolumes", State: new(hcofg.Disabled)},
 						{Name: "incrementalBackup", State: new(hcofg.Disabled)},
 						{Name: "externalVMSnapshot", State: new(hcofg.Enabled)},
-					}, "externalVMSnapshot"),
+					}, "the externalVMSnapshot feature gate requires the utilityVolumes feature gate"),
 					Entry("rejects externalVMSnapshot and incrementalBackup without utilityVolumes", hcofg.HyperConvergedFeatureGates{
 						{Name: "utilityVolumes", State: new(hcofg.Disabled)},
 						{Name: "externalVMSnapshot", State: new(hcofg.Enabled)},
-					}, "incrementalBackup"),
+					}, "the incrementalBackup feature gate requires the utilityVolumes feature gate"),
+					Entry("allows enabling offlineIncrementalBackup with the default incrementalBackup", hcofg.HyperConvergedFeatureGates{
+						{Name: "offlineIncrementalBackup", State: new(hcofg.Enabled)},
+					}, ""),
+					Entry("allows disabling both incrementalBackup and offlineIncrementalBackup", hcofg.HyperConvergedFeatureGates{
+						{Name: "incrementalBackup", State: new(hcofg.Disabled)},
+						{Name: "offlineIncrementalBackup", State: new(hcofg.Disabled)},
+					}, ""),
+					Entry("rejects enabling offlineIncrementalBackup without incrementalBackup", hcofg.HyperConvergedFeatureGates{
+						{Name: "incrementalBackup", State: new(hcofg.Disabled)},
+						{Name: "offlineIncrementalBackup", State: new(hcofg.Enabled)},
+					}, "the offlineIncrementalBackup feature gate requires the incrementalBackup feature gate"),
 				)
 			})
 		}
