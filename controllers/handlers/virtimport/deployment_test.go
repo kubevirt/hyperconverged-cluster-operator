@@ -232,11 +232,11 @@ var _ = Describe("virt-import Deployment", func() {
 				Custom: &openshiftconfigv1.CustomTLSProfile{
 					MinTLSVersion: openshiftconfigv1.VersionTLS12,
 					Ciphers:       []string{"ECDHE-RSA-AES128-GCM-SHA256"},
-					Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupX25519}},
+					Groups:        []openshiftconfigv1.TLSGroup{openshiftconfigv1.TLSGroupSecP256r1}},
 			})).To(ContainElements(
 				"--tls-min-version=VersionTLS12",
 				"--tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
-				"--tls-curve-preferences="+strconv.Itoa(int(tls.X25519)),
+				"--tls-curve-preferences="+strconv.Itoa(int(tls.CurveP256)),
 			))
 		})
 

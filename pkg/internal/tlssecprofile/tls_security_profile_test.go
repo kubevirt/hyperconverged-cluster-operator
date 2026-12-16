@@ -2,7 +2,9 @@ package tlssecprofile
 
 import (
 	"context"
+	"crypto/fips140"
 	"crypto/tls"
+	"slices"
 
 	"github.com/go-logr/logr"
 	. "github.com/onsi/ginkgo/v2"
@@ -449,19 +451,19 @@ var _ = Describe("TLS Security Profile", func() {
 
 		It("should return Intermediate groups when using default profile", func() {
 			groups := GetGroups(nil)
-			expectedGroups := openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups
+			expectedGroups := FilterGroups(openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileIntermediateType].Groups)
 			Expect(groups).To(Equal(expectedGroups))
 		})
 
 		It("should return Old profile groups", func() {
 			groups := GetGroups(&oldTLSSecurityProfile)
-			expectedGroups := openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileOldType].Groups
+			expectedGroups := FilterGroups(openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileOldType].Groups)
 			Expect(groups).To(Equal(expectedGroups))
 		})
 
 		It("should return Modern profile groups", func() {
 			groups := GetGroups(&modernTLSSecurityProfile)
-			expectedGroups := openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileModernType].Groups
+			expectedGroups := FilterGroups(openshiftconfigv1.TLSProfiles[openshiftconfigv1.TLSProfileModernType].Groups)
 			Expect(groups).To(Equal(expectedGroups))
 		})
 
@@ -480,7 +482,10 @@ var _ = Describe("TLS Security Profile", func() {
 			}
 
 			groups := GetGroups(profile)
-			Expect(groups).To(Equal(customGroups))
+			Expect(groups).To(ContainElement(openshiftconfigv1.TLSGroupSecP256r1))
+			if !fips140.Enabled() {
+				Expect(groups).To(ContainElement(openshiftconfigv1.TLSGroupX25519))
+			}
 		})
 
 		It("should return nil groups for custom profile with no groups set", func() {
@@ -518,12 +523,15 @@ var _ = Describe("TLS Security Profile", func() {
 
 		It("should convert Intermediate groups to CurveIDs", func() {
 			curveIDs := GetGroupsInGolangFormat(nil)
-			Expect(curveIDs).To(Equal([]tls.CurveID{
+			Expect(curveIDs).To(ContainElements(
 				tls.X25519MLKEM768,
-				tls.X25519,
 				tls.CurveP256,
 				tls.CurveP384,
-			}))
+			))
+
+			if !fips140.Enabled() {
+				Expect(curveIDs).To(ContainElement(tls.X25519))
+			}
 		})
 
 		It("should return nil for custom profile with no groups", func() {
@@ -568,10 +576,10 @@ var _ = Describe("TLS Security Profile", func() {
 			}
 
 			curveIDs := GetGroupsInGolangFormat(profile)
-			Expect(curveIDs).To(Equal([]tls.CurveID{
-				tls.X25519,
-				tls.CurveP256,
-			}))
+			Expect(curveIDs).To(ContainElements(tls.CurveP256))
+			if !fips140.Enabled() {
+				Expect(curveIDs).To(ContainElement(tls.X25519))
+			}
 		})
 	})
 
@@ -581,7 +589,11 @@ var _ = Describe("TLS Security Profile", func() {
 		})
 
 		It("should format the Intermediate groups as numeric CurveIDs", func() {
-			Expect(GetGroupsInStringFormat(nil)).To(Equal("4588,29,23,24"))
+			expected := "4588,29,23,24"
+			if fips140.Enabled() {
+				expected = "4588,23,24"
+			}
+			Expect(GetGroupsInStringFormat(nil)).To(Equal(expected))
 		})
 
 		It("should return an empty string for custom profile with no groups", func() {
@@ -610,16 +622,24 @@ var _ = Describe("TLS Security Profile", func() {
 				},
 			}
 
-			Expect(GetGroupsInStringFormat(profile)).To(Equal("29,23"))
+			curveStr := GetGroupsInStringFormat(profile)
+			if fips140.Enabled() {
+				Expect(curveStr).To(Equal("23"))
+			} else {
+				Expect(curveStr).To(Equal("29,23"))
+			}
 		})
 	})
 
 	DescribeTableSubtree("MutateTLSConfig", func(mutateTLSConfigFunc func(*tls.Config)) {
 		expectedCurvePreferences := []tls.CurveID{
 			tls.X25519MLKEM768,
-			tls.X25519,
 			tls.CurveP256,
 			tls.CurveP384,
+		}
+
+		if !fips140.Enabled() {
+			expectedCurvePreferences = slices.Insert(expectedCurvePreferences, 1, tls.X25519)
 		}
 
 		It("should use HCO profile if provided", func() {

@@ -407,12 +407,20 @@ func getNginxConfTemplateData(hc *hcov1.HyperConverged) nginxConfTemplateData {
 		data.SSLCiphers = strings.Join(ciphers, ":")
 	}
 
-	if groups := tlssecprofile.GetFIPSCompliantGroups(hc.Spec.Security.TLSSecurityProfile); len(groups) > 0 {
-		groupStrs := make([]string, len(groups))
-		for i, g := range groups {
-			groupStrs[i] = string(g)
+	if groups := tlssecprofile.GetGroups(hc.Spec.Security.TLSSecurityProfile); len(groups) > 0 {
+		groupStrs := make([]string, 0, len(groups))
+		for _, g := range groups {
+			// always remove non-fibs groups (even X25519MLKEM768, that is allowed in go 1.27)
+			// as they are not supported by nginx
+			switch g {
+			case openshiftconfigv1.TLSGroupX25519MLKEM768, openshiftconfigv1.TLSGroupX25519:
+				continue
+			}
+			groupStrs = append(groupStrs, string(g))
 		}
-		data.SSLECDHCurve = strings.Join(groupStrs, ":")
+		if len(groupStrs) > 0 {
+			data.SSLECDHCurve = strings.Join(groupStrs, ":")
+		}
 	}
 
 	return data
