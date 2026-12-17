@@ -3,6 +3,7 @@ package validator
 import (
 	"context"
 	"os"
+	"slices"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -419,6 +420,58 @@ var _ = Describe("v1 webhooks validator", func() {
 					wh.validateCreate(GinkgoLogr, dryRun, cr),
 					"missing required field spec.tlsSecurityProfile.custom when type is Custom",
 				)
+			})
+			Context("TLS Groups validation", func() {
+				BeforeEach(func() {
+					origFilter := tlssecprofile.FilterGroups
+					DeferCleanup(func() {
+						tlssecprofile.FilterGroups = origFilter
+					})
+
+					tlssecprofile.FilterGroups = func(groups []openshiftconfigv1.TLSGroup) []openshiftconfigv1.TLSGroup {
+						return slices.DeleteFunc(groups, func(group openshiftconfigv1.TLSGroup) bool {
+							return group != openshiftconfigv1.TLSGroupSecP256r1 && group != openshiftconfigv1.TLSGroupSecP384r1
+						})
+					}
+				})
+
+				It("should approve with at least one valid groups", func(ctx context.Context) {
+					cr.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
+						Type: openshiftconfigv1.TLSProfileCustomType,
+						Custom: &openshiftconfigv1.CustomTLSProfile{
+							MinTLSVersion: openshiftconfigv1.VersionTLS13,
+							Groups: []openshiftconfigv1.TLSGroup{
+								openshiftconfigv1.TLSGroupX25519MLKEM768,
+								openshiftconfigv1.TLSGroupX25519,
+								openshiftconfigv1.TLSGroupSecP256r1,
+								openshiftconfigv1.TLSGroupSecP384r1,
+								"unknownGroup",
+							},
+						},
+					}
+
+					response := wh.validateCreate(GinkgoLogr, dryRun, cr)
+					Expect(response.Allowed).To(BeTrue(), response.Result.Message)
+				})
+
+				It("should fail there are no valid groups", func(ctx context.Context) {
+					cr.Spec.Security.TLSSecurityProfile = &openshiftconfigv1.TLSSecurityProfile{
+						Type: openshiftconfigv1.TLSProfileCustomType,
+						Custom: &openshiftconfigv1.CustomTLSProfile{
+							MinTLSVersion: openshiftconfigv1.VersionTLS13,
+							Groups: []openshiftconfigv1.TLSGroup{
+								openshiftconfigv1.TLSGroupX25519MLKEM768,
+								openshiftconfigv1.TLSGroupX25519,
+								"unknownGroup",
+							},
+						},
+					}
+
+					checkRejectedRequest(
+						wh.validateCreate(GinkgoLogr, dryRun, cr),
+						"no supported custom TLS groups in spec.tlsSecurityProfile.custom.groups",
+					)
+				})
 			})
 		})
 
