@@ -83,7 +83,7 @@ spec:
         - name: NETWORK_RESOURCES_INJECTOR_IMAGE
           value: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:bdef935eb2f567368898962ac46241a1ab2da1cc3c5e00b8be77efda4a7be912
         - name: OBSERVABILITY_CONTROLLER_IMAGE
-          value: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
+          value: quay.io/kubevirt/virt-observability-controller@sha256:875593ebb3b4077c9c24b6fdd700347f4a5e5a3d96e36a9613e743006c7e899a
         - name: VIRT_IMPORT_CONTROLLER_IMAGE
           value: quay.io/kubevirt/virt-import-controller@sha256:1acb3a7b651d53141e1963a56ea89747b32cf8ab55db4ce876b6854465fe1e24
         - name: VIRT_IMPORT_FETCHER_IMAGE
