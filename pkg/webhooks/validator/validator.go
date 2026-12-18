@@ -340,6 +340,13 @@ func (wh *WebhookHandler) validateTLSSecurityProfiles(hc *hcov1.HyperConverged) 
 		return fmt.Errorf("custom ciphers cannot be selected when minTLSVersion is VersionTLS13")
 	}
 
+	if len(tlsSP.Custom.Groups) > 0 {
+		filtered := tlssecprofile.FilterGroups(tlsSP.Custom.Groups)
+		if len(filtered) == 0 {
+			return fmt.Errorf("no supported custom TLS groups in spec.tlsSecurityProfile.custom.groups")
+		}
+	}
+
 	return nil
 }
 

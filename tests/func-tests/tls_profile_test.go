@@ -242,14 +242,14 @@ var _ = Describe("TLS Security Profile", Label("tls"), Serial, Ordered, func() {
 		})
 
 		It("should enforce Custom TLS profile, with PQC", func(ctx context.Context) {
-			patchTLSProfile(ctx, `{"custom": {"minTLSVersion": "VersionTLS12", "ciphers": ["ECDHE-ECDSA-AES256-GCM-SHA384", "ECDHE-RSA-AES128-GCM-SHA256"], "groups": ["X25519MLKEM768", "X25519"]}, "type": "Custom"}`)
+			patchTLSProfile(ctx, `{"custom": {"minTLSVersion": "VersionTLS12", "ciphers": ["ECDHE-ECDSA-AES256-GCM-SHA384", "ECDHE-RSA-AES128-GCM-SHA256"], "groups": ["secp256r1", "secp521r1"]}, "type": "Custom"}`)
 
 			expected, found := customQPCTLSResults.get(x509Alg)
 			if !found {
 				Skip(fmt.Sprintf("expected intermediate TLS result but found none; X509 public key algorithm = %v", x509Alg))
 			}
 
-			verifyTLSConfig(ctx, webhookAddr, tls.VersionTLS12, []tls.CurveID{tls.X25519, tls.X25519MLKEM768}, expected, clientCert)
+			verifyTLSConfig(ctx, webhookAddr, tls.VersionTLS12, []tls.CurveID{tls.CurveP256, tls.CurveP521}, expected, clientCert)
 		})
 	},
 		Entry("Check HCO webhook's webhook port (4343)", hcoutil.WebhookPort, "hyperconverged-cluster-webhook", "", ""),

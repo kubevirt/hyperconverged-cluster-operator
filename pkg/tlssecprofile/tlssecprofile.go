@@ -7,9 +7,9 @@ var (
 	GetCipherSuitesAndMinTLSVersionInGolangFormat = internal.GetCipherSuitesAndMinTLSVersionInGolangFormat
 	GetTLSSecurityProfile                         = internal.GetTLSSecurityProfile
 	GetGroups                                     = internal.GetGroups
-	GetFIPSCompliantGroups                        = internal.GetFIPSCompliantGroups
 	GetGroupsInGolangFormat                       = internal.GetGroupsInGolangFormat
 	GetGroupsInStringFormat                       = internal.GetGroupsInStringFormat
+	FilterGroups                                  = internal.FilterGroups
 	Refresh                                       = internal.Refresh
 	SetHyperConvergedTLSSecurityProfile           = internal.SetHyperConvergedTLSSecurityProfile
 	MutateTLSConfig                               = internal.MutateTLSConfig(false)

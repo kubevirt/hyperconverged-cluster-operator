@@ -3,6 +3,7 @@ package tlssecprofile
 import (
 	"cmp"
 	"context"
+	"crypto/fips140"
 	"crypto/tls"
 	"slices"
 	"strconv"
@@ -11,7 +12,6 @@ import (
 	"github.com/go-logr/logr"
 	openshiftconfigv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/library-go/pkg/crypto"
-	"k8s.io/apimachinery/pkg/util/sets"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 )
@@ -62,35 +62,53 @@ func GetCipherSuitesAndMinTLSVersionInGolangFormat(fromHC *openshiftconfigv1.TLS
 	return goCiphers, goMinTLSVersion
 }
 
+// this is not testable from other packages. todo - revisit
+//var fips140Enabled = fips140.Enabled
+
 // GetGroups returns the TLS groups from the effective profile.
 // For Custom profiles, returns the custom groups (which may be nil/empty).
 // For named profiles (Old/Intermediate/Modern), returns groups from TLSProfiles.
 func GetGroups(fromHC *openshiftconfigv1.TLSSecurityProfile) []openshiftconfigv1.TLSGroup {
-	profile := GetTLSSecurityProfile(fromHC)
-
-	if profile.Type == openshiftconfigv1.TLSProfileCustomType {
-		return profile.Custom.Groups
-	}
-
-	return slices.Clone(openshiftconfigv1.TLSProfiles[profile.Type].Groups)
-}
-
-// GetFIPSCompliantGroups returns the TLS groups from the effective profile, only if they are supported in non-FIPS applications.
-// For Custom profiles, returns the custom groups (which may be nil/empty).
-// For named profiles (Old/Intermediate/Modern), returns groups from TLSProfiles.
-func GetFIPSCompliantGroups(fromHC *openshiftconfigv1.TLSSecurityProfile) []openshiftconfigv1.TLSGroup {
-	profile := GetTLSSecurityProfile(fromHC)
-
 	var groups []openshiftconfigv1.TLSGroup
+
+	profile := GetTLSSecurityProfile(fromHC)
 	if profile.Type == openshiftconfigv1.TLSProfileCustomType {
-		groups = slices.Clone(profile.Custom.Groups)
+		groups = profile.Custom.Groups
 	} else {
 		groups = slices.Clone(openshiftconfigv1.TLSProfiles[profile.Type].Groups)
 	}
 
-	groups = slices.DeleteFunc(groups, nonFIPSGroups.Has)
+	if fips140.Enabled() {
+		groups = slices.DeleteFunc(groups, func(group openshiftconfigv1.TLSGroup) bool {
+			return !fipsAllowedGroup.Has(group)
+		})
+	}
 
 	return groups
+}
+
+// FilterGroups return a list of groups after name and fips validation
+func FilterGroups(groups []openshiftconfigv1.TLSGroup) []openshiftconfigv1.TLSGroup {
+	if len(groups) == 0 {
+		return nil
+	}
+
+	result := make([]openshiftconfigv1.TLSGroup, 0, len(groups))
+	for _, group := range groups {
+		if !validGroupNames.Has(group) {
+			continue
+		}
+
+		result = append(result, group)
+	}
+
+	if !fips140.Enabled() {
+		return result
+	}
+
+	return slices.DeleteFunc(result, func(group openshiftconfigv1.TLSGroup) bool {
+		return !fipsAllowedGroup.Has(group)
+	})
 }
 
 // GetGroupsInGolangFormat returns the TLS groups as Go tls.CurveID values.
@@ -241,12 +259,3 @@ func filterAndValidateGroups(groups []openshiftconfigv1.TLSGroup, logger logr.Lo
 
 	return filtered
 }
-
-// nonFIPSGroups is the set of TLS groups that are NOT approved for use
-// under FIPS 140-3 / NIST SP 800-56Ar3. X25519 and X25519MLKEM768 rely
-// on Curve25519 arithmetic which is excluded from the FIPS-approved list
-// (see TRT-2597 and NIST SP 800-56Ar3 Appendix D).
-var nonFIPSGroups = sets.New[openshiftconfigv1.TLSGroup](
-	openshiftconfigv1.TLSGroupX25519,
-	openshiftconfigv1.TLSGroupX25519MLKEM768,
-)
