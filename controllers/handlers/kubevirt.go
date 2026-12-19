@@ -43,12 +43,13 @@ import (
 
 // env vars
 const (
-	kvmEmulationEnvName     = "KVM_EMULATION"
-	smbiosEnvName           = "SMBIOS"
-	machineTypeEnvName      = "MACHINETYPE"
-	amd64MachineTypeEnvName = "AMD64_MACHINETYPE"
-	arm64MachineTypeEnvName = "ARM64_MACHINETYPE"
-	s390xMachineTypeEnvName = "S390X_MACHINETYPE"
+	kvmEmulationEnvName       = "KVM_EMULATION"
+	smbiosEnvName             = "SMBIOS"
+	machineTypeEnvName        = "MACHINETYPE"
+	amd64MachineTypeEnvName   = "AMD64_MACHINETYPE"
+	arm64MachineTypeEnvName   = "ARM64_MACHINETYPE"
+	s390xMachineTypeEnvName   = "S390X_MACHINETYPE"
+	ppc64leMachineTypeEnvName = "PPC64LE_MACHINETYPE"
 )
 
 const (
@@ -56,6 +57,7 @@ const (
 	DefaultAMD64EmulatedPCQ35Machine = "pc-q35*"
 	DefaultARM64EmulatedMachines     = "virt*"
 	DefaultS390XEmulatedMachines     = "s390-ccw-virtio*"
+	DefaultPPC64LEEmulatedMachines   = "pseries*"
 )
 
 const (
@@ -560,15 +562,17 @@ func generateStaticArchConfig() *kubevirtcorev1.ArchConfiguration {
 	amd64Config := getAMD64ArchConfig()
 	arm64Config := getARM64ArchConfig()
 	s390xConfig := getS390xArchConfig()
+	ppc64leConfig := getPPC64LEArchConfig()
 
-	if amd64Config == nil && arm64Config == nil && s390xConfig == nil {
+	if amd64Config == nil && arm64Config == nil && s390xConfig == nil && ppc64leConfig == nil {
 		return nil
 	}
 
 	return &kubevirtcorev1.ArchConfiguration{
-		Amd64: amd64Config,
-		Arm64: arm64Config,
-		S390x: s390xConfig,
+		Amd64:   amd64Config,
+		Arm64:   arm64Config,
+		S390x:   s390xConfig,
+		Ppc64le: ppc64leConfig, //nolint SA1019 - the KubeVirt field is deprecated, but still the only way to configure ppc64le
 	}
 }
 
@@ -628,6 +632,18 @@ func getS390xArchConfig() *kubevirtcorev1.ArchSpecificConfiguration {
 	return &kubevirtcorev1.ArchSpecificConfiguration{
 		MachineType:      s390xMachineType,
 		EmulatedMachines: []string{DefaultS390XEmulatedMachines},
+	}
+}
+
+func getPPC64LEArchConfig() *kubevirtcorev1.ArchSpecificConfiguration {
+	ppc64leMachineType := strings.TrimSpace(os.Getenv(ppc64leMachineTypeEnvName))
+	if ppc64leMachineType == "" {
+		return nil
+	}
+
+	return &kubevirtcorev1.ArchSpecificConfiguration{
+		MachineType:      ppc64leMachineType,
+		EmulatedMachines: []string{DefaultPPC64LEEmulatedMachines},
 	}
 }
 

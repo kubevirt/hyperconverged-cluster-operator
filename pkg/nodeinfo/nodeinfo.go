@@ -3,7 +3,8 @@ package nodeinfo
 import internal "github.com/kubevirt/hyperconverged-cluster-operator/pkg/internal/nodeinfo"
 
 const (
-	S390X = internal.S390X
+	S390X   = internal.S390X
+	PPC64LE = internal.PPC64LE
 
 	// LabelNodeRoleControlPlane is the label used to identify control plane nodes
 	LabelNodeRoleControlPlane = internal.LabelNodeRoleControlPlane

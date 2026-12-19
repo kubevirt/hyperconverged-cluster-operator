@@ -12,7 +12,10 @@ import (
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 )
 
-const S390X = "s390x"
+const (
+	S390X   = "s390x"
+	PPC64LE = "ppc64le"
+)
 
 var (
 	architectures = newArchitectures()

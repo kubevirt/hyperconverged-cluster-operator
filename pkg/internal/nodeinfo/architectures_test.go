@@ -964,6 +964,29 @@ var _ = Describe("test node architectures", func() {
 					},
 				},
 			}, "s390x"),
+			Entry("CP arch ppc64le matches a ppc64le worker - returns ppc64le", []client.Object{
+				&corev1.Node{
+					Name:   "cp1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleControlPlane: ""},
+					Status: corev1.NodeStatus{
+						NodeInfo: corev1.NodeSystemInfo{Architecture: "ppc64le"},
+					},
+				},
+				&corev1.Node{
+					Name:   "worker1",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
+					Status: corev1.NodeStatus{
+						NodeInfo: corev1.NodeSystemInfo{Architecture: "amd64"},
+					},
+				},
+				&corev1.Node{
+					Name:   "worker2",
+					Labels: map[string]string{nodeinfo.LabelNodeRoleWorker: ""},
+					Status: corev1.NodeStatus{
+						NodeInfo: corev1.NodeSystemInfo{Architecture: "ppc64le"},
+					},
+				},
+			}, "ppc64le"),
 			Entry("if no CP arch, use the architecture with most nodes", []client.Object{
 				&corev1.Node{
 					Name:   "worker1",
