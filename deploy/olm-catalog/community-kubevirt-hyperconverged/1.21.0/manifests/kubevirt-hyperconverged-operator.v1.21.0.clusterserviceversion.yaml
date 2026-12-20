@@ -9,7 +9,7 @@ metadata:
     certified: "false"
     console.openshift.io/disable-operand-delete: "true"
     containerImage: quay.io/kubevirt/hyperconverged-cluster-operator:1.21.0-unstable
-    createdAt: "2026-12-20 09:07:48"
+    createdAt: "2026-12-20 22:25:07"
     description: A unified operator deploying and controlling KubeVirt and its supporting
       operators with opinionated defaults
     features.operators.openshift.io/cnf: "false"
@@ -4751,7 +4751,7 @@ spec:
                 - name: NETWORK_RESOURCES_INJECTOR_IMAGE
                   value: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:bdef935eb2f567368898962ac46241a1ab2da1cc3c5e00b8be77efda4a7be912
                 - name: OBSERVABILITY_CONTROLLER_IMAGE
-                  value: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
+                  value: quay.io/kubevirt/virt-observability-controller@sha256:875593ebb3b4077c9c24b6fdd700347f4a5e5a3d96e36a9613e743006c7e899a
                 - name: VIRT_IMPORT_CONTROLLER_IMAGE
                   value: quay.io/kubevirt/virt-import-controller@sha256:1acb3a7b651d53141e1963a56ea89747b32cf8ab55db4ce876b6854465fe1e24
                 - name: VIRT_IMPORT_FETCHER_IMAGE
@@ -6975,7 +6975,7 @@ spec:
     name: virt-import-fetcher
   - image: quay.io/kubevirt/virt-launcher@sha256:e8ac130526a7ca76c93127cbe005e0c9d155361dfe3a16eaf8d3bb6fc8d659d1
     name: virt-launcher
-  - image: quay.io/kubevirt/virt-observability-controller@sha256:7dbd68e776d66c774feb6b14ffa5d5cb728c68784d08ce0eb7c1be2d193b8af7
+  - image: quay.io/kubevirt/virt-observability-controller@sha256:875593ebb3b4077c9c24b6fdd700347f4a5e5a3d96e36a9613e743006c7e899a
     name: virt-observability-controller
   - image: quay.io/kubevirt/virt-operator@sha256:37c1287ad094eed25c4c6cc78744c06dd9bf340f7301eb0d26bdf3c4c230b738
     name: virt-operator
