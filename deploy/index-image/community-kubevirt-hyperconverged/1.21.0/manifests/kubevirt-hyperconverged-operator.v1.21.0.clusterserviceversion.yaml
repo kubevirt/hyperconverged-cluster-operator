@@ -48,7 +48,7 @@ metadata:
   labels:
     operatorframework.io/arch.amd64: supported
     operatorframework.io/os.linux: supported
-  name: kubevirt-hyperconverged-operator.v1.20.0
+  name: kubevirt-hyperconverged-operator.v1.21.0
   namespace: kubevirt-hyperconverged
 spec:
   apiservicedefinitions: {}
@@ -4670,7 +4670,7 @@ spec:
           app.kubernetes.io/component: deployment
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
           name: hyperconverged-cluster-operator
         name: hco-operator
         spec:
@@ -4686,7 +4686,7 @@ spec:
                 app.kubernetes.io/component: deployment
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: hyperconverged-cluster-operator
             spec:
               containers:
@@ -4723,7 +4723,7 @@ spec:
                 - name: S390X_MACHINETYPE
                   value: s390-ccw-virtio
                 - name: HCO_KV_IO_VERSION
-                  value: 1.20.0
+                  value: 1.21.0
                 - name: KUBEVIRT_VERSION
                   value: v1.10.0
                 - name: CDI_VERSION
@@ -4816,7 +4816,7 @@ spec:
           app.kubernetes.io/component: deployment
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
           name: hyperconverged-cluster-webhook
         name: hco-webhook
         spec:
@@ -4832,7 +4832,7 @@ spec:
                 app.kubernetes.io/component: deployment
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: hyperconverged-cluster-webhook
             spec:
               containers:
@@ -4854,7 +4854,7 @@ spec:
                     fieldRef:
                       fieldPath: metadata.name
                 - name: HCO_KV_IO_VERSION
-                  value: 1.20.0
+                  value: 1.21.0
                 - name: AIE_LAUNCHER_IMAGE
                   value: quay.io/kubevirt/kubevirt-aie/virt-launcher@sha256:877f0661a4572e81d93c320751a4d2332e62163a2bc7467a1e91f9dc1a55a091
                 image: +WEBHOOK_IMAGE_TO_REPLACE+
@@ -4918,7 +4918,7 @@ spec:
           app.kubernetes.io/component: deployment
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
           name: hyperconverged-cluster-cli-download
         name: hyperconverged-cluster-cli-download
         spec:
@@ -4934,7 +4934,7 @@ spec:
                 app.kubernetes.io/component: deployment
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: hyperconverged-cluster-cli-download
             spec:
               automountServiceAccountToken: false
@@ -4989,7 +4989,7 @@ spec:
           app.kubernetes.io/component: network
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
         name: cluster-network-addons-operator
         spec:
           replicas: 1
@@ -5008,7 +5008,7 @@ spec:
                 app.kubernetes.io/component: network
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: cluster-network-addons-operator
                 np.kubevirt.io/allow-access-cluster-services: ""
                 np.kubevirt.io/allow-prometheus-access: ""
@@ -5101,7 +5101,7 @@ spec:
           app.kubernetes.io/component: compute
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
         name: virt-operator
         spec:
           replicas: 2
@@ -5118,7 +5118,7 @@ spec:
                 app.kubernetes.io/component: compute
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 kubevirt.io: virt-operator
                 name: virt-operator
                 np.kubevirt.io/allow-access-cluster-services: "true"
@@ -5264,7 +5264,7 @@ spec:
           app.kubernetes.io/component: schedule
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
           control-plane: ssp-operator
           name: ssp-operator
         name: ssp-operator
@@ -5283,7 +5283,7 @@ spec:
                 app.kubernetes.io/component: schedule
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 control-plane: ssp-operator
                 name: ssp-operator
                 np.kubevirt.io/allow-access-cluster-services: "true"
@@ -5351,7 +5351,7 @@ spec:
           app.kubernetes.io/component: storage
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
         name: cdi-operator
         spec:
           replicas: 1
@@ -5368,7 +5368,7 @@ spec:
                 app.kubernetes.io/component: storage
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 cdi.kubevirt.io: cdi-operator
                 name: cdi-operator
                 np.kubevirt.io/allow-access-cluster-services: "true"
@@ -5461,7 +5461,7 @@ spec:
           app.kubernetes.io/component: storage
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
         name: hostpath-provisioner-operator
         spec:
           replicas: 1
@@ -5478,7 +5478,7 @@ spec:
                 app.kubernetes.io/component: storage
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: hostpath-provisioner-operator
                 operator.hostpath-provisioner.kubevirt.io: ""
                 prometheus.hostpathprovisioner.kubevirt.io: "true"
@@ -5578,7 +5578,7 @@ spec:
           app.kubernetes.io/component: quota-management
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
         name: aaq-operator
         spec:
           replicas: 1
@@ -5594,7 +5594,7 @@ spec:
                 app.kubernetes.io/component: quota-management
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: aaq-operator
                 operator.aaq.kubevirt.io: ""
                 prometheus.aaq.kubevirt.io: "true"
@@ -5660,7 +5660,7 @@ spec:
           app.kubernetes.io/component: migration
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
         name: kubevirt-migration-operator
         spec:
           replicas: 1
@@ -5677,7 +5677,7 @@ spec:
                 app.kubernetes.io/component: migration
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: kubevirt-migration-operator
                 np.kubevirt.io/allow-access-cluster-services: "true"
                 operator.migrations.kubevirt.io: ""
@@ -5762,7 +5762,7 @@ spec:
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/name: inflightoperations
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
           control-plane: controller-manager
         name: inflightoperations-controller-manager
         spec:
@@ -5781,7 +5781,7 @@ spec:
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/name: inflightoperations
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 control-plane: controller-manager
             spec:
               containers:
@@ -5834,7 +5834,7 @@ spec:
           app.kubernetes.io/component: autopilot
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
           control-plane: controller-manager
         name: virt-platform-autopilot
         spec:
@@ -5851,7 +5851,7 @@ spec:
                 app.kubernetes.io/component: autopilot
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 control-plane: controller-manager
             spec:
               containers:
@@ -5901,7 +5901,7 @@ spec:
           app.kubernetes.io/component: vm-file-restore
           app.kubernetes.io/managed-by: olm
           app.kubernetes.io/part-of: hyperconverged-cluster
-          app.kubernetes.io/version: 1.20.0
+          app.kubernetes.io/version: 1.21.0
         name: vm-file-restore-operator-controller-manager
         spec:
           replicas: 1
@@ -5915,7 +5915,7 @@ spec:
                 app.kubernetes.io/component: vm-file-restore
                 app.kubernetes.io/managed-by: olm
                 app.kubernetes.io/part-of: hyperconverged-cluster
-                app.kubernetes.io/version: 1.20.0
+                app.kubernetes.io/version: 1.21.0
                 name: vm-file-restore-operator-controller-manager
             spec:
               containers:
@@ -6991,12 +6991,12 @@ spec:
     name: virtio-container-disk
   - image: quay.io/kubevirt/vm-file-restore-operator@sha256:650698495b8efa60d9a068b6cc23acebd9cc54c7299989a95d23e618bff9f249
     name: vm-file-restore-operator
-  replaces: kubevirt-hyperconverged-operator.v1.19.0
+  replaces: kubevirt-hyperconverged-operator.v1.20.0
   selector:
     matchLabels:
       alm-owner-kubevirt: kubevirt-hyperconverged
       operated-by: kubevirt-hyperconverged
-  version: 1.20.0
+  version: 1.21.0
   webhookdefinitions:
   - admissionReviewVersions:
     - v1beta1

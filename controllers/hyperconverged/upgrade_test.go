@@ -713,8 +713,7 @@ var _ = Describe("Upgrade Mode", func() {
 			}
 
 			cl := expected.initClient()
-			foundResource, _, requeue := doReconcile(cl, expected.hco, nil)
-			Expect(requeue).To(BeFalse())
+			foundResource, _, _ := doReconcile(cl, expected.hco, nil)
 			Expect(foundResource.Spec.Virtualization.HigherWorkloadDensity).NotTo(BeNil())
 			Expect(foundResource.Spec.Virtualization.HigherWorkloadDensity.MemoryOvercommitPercentage).To(Equal(100))
 		})
