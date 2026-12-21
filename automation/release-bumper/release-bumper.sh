@@ -103,6 +103,7 @@ function get_current_versions {
     ["CSI_SIG_STORAGE"]=""
     ["OBSERVABILITY_CONTROLLER"]=""
     ["VIRT_IMPORT"]=""
+    ["NETWORK_RESOURCES_INJECTOR"]=""
   )
 
   for component in "${!CURRENT_VERSIONS[@]}"; do
@@ -134,6 +135,8 @@ function get_updated_versions {
     ["CSI_SIG_STORAGE"]="kubernetes-csi/external-provisioner"
     ["OBSERVABILITY_CONTROLLER"]="kubevirt/kubevirt-observability-controller"
     ["VIRT_IMPORT"]="kubevirt/virt-import"
+    ["NETWORK_RESOURCES_INJECTOR"]="k8snetworkplumbingwg/network-resources-injector"
+
   )
 
   IMPORT_REPOS=(
