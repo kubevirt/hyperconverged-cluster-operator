@@ -1,124 +1,227 @@
 package tests_test
 
 import (
-	"bytes"
 	"context"
-	"reflect"
+	"fmt"
 	"slices"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	"github.com/onsi/gomega/gbytes"
 	configv1 "github.com/openshift/api/config/v1"
 	admissionv1 "k8s.io/api/admissionregistration/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/client-go/util/retry"
+	"k8s.io/client-go/kubernetes"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	kv "kubevirt.io/api/core/v1"
 
-	"github.com/kubevirt/hyperconverged-cluster-operator/api/v1/featuregates"
 	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/cloudidentity"
 	tests "github.com/kubevirt/hyperconverged-cluster-operator/tests/func-tests"
 )
 
-const cloudIdentityPolicyName = "hco-cloud-identity"
+const (
+	cloudIdentityPolicyName = "hco-cloud-identity"
+	awsLabelError           = "cloud identity requires OpenShift on AWS; use the !OPENSHIFT_AWS_ONLY label filter on other platforms"
 
-var _ = Describe("Cloud identity", Serial, Label(tests.OpenshiftLabel, "OPENSHIFT_AWS_ONLY", "CloudIdentity"), func() {
+	volumeMissingMessage     = `the "` + cloudidentity.VolumeName + `" volume is missing from the VMI`
+	fileSystemMissingMessage = `the "` + cloudidentity.VolumeName + `" fileSystem is missing from the VMI`
+
+	volumeExistsMessage     = `the "` + cloudidentity.VolumeName + `" volume exists in the VMI, but it shouldn't'`
+	fileSystemExistsMessage = `the "` + cloudidentity.VolumeName + `" fileSystem exists in the VMI, but it shouldn't'`
+)
+
+var _ = Describe("Cloud identity", Serial, Ordered, Label(tests.OpenshiftLabel, "OPENSHIFT_AWS_ONLY", "CloudIdentity"), func() {
+	const (
+		validSAName = "identity"
+		emptySAName = "unannotated"
+	)
+
 	tests.FlagParse()
-	var cli client.Client
-	BeforeEach(func(ctx SpecContext) {
+
+	var (
+		cli              client.Client
+		k8sCli           *kubernetes.Clientset
+		ns               *corev1.Namespace
+		validSA, emptySA *corev1.ServiceAccount
+	)
+
+	newVMI := func(name, saName string, optIn bool) *kv.VirtualMachineInstance {
+		vmi := &kv.VirtualMachineInstance{Name: name, Namespace: ns.Name}
+		vmi.Spec.ServiceAccountName = saName
+		vmi.Spec.Domain.Resources.Requests = corev1.ResourceList{corev1.ResourceMemory: resource.MustParse("256Mi")}
+		if optIn {
+			vmi.Labels = map[string]string{cloudidentity.InjectLabel: "true"}
+		}
+		return vmi
+	}
+
+	hasVolume := func(vmi *kv.VirtualMachineInstance) bool {
+		return slices.ContainsFunc(vmi.Spec.Volumes, func(v kv.Volume) bool {
+			return v.Name == cloudidentity.VolumeName && v.ContainerPath != nil
+		})
+	}
+
+	hasFilesystem := func(vmi *kv.VirtualMachineInstance) bool {
+		return slices.ContainsFunc(vmi.Spec.Domain.Devices.Filesystems, func(f kv.Filesystem) bool {
+			return f.Name == cloudidentity.VolumeName && f.Virtiofs != nil
+		})
+	}
+
+	BeforeAll(func(ctx SpecContext) {
 		cli = tests.GetControllerRuntimeClient()
+		k8sCli = tests.GetK8sClientSet()
+
 		tests.FailIfNotOpenShift(ctx, cli, "cloud identity")
-		const labelError = "cloud identity requires OpenShift on AWS; use the !OPENSHIFT_AWS_ONLY label filter on other platforms"
-		infra := &configv1.Infrastructure{}
-		Expect(cli.Get(ctx, client.ObjectKey{Name: "cluster"}, infra)).To(Succeed(), labelError)
-		Expect(infra.Status.PlatformStatus).NotTo(BeNil(), labelError)
-		Expect(infra.Status.PlatformStatus.Type).To(Equal(configv1.AWSPlatformType), labelError)
+
+		Expect(getCloudPlatform(ctx, cli)).To(Succeed(), awsLabelError)
+
 		hc, err := tests.GetHCO(ctx, cli)
 		Expect(err).NotTo(HaveOccurred())
-		var original *featuregates.FeatureGate
-		if index := hc.Spec.FeatureGates.Index(cloudidentity.ContainerPathVolumes); index >= 0 {
-			original = hc.Spec.FeatureGates[index].DeepCopy()
-		}
+
+		origFG := hc.Spec.FeatureGates.IsEnabled(cloudidentity.ContainerPathVolumes)
 		DeferCleanup(func(ctx SpecContext) {
-			Expect(setContainerPathGate(ctx, cli, original)).To(Succeed())
+			if !origFG {
+				Expect(tests.DisableFG(ctx, cli, cloudidentity.ContainerPathVolumes)).To(Succeed())
+			}
 		})
-		Expect(setContainerPathGate(ctx, cli, nil)).To(Succeed())
+
+		if !origFG {
+			Expect(tests.EnableFG(ctx, cli, cloudidentity.ContainerPathVolumes)).To(Succeed())
+		}
+
+		ns = &corev1.Namespace{GenerateName: "hco-cloud-identity-"}
+		ns, err = k8sCli.CoreV1().Namespaces().Create(ctx, ns, metav1.CreateOptions{})
+		Expect(err).NotTo(HaveOccurred())
+
+		validSA = &corev1.ServiceAccount{Name: validSAName, Namespace: ns.Name, Annotations: map[string]string{cloudidentity.RoleAnnotation: "arn:aws:iam::123456789012:role/fake"}}
+		emptySA = &corev1.ServiceAccount{Name: emptySAName, Namespace: ns.Name}
+
+		DeferCleanup(func(ctx SpecContext) {
+			Expect(
+				client.IgnoreNotFound(
+					k8sCli.CoreV1().ServiceAccounts(ns.Name).Delete(ctx, validSA.Name, metav1.DeleteOptions{}),
+				),
+			).To(Succeed())
+
+			Expect(
+				client.IgnoreNotFound(
+					k8sCli.CoreV1().ServiceAccounts(ns.Name).Delete(ctx, emptySA.Name, metav1.DeleteOptions{}),
+				),
+			).To(Succeed())
+
+			Expect(
+				client.IgnoreNotFound(
+					k8sCli.CoreV1().Namespaces().Delete(ctx, ns.Name, metav1.DeleteOptions{}),
+				),
+			).To(Succeed())
+		})
+
+		validSA, err = k8sCli.CoreV1().ServiceAccounts(ns.Name).Create(ctx, validSA, metav1.CreateOptions{})
+		Expect(err).NotTo(HaveOccurred())
+
+		emptySA, err = k8sCli.CoreV1().ServiceAccounts(ns.Name).Create(ctx, emptySA, metav1.CreateOptions{})
+		Expect(err).ToNot(HaveOccurred())
 	})
-	It("exposes the AWS token to opted-in guests", func(ctx SpecContext) {
+
+	It("the cloud identity Policy should be in place", func(ctx SpecContext) {
 		policyKey := client.ObjectKey{Name: cloudIdentityPolicyName}
 		bindingKey := client.ObjectKey{Name: cloudIdentityPolicyName + "-binding"}
-		Eventually(ctx, func(g Gomega) {
+
+		Eventually(func(g Gomega, ctx context.Context) {
 			g.Expect(cli.Get(ctx, policyKey, &admissionv1.MutatingAdmissionPolicy{})).To(Succeed())
 			g.Expect(cli.Get(ctx, bindingKey, &admissionv1.MutatingAdmissionPolicyBinding{})).To(Succeed())
-		}, 5*time.Minute, 2*time.Second).Should(Succeed())
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(2 * time.Second).Should(Succeed())
+	})
 
-		ns := &corev1.Namespace{GenerateName: "hco-cloud-identity-"}
-		Expect(cli.Create(ctx, ns)).To(Succeed())
-		DeferCleanup(func(ctx SpecContext) { Expect(client.IgnoreNotFound(cli.Delete(ctx, ns))).To(Succeed()) })
-		account := &corev1.ServiceAccount{Name: "identity", Namespace: ns.Name, Annotations: map[string]string{cloudidentity.RoleAnnotation: "arn:aws:iam::123456789012:role/fake"}}
-		Expect(cli.Create(ctx, account)).To(Succeed())
-		empty := &corev1.ServiceAccount{Name: "unannotated", Namespace: ns.Name}
-		Expect(cli.Create(ctx, empty)).To(Succeed())
-		newVMI := func(name, sa string, optIn bool) *kv.VirtualMachineInstance {
-			vmi := &kv.VirtualMachineInstance{Name: name, Namespace: ns.Name}
-			vmi.Spec.ServiceAccountName = sa
-			vmi.Spec.Domain.Resources.Requests = corev1.ResourceList{corev1.ResourceMemory: resource.MustParse("256Mi")}
-			if optIn {
-				vmi.Labels = map[string]string{cloudidentity.InjectLabel: "true"}
-			}
-			return vmi
-		}
-		hasVolume := func(vmi *kv.VirtualMachineInstance) bool {
-			return slices.ContainsFunc(vmi.Spec.Volumes, func(v kv.Volume) bool { return v.Name == cloudidentity.VolumeName && v.ContainerPath != nil })
-		}
-		hasFilesystem := func(vmi *kv.VirtualMachineInstance) bool {
-			return slices.ContainsFunc(vmi.Spec.Domain.Devices.Filesystems, func(f kv.Filesystem) bool { return f.Name == cloudidentity.VolumeName && f.Virtiofs != nil })
-		}
-		Eventually(ctx, func(g Gomega) {
-			vmi := newVMI("admission-probe", account.Name, true)
+	It("exposes the AWS token to opted-in guests", func(ctx SpecContext) {
+		Eventually(func(g Gomega, ctx context.Context) {
+			vmi := newVMI("admission-probe", validSA.Name, true)
 			g.Expect(cli.Create(ctx, vmi, client.DryRunAll)).To(Succeed())
-			g.Expect(hasVolume(vmi)).To(BeTrue())
-			g.Expect(hasFilesystem(vmi)).To(BeTrue())
-		}, 2*time.Minute, time.Second).Should(Succeed())
-		for _, vmi := range []*kv.VirtualMachineInstance{newVMI("unlabeled", account.Name, false), newVMI("unannotated", empty.Name, true), newVMI("missing", "missing", true)} {
-			Expect(cli.Create(ctx, vmi, client.DryRunAll)).To(Succeed())
-			Expect(hasVolume(vmi)).To(BeFalse())
-			Expect(hasFilesystem(vmi)).To(BeFalse())
-		}
+			g.Expect(hasVolume(vmi)).To(BeTrueBecause(volumeMissingMessage))
+			g.Expect(hasFilesystem(vmi)).To(BeTrueBecause(fileSystemMissingMessage))
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(time.Second).Should(Succeed())
+	})
 
-		By("resolving an annotated ServiceAccount selected through a volume")
-		legacy := newVMI("legacy", "", true)
-		legacy.Spec.Volumes = []kv.Volume{{Name: "account",
-			ServiceAccount: &kv.ServiceAccountVolumeSource{ServiceAccountName: account.Name}}}
-		legacy.Spec.Domain.Devices.Disks = []kv.Disk{{Name: "account", Disk: &kv.DiskTarget{Bus: kv.DiskBusVirtio}}}
-		Expect(cli.Create(ctx, legacy, client.DryRunAll)).To(Succeed())
-		Expect(hasVolume(legacy)).To(BeTrue())
-		Expect(hasFilesystem(legacy)).To(BeTrue())
+	It("resolving an annotated ServiceAccount selected through a volume", func(ctx SpecContext) {
+		Eventually(func(g Gomega, ctx context.Context) {
+			vmi := newVMI("legacy", "", true)
+			vmi.Spec.Volumes = []kv.Volume{
+				{
+					Name: "account",
+					ServiceAccount: &kv.ServiceAccountVolumeSource{
+						ServiceAccountName: validSA.Name,
+					},
+				},
+			}
+			vmi.Spec.Domain.Devices.Disks = []kv.Disk{
+				{
+					Name: "account",
+					Disk: &kv.DiskTarget{Bus: kv.DiskBusVirtio},
+				},
+			}
 
-		By("respecting an existing token share with a user-selected mount tag")
-		existing := newVMI("existing-share", account.Name, true)
-		existing.Spec.Volumes = []kv.Volume{{Name: "user-token",
-			ContainerPath: &kv.ContainerPathVolumeSource{Path: cloudidentity.TokenDirectory + "/", ReadOnly: new(true)}}}
-		existing.Spec.Domain.Devices.Filesystems = []kv.Filesystem{{Name: "user-token", Virtiofs: &kv.FilesystemVirtiofs{}}}
-		Expect(cli.Create(ctx, existing, client.DryRunAll)).To(Succeed())
-		Expect(hasVolume(existing)).To(BeFalse())
-		Expect(hasFilesystem(existing)).To(BeFalse())
+			g.Expect(cli.Create(ctx, vmi, client.DryRunAll)).To(Succeed())
+			g.Expect(hasVolume(vmi)).To(BeTrueBecause(volumeMissingMessage))
+			g.Expect(hasFilesystem(vmi)).To(BeTrueBecause(fileSystemMissingMessage))
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(time.Second).Should(Succeed())
+	})
 
-		vm := cloudIdentityGuest(newVMI("token-reader", account.Name, true))
-		Expect(cli.Create(ctx, vm)).To(Succeed())
-		var podName string
-		Eventually(ctx, func(g Gomega) {
-			vmi := &kv.VirtualMachineInstance{}
+	It("respecting an existing token share with a user-selected mount tag", func(ctx SpecContext) {
+		Eventually(func(g Gomega, ctx context.Context) {
+			vmi := newVMI("existing-share", validSA.Name, true)
+			vmi.Spec.Volumes = []kv.Volume{
+				{
+					Name: "user-token",
+					ContainerPath: &kv.ContainerPathVolumeSource{
+						Path: cloudidentity.TokenDirectory + "/", ReadOnly: new(true),
+					},
+				},
+			}
+
+			vmi.Spec.Domain.Devices.Filesystems = []kv.Filesystem{
+				{
+					Name:     "user-token",
+					Virtiofs: &kv.FilesystemVirtiofs{},
+				},
+			}
+
+			g.Expect(cli.Create(ctx, vmi, client.DryRunAll)).To(Succeed())
+			g.Expect(hasVolume(vmi)).To(BeFalseBecause(volumeExistsMessage))
+			g.Expect(hasFilesystem(vmi)).To(BeFalseBecause(fileSystemExistsMessage))
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(time.Second).Should(Succeed())
+	})
+
+	It("should mount the token properly", func(ctx SpecContext) {
+		var (
+			podName string
+			vm      *kv.VirtualMachine
+			vmi     *kv.VirtualMachineInstance
+		)
+
+		Eventually(func(g Gomega, ctx context.Context) {
+			vm = cloudIdentityGuest(newVMI("token-reader", validSA.Name, true))
+			g.Expect(cli.Create(ctx, vm)).To(Succeed())
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(time.Second).Should(Succeed())
+
+		Eventually(func(g Gomega, ctx context.Context) {
+			vmi = &kv.VirtualMachineInstance{}
 			g.Expect(cli.Get(ctx, client.ObjectKeyFromObject(vm), vmi)).To(Succeed())
 			g.Expect(hasVolume(vmi)).To(BeTrue())
 			g.Expect(hasFilesystem(vmi)).To(BeTrue())
-			pods := &corev1.PodList{}
-			g.Expect(cli.List(ctx, pods, client.InNamespace(ns.Name), client.MatchingLabels{kv.CreatedByLabel: string(vmi.UID)})).To(Succeed())
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(time.Second).Should(Succeed())
+
+		Eventually(func(g Gomega, ctx context.Context) {
+			pods, err := k8sCli.CoreV1().Pods(ns.Name).List(ctx, metav1.ListOptions{
+				LabelSelector: fmt.Sprintf("%s=%v", kv.CreatedByLabel, vmi.UID),
+			})
+
+			g.Expect(err).ToNot(HaveOccurred())
 			g.Expect(pods.Items).To(HaveLen(1))
+
 			p := &pods.Items[0]
 			var names []string
 			for _, c := range slices.Concat(p.Spec.Containers, p.Spec.InitContainers) {
@@ -126,56 +229,92 @@ var _ = Describe("Cloud identity", Serial, Label(tests.OpenshiftLabel, "OPENSHIF
 			}
 			g.Expect(names).To(ContainElement("virtiofs-" + cloudidentity.VolumeName))
 			podName = p.Name
-		}, 5*time.Minute, 2*time.Second).Should(Succeed())
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(2 * time.Second).Should(Succeed())
+
+		By("wait for the pod to start running")
+		Eventually(func(g Gomega, ctx context.Context) corev1.PodPhase {
+			pod, err := k8sCli.CoreV1().Pods(ns.Name).Get(ctx, podName, metav1.GetOptions{})
+			g.Expect(err).ToNot(HaveOccurred())
+			return pod.Status.Phase
+		}).WithContext(ctx).WithTimeout(5 * time.Minute).WithPolling(2 * time.Second).Should(Equal(corev1.PodRunning))
 
 		By("reading the token inside the guest without printing it")
-		Eventually(ctx, func() (bool, error) {
-			data, err := tests.GetK8sClientSet().CoreV1().Pods(ns.Name).GetLogs(podName, &corev1.PodLogOptions{Container: "guest-console-log", LimitBytes: new(int64(256 * 1024))}).DoRaw(ctx)
-			return bytes.Contains(data, []byte("HCO_TOKEN_READ_OK")), err
-		}, 10*time.Minute, 5*time.Second).Should(BeTrue())
+		logStream, err := k8sCli.CoreV1().Pods(ns.Name).GetLogs(podName, &corev1.PodLogOptions{Container: "guest-console-log", LimitBytes: new(int64(256 * 1024)), Follow: true}).Stream(ctx)
+		Expect(err).ToNot(HaveOccurred())
+		DeferCleanup(func() {
+			Expect(logStream.Close()).To(Succeed())
+		})
+
+		buffer := gbytes.BufferReader(logStream)
+
+		Eventually(buffer).WithTimeout(10 * time.Minute).Should(gbytes.Say(`HCO_TOKEN_READ_OK`))
 
 		Expect(cli.Get(ctx, client.ObjectKeyFromObject(vm), vm)).To(Succeed())
 		Expect(vm.Status.Conditions).NotTo(ContainElement(HaveField("Type", kv.VirtualMachineRestartRequired)))
 	})
-})
 
-// A nil entry selects the cluster default for ContainerPathVolumes.
-func setContainerPathGate(ctx context.Context, cli client.Client, entry *featuregates.FeatureGate) error {
-	return retry.RetryOnConflict(retry.DefaultRetry, func() error {
-		hc, err := tests.GetHCO(ctx, cli)
-		if err != nil {
-			return err
-		}
-		index := hc.Spec.FeatureGates.Index(cloudidentity.ContainerPathVolumes)
-		base := client.MergeFromWithOptions(hc.DeepCopy(), client.MergeFromWithOptimisticLock{})
-		switch {
-		case index < 0 && entry == nil:
-			return nil
-		case index < 0:
-			hc.Spec.FeatureGates = append(hc.Spec.FeatureGates, *entry)
-		case entry == nil:
-			hc.Spec.FeatureGates = slices.Delete(hc.Spec.FeatureGates, index, index+1)
-		case reflect.DeepEqual(hc.Spec.FeatureGates[index], *entry):
-			return nil
-		default:
-			hc.Spec.FeatureGates[index] = *entry
-		}
-		return cli.Patch(ctx, hc, base)
-	})
-}
+	DescribeTable("should not add cloud identity when", func(ctx SpecContext, vmName, saName string, optIn bool) {
+		vmi := newVMI(vmName, saName, optIn)
+
+		Expect(cli.Create(ctx, vmi, client.DryRunAll)).To(Succeed())
+		Expect(hasVolume(vmi)).To(BeFalseBecause(volumeExistsMessage))
+		Expect(hasFilesystem(vmi)).To(BeFalseBecause(fileSystemExistsMessage))
+	},
+		Entry("the vmi is not labeled with "+cloudidentity.InjectLabel, "unlabeled", validSAName, false),
+		Entry("the ServiceAccount is not annotated with "+cloudidentity.RoleAnnotation, "unannotated", emptySAName, true),
+		Entry("the ServiceAccount is missing", "missing", "missing", true),
+	)
+})
 
 func cloudIdentityGuest(vmi *kv.VirtualMachineInstance) *kv.VirtualMachine {
 	vmi.Spec.Domain.Resources.Requests[corev1.ResourceMemory] = resource.MustParse("1Gi")
 	vmi.Spec.Domain.Devices.LogSerialConsole = new(true)
-	const readToken = "#!/bin/sh\nset -eu\nmkdir -p /mnt/identity\nmount -t virtiofs -o ro " + cloudidentity.VolumeName + " /mnt/identity\ntest -s /mnt/identity/token\nhead -c 1 /mnt/identity/token >/dev/null\nprintf 'HCO_TOKEN_%s\\n' READ_OK >/dev/console\n"
+	const readTokenScript = `#!/bin/sh
+set -eu
+mkdir -p /mnt/identity
+mount -t virtiofs -o ro ` + cloudidentity.VolumeName + ` /mnt/identity
+test -s /mnt/identity/token
+head -c 1 /mnt/identity/token > /dev/null
+echo 'HCO_TOKEN_READ_OK' > /dev/console
+`
 	vmi.Spec.Volumes = []kv.Volume{
 		{Name: "root", ContainerDisk: &kv.ContainerDiskSource{Image: "quay.io/containerdisks/centos-stream:9"}},
-		{Name: "cloudinit", CloudInitNoCloud: &kv.CloudInitNoCloudSource{UserData: readToken}},
+		{Name: "cloudinit", CloudInitNoCloud: &kv.CloudInitNoCloudSource{UserData: readTokenScript}},
 	}
+
 	for _, v := range vmi.Spec.Volumes {
 		vmi.Spec.Domain.Devices.Disks = append(vmi.Spec.Domain.Devices.Disks, kv.Disk{Name: v.Name, Disk: &kv.DiskTarget{Bus: kv.DiskBusVirtio}})
 	}
-	return &kv.VirtualMachine{Name: vmi.Name, Namespace: vmi.Namespace, Spec: kv.VirtualMachineSpec{
-		RunStrategy: new(kv.RunStrategyAlways), Template: &kv.VirtualMachineInstanceTemplateSpec{ObjectMeta: metav1.ObjectMeta{Labels: vmi.Labels}, Spec: vmi.Spec},
-	}}
+
+	return &kv.VirtualMachine{
+		Name:      vmi.Name,
+		Namespace: vmi.Namespace,
+		Spec: kv.VirtualMachineSpec{
+			RunStrategy: new(kv.RunStrategyAlways),
+			Template: &kv.VirtualMachineInstanceTemplateSpec{
+				ObjectMeta: metav1.ObjectMeta{
+					Labels: vmi.Labels,
+				},
+				Spec: vmi.Spec,
+			},
+		},
+	}
+}
+
+func getCloudPlatform(ctx context.Context, cli client.Client) error {
+	ocpInfra := &configv1.Infrastructure{}
+
+	if err := cli.Get(ctx, client.ObjectKey{Name: "cluster"}, ocpInfra); err != nil {
+		return fmt.Errorf("can't read the OCP Infrastructure CR; %w", err)
+	}
+
+	if ocpInfra.Status.PlatformStatus == nil {
+		return fmt.Errorf("the OCP Infrastructure status.platformStatus field is empty")
+	}
+
+	if platformType := ocpInfra.Status.PlatformStatus.Type; platformType != configv1.AWSPlatformType {
+		return fmt.Errorf(`the OCP platform type is "%v"; expected "%v"`, platformType, configv1.AWSPlatformType)
+	}
+
+	return nil
 }

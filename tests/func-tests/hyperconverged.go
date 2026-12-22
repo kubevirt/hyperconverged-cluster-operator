@@ -182,9 +182,7 @@ func EnableFG(ctx context.Context, cli client.Client, fgName string) error {
 		return nil
 	}
 
-	idx := slices.IndexFunc(hc.Spec.FeatureGates, func(fg featuregates.FeatureGate) bool {
-		return fg.Name == fgName
-	})
+	idx := hc.Spec.FeatureGates.Index(fgName)
 
 	var patch []byte
 	switch phase, _ := fgs.GetFeatureGatePhase(fgName); phase {
@@ -228,9 +226,7 @@ func DisableFG(ctx context.Context, cli client.Client, fgName string) error {
 		return nil
 	}
 
-	idx := slices.IndexFunc(hc.Spec.FeatureGates, func(fg featuregates.FeatureGate) bool {
-		return fg.Name == fgName
-	})
+	idx := hc.Spec.FeatureGates.Index(fgName)
 
 	var patch []byte
 	switch phase, _ := fgs.GetFeatureGatePhase(fgName); phase {
