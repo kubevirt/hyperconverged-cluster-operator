@@ -16,6 +16,7 @@ import (
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/commontestutils"
+	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/nodeinfo"
 )
 
 var _ = Describe("Network Resources Injector Conditional Handlers", func() {
@@ -190,6 +191,14 @@ var _ = Describe("Network Resources Injector Conditional Handlers", func() {
 	})
 
 	Context("Conditional PodDisruptionBudget Handler", func() {
+		BeforeEach(func() {
+			origIsInfraHA := nodeinfo.IsInfrastructureHighlyAvailable
+			nodeinfo.IsInfrastructureHighlyAvailable = func() bool { return true }
+			DeferCleanup(func() {
+				nodeinfo.IsInfrastructureHighlyAvailable = origIsInfraHA
+			})
+		})
+
 		It("should create PDB when enabled", func() {
 			hco.Spec.Deployment.DeployNetworkResourcesInjector = new(true)
 			cl = commontestutils.InitClient([]client.Object{hco})

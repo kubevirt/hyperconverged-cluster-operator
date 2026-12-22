@@ -13,17 +13,22 @@ import (
 	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/common"
 	"github.com/kubevirt/hyperconverged-cluster-operator/controllers/operands"
+	"github.com/kubevirt/hyperconverged-cluster-operator/pkg/nodeinfo"
 	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
 )
 
 func NewPDBHandler(cli client.Client, scheme *runtime.Scheme) operands.Operand {
 	return operands.NewConditionalHandler(
 		operands.NewGenericOperand(cli, scheme, "PodDisruptionBudget", &pdbHooks{pdb: newPDB()}, true),
-		shouldDeploy,
+		shouldDeployPDB,
 		func(hc *hcov1.HyperConverged) client.Object {
 			return NewPDBWithNameOnly()
 		},
 	)
+}
+
+func shouldDeployPDB(hc *hcov1.HyperConverged) bool {
+	return shouldDeploy(hc) && nodeinfo.IsInfrastructureHighlyAvailable()
 }
 
 type pdbHooks struct {
