@@ -9,7 +9,7 @@ metadata:
     certified: "false"
     console.openshift.io/disable-operand-delete: "true"
     containerImage: quay.io/kubevirt/hyperconverged-cluster-operator:1.20.0-unstable
-    createdAt: "2026-12-23 05:08:23"
+    createdAt: "2026-12-23 13:11:43"
     description: A unified operator deploying and controlling KubeVirt and its supporting
       operators with opinionated defaults
     features.operators.openshift.io/cnf: "false"
@@ -5704,7 +5704,7 @@ spec:
                 - name: OPERATOR_VERSION
                   value: v0.4.0
                 - name: CONTROLLER_IMAGE
-                  value: quay.io/kubevirt/kubevirt-migration-controller@sha256:f941804b4cbe41b460102f7137f31c8bb2909499cb4bfc399064401ed3879c1b
+                  value: quay.io/kubevirt/kubevirt-migration-controller@sha256:1f621029b6d9c7d7590e0dfd30e6ca949f66014e0210d2edb2956d0e61145f4f
                 - name: VERBOSITY
                   value: "1"
                 - name: PULL_POLICY
@@ -6927,7 +6927,7 @@ spec:
     name: kubevirt-apiserver-proxy
   - image: quay.io/openshift-virtualization/kubevirt-metrics-exporter@sha256:cf98c8cbaa0cc4d11b17c50a48b852d80345567471fa773d6f5a2506e9640dd1
     name: kubevirt-metrics-exporter
-  - image: quay.io/kubevirt/kubevirt-migration-controller@sha256:f941804b4cbe41b460102f7137f31c8bb2909499cb4bfc399064401ed3879c1b
+  - image: quay.io/kubevirt/kubevirt-migration-controller@sha256:1f621029b6d9c7d7590e0dfd30e6ca949f66014e0210d2edb2956d0e61145f4f
     name: kubevirt-migration-controller
   - image: quay.io/kubevirt/kubevirt-migration-operator@sha256:d9d23b7973298558af7fd97a822951417c3188df44ba850988398aaf18861a35
     name: kubevirt-migration-operator
