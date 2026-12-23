@@ -800,8 +800,8 @@ kubevirt.io/containerized-data-importer-api v1.67.0 h1:X3rK6q/+TaHHcyqudCwKfI+18
 kubevirt.io/containerized-data-importer-api v1.67.0/go.mod h1:3Zu5oDneZbUDugoFpR4YhlnRzgrYluOp1vz2o/KvC7s=
 kubevirt.io/controller-lifecycle-operator-sdk/api v0.2.4 h1:fZYvD3/Vnitfkx6IJxjLAk8ugnZQ7CXVYcRfkSKmuZY=
 kubevirt.io/controller-lifecycle-operator-sdk/api v0.2.4/go.mod h1:018lASpFYBsYN6XwmA2TIrPCx6e0gviTd/ZNtSitKgc=
-kubevirt.io/kubevirt-migration-operator v0.4.0-rc.0 h1:e5eh2aZOmFG9oYXYcVeggayHCI8ndCxs9PvmaOcK2+8=
-kubevirt.io/kubevirt-migration-operator v0.4.0-rc.0/go.mod h1:t+6DNuW6BYKDTGneUKu5dNlczMZdr13xUZWLmiSwiHI=
+kubevirt.io/kubevirt-migration-operator v0.4.0 h1:SjWHT8f58ZAUVMeaTH1ZKuSgPUqzRpXeKpNxL9/3uSs=
+kubevirt.io/kubevirt-migration-operator v0.4.0/go.mod h1:t+6DNuW6BYKDTGneUKu5dNlczMZdr13xUZWLmiSwiHI=
 kubevirt.io/ssp-operator/api v0.27.0 h1:WQ6FnzSwQowMyUG7Gsef5vJuNDL7FYRZyZKZ55oiyI8=
 kubevirt.io/ssp-operator/api v0.27.0/go.mod h1:rEeyNgkw1S+1RZskXGyHmy6hx20IvdVmcJsgjdVhp8g=
 kubevirt.io/virt-import-api v0.1.3 h1:vlT0QoMdL/eZNQezj83wKXUFNnhkHZoY/sq1OtA9u1c=
