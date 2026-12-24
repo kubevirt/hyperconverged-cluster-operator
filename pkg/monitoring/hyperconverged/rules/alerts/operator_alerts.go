@@ -121,12 +121,8 @@ func operatorAlerts() []promv1.Rule {
 		},
 		{
 			Alert: "DeprecatedMachineType",
-			Expr: intstr.FromString(withVMLabel(`
-			  kubevirt_vm_info
-			  * on(machine_type) group_left()
-				max(kubevirt_node_deprecated_machine_types) by (machine_type)
-			`)),
-			For: new(promv1.Duration("5m")),
+			Expr:  intstr.FromString(withVMLabel(deprecatedMachineTypeExpr())),
+			For:   new(promv1.Duration("5m")),
 			Annotations: map[string]string{
 				"summary":     "Virtual Machine '{{ $labels.name }}' in namespace '{{ $labels.namespace }}' is using a deprecated machine type.",
 				"description": "Virtual Machine '{{ $labels.name }}' in namespace '{{ $labels.namespace }}' is using machine type '{{ $labels.machine_type }}', which is deprecated. Current status: '{{ $labels.status_group }}'.",
@@ -139,4 +135,37 @@ func operatorAlerts() []promv1.Rule {
 			},
 		},
 	}
+}
+
+func deprecatedMachineTypeExpr() string {
+	const (
+		rhelMachineType     = `.+-rhel[0-9]+\\.[0-9]+\\.[0-9]+`
+		rhelMinorSixOrLater = `.+-rhel[0-9]+\\.([6-9]|[1-9][0-9]+)\\.[0-9]+`
+	)
+
+	// Use the latest replacement from the same handler and family. Keep RHEL
+	// alerts quiet during the rollout and exclude reports from retired pods.
+	return fmt.Sprintf(`
+		kubevirt_vm_info
+		* on (machine_type) group_left()
+		  max by (machine_type) (
+		    (
+		      kubevirt_node_machine_type_info{deprecated="true", machine_type=~"%[1]s"}
+		      and on (namespace, pod, node, machine_family)
+		        kubevirt_node_machine_type_info{latest="true", machine_type=~"%[2]s"}
+		      and on (namespace, pod) (
+		        kube_pod_owner{owner_kind="DaemonSet", owner_name="virt-handler", owner_is_controller="true"}
+		        unless on (namespace, pod) kube_pod_deletion_timestamp
+		      )
+		      and on (namespace) (
+		        kube_daemonset_status_updated_number_scheduled{daemonset="virt-handler"}
+		          == kube_daemonset_status_desired_number_scheduled{daemonset="virt-handler"}
+		        and
+		        kube_daemonset_status_number_ready{daemonset="virt-handler"}
+		          == (kube_daemonset_status_desired_number_scheduled{daemonset="virt-handler"} > 0)
+		      )
+		    )
+		    or kubevirt_node_deprecated_machine_types{machine_type!~"%[1]s"}
+		  )
+	`, rhelMachineType, rhelMinorSixOrLater)
 }
