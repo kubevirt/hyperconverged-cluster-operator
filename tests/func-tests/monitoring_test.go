@@ -147,9 +147,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 		waitForMetricValue(ctx, promClient, query, valueBefore+1)
 
 		By("Checking the alert")
-		Eventually(func(ctx context.Context) *promApiv1.Alert {
+		Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 			alerts, err := promClient.Alerts(ctx)
-			Expect(err).ToNot(HaveOccurred())
+			g.Expect(err).ToNot(HaveOccurred())
 			alert := getAlertByName(alerts, "KubeVirtCRModified")
 			return alert
 		}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).ShouldNot(BeNil())
@@ -181,9 +181,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			waitForMetricValue(ctx, promClient, query, float64(0))
 
 			By("Waiting for the alert to clear")
-			Eventually(func(ctx context.Context) *promApiv1.Alert {
+			Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 				alerts, err := promClient.Alerts(ctx)
-				Expect(err).ToNot(HaveOccurred())
+				g.Expect(err).ToNot(HaveOccurred())
 				return getAlertByName(alerts, "UnsupportedHCOModification")
 			}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).Should(BeNil())
 		})
@@ -268,9 +268,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 		})
 
 		By("Ensuring the DeprecatedMachineType alert is firing")
-		Eventually(func(ctx context.Context) *promApiv1.Alert {
+		Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 			alerts, err := promClient.Alerts(ctx)
-			Expect(err).ToNot(HaveOccurred())
+			g.Expect(err).ToNot(HaveOccurred())
 			return getAlertByName(alerts, "DeprecatedMachineType")
 		}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).ShouldNot(BeNil())
 	})
@@ -358,9 +358,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			waitForMetricValue(ctx, promClient, query, float64(1))
 
 			By("Checking the alert")
-			Eventually(func(ctx context.Context) *promApiv1.Alert {
+			Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 				alerts, err := promClient.Alerts(ctx)
-				Expect(err).ToNot(HaveOccurred())
+				g.Expect(err).ToNot(HaveOccurred())
 				alert := getAlertByName(alerts, hcoalerts.MisconfiguredDeschedulerAlert)
 				return alert
 			}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).ShouldNot(BeNil())
@@ -377,9 +377,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			waitForMetricValue(ctx, promClient, query, float64(0))
 
 			By("Checking the alert is not firing")
-			Eventually(func(ctx context.Context) *promApiv1.Alert {
+			Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 				alerts, err := promClient.Alerts(ctx)
-				Expect(err).ToNot(HaveOccurred())
+				g.Expect(err).ToNot(HaveOccurred())
 				alert := getAlertByName(alerts, hcoalerts.MisconfiguredDeschedulerAlert)
 				return alert
 			}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).Should(BeNil())
@@ -396,9 +396,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			waitForMetricValue(ctx, promClient, query, float64(1))
 
 			By("Checking the alert")
-			Eventually(func(ctx context.Context) *promApiv1.Alert {
+			Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 				alerts, err := promClient.Alerts(ctx)
-				Expect(err).ToNot(HaveOccurred())
+				g.Expect(err).ToNot(HaveOccurred())
 				alert := getAlertByName(alerts, hcoalerts.MisconfiguredDeschedulerAlert)
 				return alert
 			}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).ShouldNot(BeNil())
@@ -455,10 +455,18 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 				_, err = cliSet.AppsV1().Deployments(tests.InstallNamespace).UpdateScale(ctx, "virt-operator", scale, metav1.UpdateOptions{})
 				Expect(err).ToNot(HaveOccurred())
 
+				By("Waiting for virt-operator pods to run again")
+				Eventually(func(g Gomega, ctx context.Context) int32 {
+					dep, err := cliSet.AppsV1().Deployments(tests.InstallNamespace).Get(ctx, "virt-operator", metav1.GetOptions{})
+					g.Expect(err).ToNot(HaveOccurred())
+					g.Expect(dep.Status.ObservedGeneration).To(BeNumerically(">=", dep.Generation))
+					return dep.Status.ReadyReplicas
+				}).WithTimeout(2 * time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(Equal(originalReplicas))
+
 				By("Waiting for system health to return to healthy")
-				Eventually(func(ctx context.Context) *promApiv1.Alert {
+				Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 					alerts, err := promClient.Alerts(ctx)
-					Expect(err).ToNot(HaveOccurred())
+					g.Expect(err).ToNot(HaveOccurred())
 					return getAlertByName(alerts, alertName)
 				}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).Should(BeNil())
 			})
@@ -470,9 +478,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 			Expect(err).ToNot(HaveOccurred())
 
 			By("Waiting for virt-operator pods to terminate")
-			Eventually(func(ctx context.Context) int32 {
+			Eventually(func(g Gomega, ctx context.Context) int32 {
 				dep, err := cliSet.AppsV1().Deployments(tests.InstallNamespace).Get(ctx, "virt-operator", metav1.GetOptions{})
-				Expect(err).ToNot(HaveOccurred())
+				g.Expect(err).ToNot(HaveOccurred())
 				return dep.Status.ReadyReplicas
 			}).WithTimeout(2 * time.Minute).WithPolling(5 * time.Second).WithContext(ctx).Should(BeZero())
 
@@ -500,9 +508,9 @@ var _ = Describe("[crit:high][vendor:cnv-qe@redhat.com][level:system]Monitoring"
 				Should(Or(Equal(float64(1)), Equal(float64(2))), "expected system health status to be warning (1) or error (2)")
 
 			By("Checking that the alert fires")
-			Eventually(func(ctx context.Context) *promApiv1.Alert {
+			Eventually(func(g Gomega, ctx context.Context) *promApiv1.Alert {
 				alerts, err := promClient.Alerts(ctx)
-				Expect(err).ToNot(HaveOccurred())
+				g.Expect(err).ToNot(HaveOccurred())
 				return getAlertByName(alerts, alertName)
 			}).WithTimeout(prometheousTimeout).WithPolling(prometheousPolling).WithContext(ctx).ShouldNot(BeNil())
 		})
@@ -638,7 +646,7 @@ func initializePromClient(prometheusURL string, token string) promApiv1.API {
 
 func getAuthorizationTokenForPrometheus(ctx context.Context, cli *kubernetes.Clientset) string {
 	var token string
-	Eventually(func(ctx context.Context) bool {
+	Eventually(func(ctx context.Context) error {
 		treq, err := cli.CoreV1().ServiceAccounts("openshift-monitoring").CreateToken(
 			ctx,
 			"prometheus-k8s",
@@ -650,12 +658,14 @@ func getAuthorizationTokenForPrometheus(ctx context.Context, cli *kubernetes.Cli
 			},
 			metav1.CreateOptions{},
 		)
+
 		if err != nil {
-			return false
+			return err
 		}
+
 		token = treq.Status.Token
-		return true
-	}).WithTimeout(10 * time.Second).WithPolling(time.Second).WithContext(ctx).Should(BeTrue())
+		return nil
+	}).WithTimeout(10 * time.Second).WithPolling(time.Second).WithContext(ctx).Should(Succeed())
 	return token
 }
 
