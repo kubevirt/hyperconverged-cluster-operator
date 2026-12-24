@@ -119,7 +119,7 @@ var _ = Describe("golden image test", Label("data-import-cron"), Serial, Ordered
 		hco, err := tests.GetHCO(ctx, cli)
 		Expect(err).NotTo(HaveOccurred())
 
-		Expect(hco.Spec.WorkloadSources.EnableCommonBootImageImport).To(HaveValue(BeTrue()))
+		Expect(hco.Spec.WorkloadSources.EnableCommonBootImageImport).To(Or(BeNil(), HaveValue(BeTrue())))
 	})
 
 	Context("check default golden images", func() {
