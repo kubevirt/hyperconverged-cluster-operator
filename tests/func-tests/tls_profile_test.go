@@ -264,16 +264,16 @@ var _ = Describe("TLS Security Profile", Label("tls"), Serial, Ordered, func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		DeferCleanup(func(ctx context.Context) {
-			oldPods, err := consolePluginPodUIDs(ctx, k8sCli)
+			beforeCleanupHash, err := getUIPluginHash(ctx, k8sCli)
 			Expect(err).ToNot(HaveOccurred())
-			beforeCleaupHash, err := getUIPluginHash(ctx, k8sCli)
+			oldPods, err := consolePluginPodUIDsByHash(ctx, k8sCli, beforeCleanupHash)
 			Expect(err).ToNot(HaveOccurred())
 
 			tests.RestoreDefaults(ctx, cli)
-			waitForConsolePluginRolloutComplete(ctx, k8sCli, oldPods, beforeCleaupHash)
+			waitForConsolePluginRolloutComplete(ctx, k8sCli, oldPods, beforeCleanupHash)
 		})
 
-		oldPods, err := consolePluginPodUIDs(ctx, k8sCli)
+		oldPods, err := consolePluginPodUIDsByHash(ctx, k8sCli, origHash)
 		Expect(err).ToNot(HaveOccurred())
 		Expect(oldPods).ToNot(BeEmpty())
 
@@ -286,18 +286,21 @@ var _ = Describe("TLS Security Profile", Label("tls"), Serial, Ordered, func() {
 
 // waitForConsolePluginRolloutComplete waits until the console-plugin rollout triggered by
 // a TLS config change has fully completed: the Deployment is settled and ready, and its
-// pods have been replaced (none shared with previousPods). Tying readiness to pod
-// replacement avoids observing the still-ready pre-rollout Deployment.
+// pods have been replaced (none shared with previousPods).
+//
+// The hash change is checked first so that waitForConsolePluginDeployReady is only called
+// after the HCO controller has already updated the Deployment spec. This prevents a
+// pre-rollout false positive where waitForConsolePluginDeployReady sees the old pods as
+// "ready" and returns immediately before the rollout even starts.
 func waitForConsolePluginRolloutComplete(ctx context.Context, k8sCli *kubernetes.Clientset, previousPods sets.Set[types.UID], origHash string) {
 	GinkgoHelper()
 
 	By("Waiting for the console plugin rollout to complete")
 	GinkgoLogr.Info("Waiting for the console plugin rollout to complete", "original-hash", origHash)
 
-	desired := waitForConsolePluginDeployReady(ctx, k8sCli)
 	var newHash string
 	Eventually(func(g Gomega, gctx context.Context) {
-		hash, err := getUIPluginHash(ctx, k8sCli)
+		hash, err := getUIPluginHash(gctx, k8sCli)
 		g.Expect(err).ToNot(HaveOccurred())
 		g.Expect(hash).ToNot(BeEmpty())
 		g.Expect(hash).ToNot(Equal(origHash))
@@ -305,6 +308,8 @@ func waitForConsolePluginRolloutComplete(ctx context.Context, k8sCli *kubernetes
 	}).WithTimeout(consolePluginRolloutTimeout).WithPolling(consolePluginRolloutPolling).WithContext(ctx).Should(Succeed())
 
 	GinkgoLogr.Info("Waiting for the console plugin rollout to complete", "original-hash", origHash, "new-hash", newHash)
+
+	desired := waitForConsolePluginDeployReady(ctx, k8sCli)
 
 	Eventually(func(g Gomega, gctx context.Context) {
 		currentPods, err := consolePluginPodUIDsByHash(gctx, k8sCli, newHash)
@@ -371,21 +376,6 @@ func forceConsolePluginDeployReady(ctx context.Context, k8sCli *kubernetes.Clien
 		newGeneration = deployment.Generation
 	}).WithTimeout(consolePluginRolloutTimeout).WithPolling(consolePluginRolloutPolling).WithContext(ctx).Should(Succeed())
 	GinkgoLogr.Info("UI Plugin deployment generation after update is " + strconv.FormatInt(newGeneration, 10))
-}
-
-func consolePluginPodUIDs(ctx context.Context, k8sCli *kubernetes.Clientset) (sets.Set[types.UID], error) {
-	pods, err := k8sCli.CoreV1().Pods(tests.InstallNamespace).List(ctx, metav1.ListOptions{LabelSelector: consolePluginPodLabelSelector})
-	if err != nil {
-		return nil, err
-	}
-
-	uids := sets.New[types.UID]()
-	for _, pod := range pods.Items {
-		if pod.DeletionTimestamp == nil {
-			uids.Insert(pod.UID)
-		}
-	}
-	return uids, nil
 }
 
 func isTLSVersionAccepted(ctx context.Context, addr string, version uint16, clientCert *tls.Certificate) (bool, error) {
