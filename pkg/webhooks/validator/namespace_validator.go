@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/go-logr/logr"
 	admissionv1 "k8s.io/api/admission/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -22,31 +23,36 @@ const (
 )
 
 var (
-	logger = logf.Log.WithName("hcoNamespace mutator")
+	nsValidatorLogger = logf.Log.WithName("hcoNamespace validator")
 
-	_ admission.Handler = &NsMutator{}
+	_ admission.Handler = &NsValidator{}
 )
 
-// NsMutator mutates Ns requests
-type NsMutator struct {
+// NsValidator validates namespace delete requests
+type NsValidator struct {
 	decoder   admission.Decoder
 	cli       client.Client
 	namespace string
 }
 
-func NewNsMutator(cli client.Client, decoder admission.Decoder, namespace string) *NsMutator {
-	return &NsMutator{
+func NewNSValidator(cli client.Client, decoder admission.Decoder, namespace string) *NsValidator {
+	return &NsValidator{
 		cli:       cli,
 		namespace: namespace,
 		decoder:   decoder,
 	}
 }
 
-func (nm *NsMutator) Handle(ctx context.Context, req admission.Request) admission.Response {
-	logger.Info("reaching NsMutator.Handle")
+func (nm *NsValidator) Handle(ctx context.Context, req admission.Request) admission.Response {
+	logger, err := logr.FromContext(ctx)
+	if err != nil {
+		logger = nsValidatorLogger
+	}
+
+	logger.Info("reaching NsValidator.Handle")
 
 	if req.Operation == admissionv1.Delete {
-		return nm.handleNsDelete(ctx, req)
+		return nm.handleNSDelete(ctx, req, logger)
 	}
 
 	// ignoring other operations
@@ -54,7 +60,7 @@ func (nm *NsMutator) Handle(ctx context.Context, req admission.Request) admissio
 
 }
 
-func (nm *NsMutator) handleNsDelete(ctx context.Context, req admission.Request) admission.Response {
+func (nm *NsValidator) handleNSDelete(ctx context.Context, req admission.Request, logger logr.Logger) admission.Response {
 	ns := &corev1.Namespace{}
 
 	// In reference to PR: https://github.com/kubernetes/kubernetes/pull/76346
@@ -65,7 +71,7 @@ func (nm *NsMutator) handleNsDelete(ctx context.Context, req admission.Request) 
 		return admission.Errored(http.StatusBadRequest, err)
 	}
 
-	admitted, err := nm.handleMutatingNsDelete(ctx, ns)
+	admitted, err := nm.handleValidatingNSDelete(ctx, ns, logger)
 	if err != nil {
 		return admission.Errored(http.StatusInternalServerError, err)
 	}
@@ -77,7 +83,7 @@ func (nm *NsMutator) handleNsDelete(ctx context.Context, req admission.Request) 
 	return admission.Denied(deniedDeletionMessage)
 }
 
-func (nm *NsMutator) handleMutatingNsDelete(ctx context.Context, ns *corev1.Namespace) (bool, error) {
+func (nm *NsValidator) handleValidatingNSDelete(ctx context.Context, ns *corev1.Namespace, logger logr.Logger) (bool, error) {
 	logger.Info("validating hcoNamespace deletion", "name", ns.Name)
 
 	if ns.Name != nm.namespace {
@@ -87,18 +93,21 @@ func (nm *NsMutator) handleMutatingNsDelete(ctx context.Context, ns *corev1.Name
 
 	// Block the deletion if the hcoNamespace with a clear error message
 	// if HCO CR is still there
-	_, err := getHcoObject(ctx, nm.cli, nm.namespace)
+	hcoExist, err := isHCOExist(ctx, nm.cli, nm.namespace)
 	if err != nil {
-		if apierrors.IsNotFound(err) {
-			return true, nil
-		}
+		logger.Error(err, "failed getting HyperConverged CR")
 		return false, err
 	}
-	logger.Info("HCO CR still exists, forbid hcoNamespace deletion")
-	return false, nil
+
+	if hcoExist {
+		logger.Info("HCO CR still exists, forbid hcoNamespace deletion")
+		return false, nil
+	}
+
+	return true, nil
 }
 
-func getHcoObject(ctx context.Context, cli client.Client, namespace string) (*hcov1.HyperConverged, error) {
+func isHCOExist(ctx context.Context, cli client.Client, namespace string) (bool, error) {
 	hco := &hcov1.HyperConverged{
 		Name:      hcoutil.HyperConvergedName,
 		Namespace: namespace,
@@ -107,13 +116,11 @@ func getHcoObject(ctx context.Context, cli client.Client, namespace string) (*hc
 	err := cli.Get(ctx, client.ObjectKeyFromObject(hco), hco)
 	if err != nil {
 		if apierrors.IsNotFound(err) {
-			logger.Info("HyperConverged CR does not exist")
-			return nil, err
+			return false, nil
 		}
 
-		logger.Error(err, "failed getting HyperConverged CR")
-		return nil, err
+		return false, err
 	}
 
-	return hco, nil
+	return true, nil
 }

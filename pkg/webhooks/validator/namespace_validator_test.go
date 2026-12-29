@@ -30,10 +30,10 @@ var (
 	ErrFakeHcoError = errors.New("fake HyperConverged error")
 )
 
-var _ = Describe("webhooks mutator", func() {
+var _ = Describe("webhooks namespace validator", func() {
 	var (
 		nsValidatorScheme *runtime.Scheme
-		testCodec runtime.Codec
+		testCodec         runtime.Codec
 	)
 
 	BeforeEach(func() {
@@ -42,7 +42,7 @@ var _ = Describe("webhooks mutator", func() {
 		testCodec = serializer.NewCodecFactory(nsValidatorScheme).LegacyCodec(corev1.SchemeGroupVersion)
 	})
 
-	Context("Check mutating webhook for hcoNamespace deletion", func() {
+	Context("Check validating webhook for hcoNamespace deletion", func() {
 		BeforeEach(func() {
 			Expect(os.Setenv("OPERATOR_NAMESPACE", HcoValidNamespace)).To(Succeed())
 		})
@@ -60,28 +60,28 @@ var _ = Describe("webhooks mutator", func() {
 
 		It("should allow the delete of the hcoNamespace if Hyperconverged CR doesn't exist", func() {
 			cli := commontestutils.InitClient(nil)
-			nsMutator := initMutator(nsValidatorScheme, cli)
+			nsValidator := initNSValidator(nsValidatorScheme, cli)
 			req := admission.Request{AdmissionRequest: newRequest(admissionv1.Delete, ns, testCodec)}
 
-			res := nsMutator.Handle(context.TODO(), req)
+			res := nsValidator.Handle(context.TODO(), req)
 			Expect(res.Allowed).To(BeTrue())
 		})
 
 		It("should not allow the delete of the hcoNamespace if Hyperconverged CR exists", func() {
 			cli := commontestutils.InitClient([]client.Object{cr})
-			nsMutator := initMutator(nsValidatorScheme, cli)
+			nsValidator := initNSValidator(nsValidatorScheme, cli)
 			req := admission.Request{AdmissionRequest: newRequest(admissionv1.Delete, ns, testCodec)}
 
-			res := nsMutator.Handle(context.TODO(), req)
+			res := nsValidator.Handle(context.TODO(), req)
 			Expect(res.Allowed).To(BeFalse())
 		})
 
 		It("should not allow when the request is not valid", func() {
 			cli := commontestutils.InitClient([]client.Object{cr})
-			nsMutator := initMutator(nsValidatorScheme, cli)
+			nsValidator := initNSValidator(nsValidatorScheme, cli)
 			req := admission.Request{Operation: admissionv1.Delete}
 
-			res := nsMutator.Handle(context.TODO(), req)
+			res := nsValidator.Handle(context.TODO(), req)
 			Expect(res.Allowed).To(BeFalse())
 		})
 
@@ -95,10 +95,10 @@ var _ = Describe("webhooks mutator", func() {
 				return nil
 			})
 
-			nsMutator := initMutator(nsValidatorScheme, cli)
+			nsValidator := initNSValidator(nsValidatorScheme, cli)
 			req := admission.Request{AdmissionRequest: newRequest(admissionv1.Delete, ns, testCodec)}
 
-			res := nsMutator.Handle(context.TODO(), req)
+			res := nsValidator.Handle(context.TODO(), req)
 			Expect(res.Allowed).To(BeFalse())
 		})
 
@@ -108,30 +108,30 @@ var _ = Describe("webhooks mutator", func() {
 				Name: ResourceInvalidNamespace,
 			}
 
-			nsMutator := initMutator(nsValidatorScheme, cli)
+			nsValidator := initNSValidator(nsValidatorScheme, cli)
 			req := admission.Request{AdmissionRequest: newRequest(admissionv1.Delete, otherNs, testCodec)}
 
-			res := nsMutator.Handle(context.TODO(), req)
+			res := nsValidator.Handle(context.TODO(), req)
 			Expect(res.Allowed).To(BeTrue())
 		})
 
 		It("should allow other operations", func() {
 			cli := commontestutils.InitClient([]client.Object{cr})
-			nsMutator := initMutator(nsValidatorScheme, cli)
+			nsValidator := initNSValidator(nsValidatorScheme, cli)
 			req := admission.Request{AdmissionRequest: newRequest(admissionv1.Update, ns, testCodec)}
 
-			res := nsMutator.Handle(context.TODO(), req)
+			res := nsValidator.Handle(context.TODO(), req)
 			Expect(res.Allowed).To(BeTrue())
 		})
 	})
 
 })
 
-func initMutator(s *runtime.Scheme, testClient client.Client) *validator.NsMutator {
+func initNSValidator(s *runtime.Scheme, testClient client.Client) *validator.NsValidator {
 	decoder := admission.NewDecoder(s)
-	nsMutator := validator.NewNsMutator(testClient, decoder, HcoValidNamespace)
+	nsValidator := validator.NewNSValidator(testClient, decoder, HcoValidNamespace)
 
-	return nsMutator
+	return nsValidator
 }
 
 func newRequest(operation admissionv1.Operation, object runtime.Object, encoder runtime.Encoder) admissionv1.AdmissionRequest {
