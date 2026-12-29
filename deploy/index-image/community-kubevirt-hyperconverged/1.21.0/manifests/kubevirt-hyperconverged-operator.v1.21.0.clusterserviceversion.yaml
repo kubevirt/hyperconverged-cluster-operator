@@ -7050,7 +7050,7 @@ spec:
     containerPort: 4343
     deploymentName: hco-webhook
     failurePolicy: Fail
-    generateName: mutate-ns-hco.kubevirt.io
+    generateName: validate-ns-hco.kubevirt.io
     objectSelector:
       matchLabels:
         kubernetes.io/metadata.name: kubevirt-hyperconverged
@@ -7065,8 +7065,8 @@ spec:
       - namespaces
     sideEffects: NoneOnDryRun
     timeoutSeconds: 10
-    type: MutatingAdmissionWebhook
-    webhookPath: /mutate-ns-hco-kubevirt-io
+    type: ValidatingAdmissionWebhook
+    webhookPath: /validate-ns-hco-kubevirt-io
   - admissionReviewVersions:
     - v1beta1
     - v1
