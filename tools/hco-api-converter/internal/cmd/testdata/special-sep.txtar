@@ -1,0 +1,37 @@
+stdin in.yaml
+exec hco-api-converter
+cmp stdout out.yaml
+
+stdin in-one-line.yaml
+exec hco-api-converter
+cmp stdout out.yaml
+
+-- in.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+--- {apiVersion: v1, kind: Pod}
+-- out.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}
+--- {apiVersion: v1, kind: Pod}
+-- in-one-line.yaml --
+--- {apiVersion: hco.kubevirt.io/v1beta1, kind: HyperConverged, metadata: {name: kubevirt-hyperconverged}, spec: {}}
+--- {apiVersion: v1, kind: Pod}

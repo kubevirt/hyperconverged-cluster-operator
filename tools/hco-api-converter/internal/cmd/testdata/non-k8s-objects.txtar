@@ -1,0 +1,57 @@
+# should convert v1beta1 HCO objects, and ignore the rest
+stdin multiple_mix_in.yaml
+exec hco-api-converter
+cmp stdout multiple_mix_out.yaml
+
+-- multiple_mix_in.yaml --
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod1
+spec: {}
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: hco1
+spec: {}
+---
+config:
+  param1: abc
+  param2: 2
+  arr:
+  - 1
+  - 2
+  - 3
+-- multiple_mix_out.yaml --
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod1
+spec: {}
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: hco1
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}
+---
+config:
+  param1: abc
+  param2: 2
+  arr:
+  - 1
+  - 2
+  - 3

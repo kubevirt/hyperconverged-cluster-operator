@@ -1,0 +1,39 @@
+# should allow reading from symlink
+ln -s in.yaml link.yaml
+exec hco-api-converter -infile=link.yaml
+cmp stdout out.yaml
+
+# should not allow writing to a symlink
+! exec hco-api-converter -infile=in.yaml -outfile=link.yaml
+! stdout .
+stderr 'is not a regular file'
+
+# should not allow replacing a symlink
+! exec hco-api-converter -infile=link.yaml -r
+! stdout .
+stderr 'is not a regular file'
+
+-- in.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+-- out.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}

@@ -1,0 +1,48 @@
+stdin with-pre-sep.yaml
+exec hco-api-converter
+stdout -count=1 '---'
+
+stdin without-pre-sep.yaml
+exec hco-api-converter
+! stdout '---'
+
+stdin multi-objects-comments
+exec hco-api-converter
+stdout -count=3 '---'
+! stdout 'v1beta1'
+stdout -count=2 '--- '
+stdout -count=1 ' # the second object'
+
+-- with-pre-sep.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+-- without-pre-sep.yaml --
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+-- multi-objects-comments --
+--- # the second object
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: with-comment
+spec: {}
+# DO NOT REMOVE THE TRAILING SPACE FROM NEXT LINE
+--- 
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: sep-with-proceeding-space
+spec: {}
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: hco3
+spec: {}

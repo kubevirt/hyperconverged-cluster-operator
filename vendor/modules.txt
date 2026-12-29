@@ -463,6 +463,17 @@ github.com/rhobs/perses/pkg/model/api/v1/variable
 # github.com/rhobs/perses-operator v0.1.10-0.20250612173146-78eb619430df
 ## explicit; go 1.23.4
 github.com/rhobs/perses-operator/api/v1alpha1
+# github.com/rogpeppe/go-internal v1.16.0
+## explicit; go 1.25
+github.com/rogpeppe/go-internal/diff
+github.com/rogpeppe/go-internal/imports
+github.com/rogpeppe/go-internal/internal/misspell
+github.com/rogpeppe/go-internal/internal/os/execpath
+github.com/rogpeppe/go-internal/par
+github.com/rogpeppe/go-internal/testenv
+github.com/rogpeppe/go-internal/testscript
+github.com/rogpeppe/go-internal/testscript/internal/pty
+github.com/rogpeppe/go-internal/txtar
 # github.com/samber/lo v1.53.0
 ## explicit; go 1.18
 github.com/samber/lo
@@ -626,6 +637,7 @@ golang.org/x/tools/internal/pkgbits
 golang.org/x/tools/internal/stdlib
 golang.org/x/tools/internal/typesinternal
 golang.org/x/tools/internal/versions
+golang.org/x/tools/txtar
 # gomodules.xyz/jsonpatch/v2 v2.5.0
 ## explicit; go 1.20
 gomodules.xyz/jsonpatch/v2
