@@ -346,6 +346,9 @@ retag-builder-image:
 # Temporary alias, until changing the usage of this target, from another repo
 push-builder-image: retag-builder-image
 
+build-hco-api-converter:
+	go build -ldflags="${LDFLAGS}" -o _out/ ./tools/hco-api-converter
+
 .PHONY: start \
 		clean \
 		build \
@@ -422,4 +425,5 @@ push-builder-image: retag-builder-image
 		create-builder-image \
 		push-builder-image \
 		retag-builder-image \
-		test-fuzz-api-conversion
+		test-fuzz-api-conversion \
+		build-hco-api-converter
