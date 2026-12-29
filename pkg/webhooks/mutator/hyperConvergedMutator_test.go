@@ -9,6 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"gomodules.xyz/jsonpatch/v2"
+	admissionv1 "k8s.io/api/admission/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -26,6 +27,7 @@ import (
 
 const (
 	v1DICTAnnotationPathTemplate = dictsPathTemplate + dictAnnotationPath
+	hcoValidNamespace            = "kubevirt-hyperconverged"
 )
 
 var _ = Describe("test HyperConverged v1 mutator", func() {
@@ -38,10 +40,10 @@ var _ = Describe("test HyperConverged v1 mutator", func() {
 	mutatorScheme = scheme.Scheme
 	Expect(hcov1.AddToScheme(mutatorScheme)).To(Succeed())
 	BeforeEach(func() {
-		Expect(os.Setenv("OPERATOR_NAMESPACE", HcoValidNamespace)).To(Succeed())
+		Expect(os.Setenv("OPERATOR_NAMESPACE", hcoValidNamespace)).To(Succeed())
 		cr = &hcov1.HyperConverged{
 			Name:      util.HyperConvergedName,
-			Namespace: HcoValidNamespace,
+			Namespace: hcoValidNamespace,
 			Spec: hcov1.HyperConvergedSpec{
 				Virtualization: hcov1.VirtualizationConfig{
 					EvictionStrategy: new(kubevirtcorev1.EvictionStrategyLiveMigrate),
@@ -664,4 +666,28 @@ func initHCMutator(s *runtime.Scheme, testClient client.Client) *HyperConvergedM
 	mutator := NewHyperConvergedMutator(testClient, decoder)
 
 	return mutator
+}
+
+func newCreateRequest(object runtime.Object, encoder runtime.Encoder) admissionv1.AdmissionRequest {
+	return admissionv1.AdmissionRequest{
+		Operation: admissionv1.Create,
+		Object: runtime.RawExtension{
+			Raw:    []byte(runtime.EncodeOrDie(encoder, object)),
+			Object: object,
+		},
+	}
+}
+
+func newUpdateRequest(origObject runtime.Object, newObject runtime.Object, encoder runtime.Encoder) admissionv1.AdmissionRequest {
+	return admissionv1.AdmissionRequest{
+		Operation: admissionv1.Update,
+		OldObject: runtime.RawExtension{
+			Raw:    []byte(runtime.EncodeOrDie(encoder, origObject)),
+			Object: origObject,
+		},
+		Object: runtime.RawExtension{
+			Raw:    []byte(runtime.EncodeOrDie(encoder, newObject)),
+			Object: newObject,
+		},
+	}
 }

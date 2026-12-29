@@ -37,10 +37,10 @@ var _ = Describe("test HyperConverged v1beta1 mutator", func() {
 	mutatorScheme = scheme.Scheme
 	Expect(v1beta1.AddToScheme(mutatorScheme)).To(Succeed())
 	BeforeEach(func() {
-		Expect(os.Setenv("OPERATOR_NAMESPACE", HcoValidNamespace)).To(Succeed())
+		Expect(os.Setenv("OPERATOR_NAMESPACE", hcoValidNamespace)).To(Succeed())
 		cr = &v1beta1.HyperConverged{
 			Name:      util.HyperConvergedName,
-			Namespace: HcoValidNamespace,
+			Namespace: hcoValidNamespace,
 			Spec: v1beta1.HyperConvergedSpec{
 				EvictionStrategy: new(kubevirtcorev1.EvictionStrategyLiveMigrate),
 			},

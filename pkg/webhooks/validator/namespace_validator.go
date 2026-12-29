@@ -1,4 +1,4 @@
-package mutator
+package validator
 
 import (
 	"context"
@@ -10,6 +10,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
+
+	hcov1 "github.com/kubevirt/hyperconverged-cluster-operator/api/v1"
+	hcoutil "github.com/kubevirt/hyperconverged-cluster-operator/pkg/util"
 )
 
 const (
@@ -93,4 +96,24 @@ func (nm *NsMutator) handleMutatingNsDelete(ctx context.Context, ns *corev1.Name
 	}
 	logger.Info("HCO CR still exists, forbid hcoNamespace deletion")
 	return false, nil
+}
+
+func getHcoObject(ctx context.Context, cli client.Client, namespace string) (*hcov1.HyperConverged, error) {
+	hco := &hcov1.HyperConverged{
+		Name:      hcoutil.HyperConvergedName,
+		Namespace: namespace,
+	}
+
+	err := cli.Get(ctx, client.ObjectKeyFromObject(hco), hco)
+	if err != nil {
+		if apierrors.IsNotFound(err) {
+			logger.Info("HyperConverged CR does not exist")
+			return nil, err
+		}
+
+		logger.Error(err, "failed getting HyperConverged CR")
+		return nil, err
+	}
+
+	return hco, nil
 }
