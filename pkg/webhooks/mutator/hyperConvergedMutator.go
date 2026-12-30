@@ -31,6 +31,8 @@ const (
 	featureGatesPath        = "/spec/featureGates"
 	singleFeatureGatePrefix = featureGatesPath + "/"
 	featureGatePathTmpt     = singleFeatureGatePrefix + "%d"
+
+	ignoreOperationMessage = "ignoring other operations"
 )
 
 var (

@@ -30,7 +30,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager, isOpenshift bool) error {
 
 	v1Beta1WHHandler := validator.NewWebhookV1Beta1Handler(logger, mgr.GetClient(), decoder, operatorNsEnv, isOpenshift)
 	v1WHHandler := validator.NewWebhookHandler(logger, mgr.GetClient(), decoder, operatorNsEnv, isOpenshift)
-	nsMutator := mutator.NewNsMutator(mgr.GetClient(), decoder, operatorNsEnv)
+	nsValidator := validator.NewNSValidator(mgr.GetClient(), decoder, operatorNsEnv)
 	v1HCMutator := mutator.NewHyperConvergedMutator(mgr.GetClient(), decoder)
 	v1Beta1HCMutator := mutator.NewHyperConvergedV1Beta1Mutator(mgr.GetClient(), decoder)
 
@@ -44,7 +44,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager, isOpenshift bool) error {
 
 	srv := mgr.GetWebhookServer()
 
-	srv.Register(hcoutil.HCONSWebhookPath, &webhook.Admission{Handler: nsMutator})
+	srv.Register(hcoutil.HCONSWebhookPath, &webhook.Admission{Handler: nsValidator})
 	srv.Register(hcoutil.HCOV1Beta1MutatingWebhookPath, &webhook.Admission{Handler: v1Beta1HCMutator})
 	srv.Register(hcoutil.HCOV1MutatingWebhookPath, &webhook.Admission{Handler: v1HCMutator})
 	srv.Register(hcoutil.HCOV1Beta1WebhookPath, &webhook.Admission{Handler: v1Beta1WHHandler})

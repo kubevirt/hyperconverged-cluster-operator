@@ -410,9 +410,9 @@ func getCSVBase(params *csvBaseParams) *csvv1alpha1.ClusterServiceVersion {
 		hcoutil.HCOV1WebhookPath,
 	)
 
-	mutatingNamespaceWebhook := csvv1alpha1.WebhookDescription{
-		GenerateName:            hcoutil.HcoMutatingWebhookNS,
-		Type:                    csvv1alpha1.MutatingAdmissionWebhook,
+	validatingNamespaceWebhook := csvv1alpha1.WebhookDescription{
+		GenerateName:            hcoutil.HcoValidatingWebhookNS,
+		Type:                    csvv1alpha1.ValidatingAdmissionWebhook,
 		DeploymentName:          hcoWhDeploymentName,
 		ContainerPort:           hcoutil.WebhookPort,
 		AdmissionReviewVersions: admissionReviewVersions,
@@ -545,7 +545,7 @@ func getCSVBase(params *csvBaseParams) *csvv1alpha1.ClusterServiceVersion {
 			WebhookDefinitions: []csvv1alpha1.WebhookDescription{
 				v1Beta1ValidatingWebhook,
 				v1ValidatingWebhook,
-				mutatingNamespaceWebhook,
+				validatingNamespaceWebhook,
 				v1Beta1MutatingHyperConvergedWebhook,
 				v1MutatingHyperConvergedWebhook,
 			},
