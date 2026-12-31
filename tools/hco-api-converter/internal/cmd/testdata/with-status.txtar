@@ -1,0 +1,152 @@
+# status object
+stdin in1.yaml
+exec hco-api-converter
+cmp stdout out.yaml
+
+# default empty status
+stdin in2.yaml
+exec hco-api-converter
+cmp stdout out.yaml
+
+# populated status
+stdin in-populated-status.yaml
+exec hco-api-converter
+cmp stdout out-populated-status.yaml
+
+# status with comment
+stdin with-comment-in.yaml
+exec hco-api-converter
+cmp stdout out.yaml
+
+# populated status object
+stdin in-populated-status-obj.yaml
+exec hco-api-converter
+cmp stdout out-populated-status-obj.yaml
+
+-- in1.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+status: {}
+-- in2.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+status:
+  nodeInfo: {}
+-- with-comment-in.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+status: #this is a comment
+  nodeInfo: {}
+-- out.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}
+status:
+  nodeInfo: {}
+-- in-populated-status.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+status:
+  dataImportSchedule: 29 6/12 * * *
+  infrastructureHighlyAvailable: true
+  nodeInfo:
+    controlPlaneArchitectures:
+      - amd64
+    defaultWorkloadArchitecture: amd64
+    workloadsArchitectures:
+      - amd64
+  observedGeneration: 2
+  systemHealthStatus: error
+  versions:
+    - name: operator
+      version: 5.1.0
+-- out-populated-status.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}
+status:
+  dataImportSchedule: 29 6/12 * * *
+  infrastructureHighlyAvailable: true
+  nodeInfo:
+    controlPlaneArchitectures:
+    - amd64
+    defaultWorkloadArchitecture: amd64
+    workloadsArchitectures:
+    - amd64
+  observedGeneration: 2
+  systemHealthStatus: error
+  versions:
+  - name: operator
+    version: 5.1.0
+-- in-populated-status-obj.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+status: {versions: [{name: operator, version: 5.1.0}]}
+-- out-populated-status-obj.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}
+status:
+  nodeInfo: {}
+  versions:
+  - name: operator
+    version: 5.1.0

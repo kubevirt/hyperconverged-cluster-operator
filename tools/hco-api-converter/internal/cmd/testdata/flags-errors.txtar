@@ -1,0 +1,25 @@
+# -r with no input file
+stdin in.yaml
+! exec hco-api-converter -r
+stderr 'must specify a file name with the -infile \(or -i\) flag, when using -r'
+
+# -r with output file
+! exec hco-api-converter -r -i in.yaml -o fixed.yaml
+stderr 'can''t use -r with -outfile \(or -o\)'
+
+# -i and -infile with different values
+! exec hco-api-converter -i in1.yaml -infile=in2.yaml
+stderr 'only one of -i or -infile can be set'
+
+# -o and -outfile with different values
+stdin in.yaml
+! exec hco-api-converter -o out1.yaml -outfile=out2.yaml
+stderr 'only one of -o or -outfile can be set'
+
+-- in.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}

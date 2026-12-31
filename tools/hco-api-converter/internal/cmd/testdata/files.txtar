@@ -1,0 +1,54 @@
+# simple in and out files, using long flags
+exec hco-api-converter -infile=in.yaml -outfile output.yaml
+exists output.yaml
+cmp output.yaml out.yaml
+
+# simple in and out files, using short flags
+exec hco-api-converter -i in.yaml -o output.yaml
+exists output.yaml
+cmp output.yaml out.yaml
+
+# from stdin to file
+stdin in.yaml
+exec hco-api-converter -o output.yaml
+exists output.yaml
+cmp output.yaml out.yaml
+
+# from stdin to file
+stdin in.yaml
+exec hco-api-converter -o output.yaml
+exists output.yaml
+cmp output.yaml out.yaml
+
+# from file to stdout
+exec hco-api-converter -i in.yaml
+cmp stdout out.yaml
+
+# convert the original file
+exec hco-api-converter -i in.yaml -r
+cmp in.yaml out.yaml
+
+-- in.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+-- out.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}

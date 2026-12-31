@@ -1,0 +1,27 @@
+# should ignore other types
+stdin cdi.yaml
+exec hco-api-converter
+cmp stdout cdi.yaml
+stderr 'No v1 v1beta1 objects found; nothing to do'
+
+# should ignore HyperConverged v1
+stdin hcov1.yaml
+exec hco-api-converter
+cmp stdout hcov1.yaml
+stderr 'No v1 v1beta1 objects found; nothing to do'
+
+-- cdi.yaml --
+---
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: CDI
+metadata:
+  name: cdi-kubevirt-hyperconverged
+spec: {}
+
+-- hcov1.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}

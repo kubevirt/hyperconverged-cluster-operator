@@ -1,0 +1,29 @@
+name: HCO API Converter Test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "tools/hco-api-converter/**"
+      - "go.mod"
+      - "go.work"
+
+jobs:
+  test:
+    name: Test hco-api-converter
+    if: github.repository == 'kubevirt/hyperconverged-cluster-operator'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Build the hco-api-converter tool
+        run: make build-hco-api-converter
+
+      - name: Test the hco-api-converter tool
+        run: go test -v ./tools/hco-api-converter/...

@@ -31,6 +31,7 @@ require (
 	github.com/prometheus/common v1.20.99
 	github.com/rhobs/operator-observability-toolkit v0.0.30
 	github.com/rhobs/perses-operator v0.1.10-0.20250612173146-78eb619430df
+	github.com/rogpeppe/go-internal v1.16.0
 	github.com/samber/lo v1.53.0
 	github.com/spf13/pflag v1.1.0
 	golang.org/x/exp v0.0.0-20261106192419-47ce03d25ef0

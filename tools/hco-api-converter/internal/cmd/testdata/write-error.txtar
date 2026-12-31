@@ -1,0 +1,57 @@
+# convert a read-only file
+chmod 444 in.yaml
+! exec hco-api-converter -i in.yaml -r
+stderr 'permission denied'
+stderr 'can''t write to in.yaml'
+! stdout .
+
+# convert into a read-only file
+chmod 0444 out.yaml
+! exec hco-api-converter -i in.yaml -o out.yaml
+stderr 'permission denied'
+stderr 'can''t write to out.yaml'
+! stdout .
+
+# ignore invalid YAML
+exec hco-api-converter -i invalid.yaml
+stderr 'No v1 v1beta1 objects found; nothing to do'
+cmp stdout invalid.yaml
+
+-- in.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+-- invalid.yaml --
+apiVersion: hco.kubevirt.io/v1beta1 kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+-- exist.yaml --
+---
+apiVersion: hco.kubevirt.io/v1beta1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec: {}
+-- out.yaml --
+---
+apiVersion: hco.kubevirt.io/v1
+kind: HyperConverged
+metadata:
+  name: kubevirt-hyperconverged
+spec:
+  deployment: {}
+  security:
+    certConfig:
+      ca: {}
+      server: {}
+  virtualization:
+    liveMigrationConfig: {}
+    workloadUpdateStrategy:
+      workloadUpdateMethods: null
+  workloadSources: {}
+status:
+  nodeInfo: {}
