@@ -81,7 +81,7 @@ spec:
         - name: KV_CONSOLE_PLUGIN_IMAGE
         - name: KV_CONSOLE_PROXY_IMAGE
         - name: NETWORK_RESOURCES_INJECTOR_IMAGE
-          value: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:f546a2a0786288a137294ac1819e0427d3464f1c4ed4cab14b62e9e766e1dc0f
+          value: ghcr.io/k8snetworkplumbingwg/network-resources-injector@sha256:7994995adda0a91b52935bcc868823b17088ad57116622659cb65285f4aeed51
         - name: OBSERVABILITY_CONTROLLER_IMAGE
           value: quay.io/kubevirt/virt-observability-controller@sha256:875593ebb3b4077c9c24b6fdd700347f4a5e5a3d96e36a9613e743006c7e899a
         - name: VIRT_IMPORT_CONTROLLER_IMAGE
